@@ -124,3 +124,51 @@
     :host-context(:root:not(.theme-dark)) .divide-neutral-200 > :not([hidden]) ~ :not([hidden]) {
       border-color: #d4d4d8 !important;
     }
+
+    /* ════════════════════════════════════════════════════════════════
+       MOBILE-ONLY FINTECH POLISH (< 768px) — DESKTOP 100% UNCHANGED
+    ════════════════════════════════════════════════════════════════ */
+    @keyframes sheetSlideUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    @media (max-width: 767px) {
+      :host {
+        display: block;
+        width: 100%;
+        max-width: 100%;
+        overflow-x: clip;
+      }
+
+      .finances-mobile-root {
+        padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+      }
+
+      /* Prevent iOS Safari auto-zoom on form controls */
+      .finances-mobile-root input[type="text"],
+      .finances-mobile-root input[type="number"],
+      .finances-mobile-root input[type="email"],
+      .finances-mobile-root input[type="tel"],
+      .finances-mobile-root input[type="date"],
+      .finances-mobile-root select,
+      .finances-mobile-root textarea {
+        font-size: 16px;
+      }
+
+      .finances-sheet-enter {
+        animation: sheetSlideUp 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      }
+
+      .finances-safe-bottom {
+        padding-bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+      }
+
+      .finances-fab-wrap {
+        bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+      }
+    }

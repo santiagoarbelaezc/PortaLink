@@ -61,23 +61,21 @@ interface Tab {
 
         <!-- Items de Navegación -->
         <nav class="sidebar-nav">
-          <!-- Botón Destacado de Inicio (Encima de Navegación) -->
+          <!-- Botón Destacado de Inicio (Minimalista Monocromático) -->
           <button (click)="setTab('dashboard')"
                   class="sidebar-home-btn group/home"
                   [class.sidebar-home-btn--active]="activeTab === 'dashboard'"
                   title="Inicio · Vista General">
             <div class="sidebar-home-icon-box">
-              <span class="material-symbols-rounded" style="font-size: 19px; color: #ffffff !important;">space_dashboard</span>
+              <span class="material-symbols-rounded sidebar-home-icon">home</span>
             </div>
             <div class="flex flex-col min-w-0 flex-1" *ngIf="!isSidebarCollapsed">
               <span class="sidebar-home-title">Inicio</span>
               <span class="sidebar-home-sub">Panel principal</span>
             </div>
-            <span *ngIf="activeTab === 'dashboard' && !isSidebarCollapsed" class="sidebar-nav-active-dot animate-pulse"></span>
             <span *ngIf="activeTab !== 'dashboard' && !isSidebarCollapsed"
-                  class="material-symbols-rounded group-hover/home:translate-x-0.5 transition-all"
-                  style="font-size: 16px; color: rgba(255, 255, 255, 0.55) !important;">
-              chevron_right
+                  class="material-symbols-rounded sidebar-home-chevron group-hover/home:translate-x-0.5 transition-all">
+              arrow_forward
             </span>
           </button>
 
@@ -100,11 +98,10 @@ interface Tab {
                       [title]="tab.name">
                 <span class="material-symbols-rounded sidebar-nav-icon">{{ tab.icon }}</span>
                 <span class="sidebar-nav-label-text">{{ tab.name }}</span>
-                <span *ngIf="activeTab === tab.id" class="sidebar-nav-active-dot animate-pulse"></span>
                 
                 <!-- Badges -->
                 <span *ngIf="tab.id === 'messages' && unreadMessages > 0 && activeTab !== 'messages' && !isSidebarCollapsed"
-                      class="badge-new-pill" style="margin-left: auto;">
+                      class="ml-auto px-1.5 py-0.5 rounded-full bg-white text-[#09090b] text-[10px] font-bold leading-none">
                   {{ unreadMessages }}
                 </span>
               </button>
@@ -112,25 +109,25 @@ interface Tab {
           </ng-container>
         </nav>
 
-        <!-- Perfil de Usuario en el pie del sidebar -->
-        <div class="sidebar-user-card cursor-pointer group/user" *ngIf="!isSidebarCollapsed" (click)="setTab('config')" title="Ajustes de cuenta">
+        <!-- Perfil de Usuario en el pie del sidebar (Minimalista Monocromático) -->
+        <div class="sidebar-user-card cursor-pointer group/user" (click)="setTab('config')" title="Ajustes de cuenta">
           <div class="sidebar-avatar">
             <span>{{ getUserInitials() }}</span>
-            <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-[#09090c]"></span>
           </div>
-          <div class="sidebar-user-info flex-1">
-            <span class="sidebar-username group-hover/user:text-white transition-colors">{{ getUserName() }}</span>
-            <span class="sidebar-role">
-              <span class="w-1.5 h-1.5 rounded-full bg-red-500/80"></span>
-              <span>Administrador</span>
-            </span>
+          <div class="sidebar-user-info flex-1" *ngIf="!isSidebarCollapsed">
+            <span class="sidebar-username">{{ getUserName() }}</span>
+            <span class="sidebar-role">Administrador</span>
           </div>
+          <span *ngIf="!isSidebarCollapsed"
+                class="material-symbols-rounded sidebar-user-chevron group-hover/user:translate-x-0.5 transition-all">
+            chevron_right
+          </span>
         </div>
 
-        <!-- Logout Button -->
+        <!-- Logout Button (Monocromático) -->
         <div class="p-2.5 border-t border-white/[0.06] shrink-0 relative z-10">
-          <button (click)="logout()" class="sidebar-nav-item text-red-400/90 hover:text-red-300 hover:bg-red-500/10" [title]="'Cerrar Sesión'">
-            <span class="material-symbols-rounded sidebar-nav-icon text-red-400">logout</span>
+          <button (click)="logout()" class="sidebar-nav-item text-neutral-400 hover:text-white hover:bg-white/[0.07]" [title]="'Cerrar Sesión'">
+            <span class="material-symbols-rounded sidebar-nav-icon text-neutral-400">logout</span>
             <span class="sidebar-nav-label-text" *ngIf="!isSidebarCollapsed">Cerrar Sesión</span>
           </button>
         </div>
@@ -223,385 +220,289 @@ interface Tab {
       </div>
 
       <!-- ══════════════════════════════════════
-           PREMIUM MINIMALIST MOBILE BOTTOM SHEET MENU (ADAPTS TO LIGHT/DARK THEME)
+           MONOCHROME MOBILE BOTTOM SHEET MENU (ADAPTS TO LIGHT/DARK THEME)
       ══════════════════════════════════════ -->
       <!-- Backdrop -->
       <div *ngIf="isMobileDrawerOpen"
            (click)="isMobileDrawerOpen = false"
            class="fixed inset-0 z-40 md:hidden backdrop-enter transition-opacity"
-           [ngClass]="isDark ? 'bg-black/75 backdrop-blur-sm' : 'bg-black/40 backdrop-blur-xs'">
+           [ngClass]="isDark ? 'bg-black/80 backdrop-blur-sm' : 'bg-black/45 backdrop-blur-xs'">
       </div>
 
       <!-- Sheet Container -->
       <div *ngIf="isMobileDrawerOpen"
            class="mobile-dashboard-sheet fixed bottom-0 left-0 right-0 z-50 md:hidden rounded-t-[28px] max-h-[88dvh] overflow-y-auto sheet-enter select-none flex flex-col transition-colors duration-200 border-t shadow-2xl"
            [ngClass]="isDark
-             ? 'bg-[#0a0a0a] text-neutral-100 border-[#1a1a1a] shadow-[0_-16px_50px_rgba(0,0,0,0.9)]'
-             : 'bg-white text-neutral-900 border-neutral-200/90 shadow-[0_-16px_40px_rgba(0,0,0,0.12)]'"
+             ? 'bg-[#0a0a0a] text-neutral-100 border-[#222226] shadow-[0_-16px_50px_rgba(0,0,0,0.92)]'
+             : 'bg-white text-neutral-900 border-neutral-200/90 shadow-[0_-16px_40px_rgba(0,0,0,0.14)]'"
            style="padding-bottom: max(20px, env(safe-area-inset-bottom, 20px));">
         
         <!-- Top Drag Pill -->
-        <div class="w-10 h-1.5 rounded-full mx-auto mt-3 mb-2 shrink-0 transition-colors"
-             [ngClass]="isDark ? 'bg-neutral-700/80' : 'bg-neutral-300'">
+        <div class="w-10 h-1 rounded-full mx-auto mt-3 mb-2 shrink-0 transition-colors"
+             [ngClass]="isDark ? 'bg-neutral-700' : 'bg-neutral-300'">
         </div>
 
-        <!-- Header: Brand & Controls -->
+        <!-- Header: Brand & Controls (Monochrome) -->
         <div class="px-5 py-2.5 flex items-center justify-between border-b shrink-0 transition-colors"
-             [ngClass]="isDark ? 'border-neutral-800/80' : 'border-neutral-100'">
+             [ngClass]="isDark ? 'border-neutral-800/80' : 'border-neutral-200/80'">
           <div class="flex items-center gap-2.5">
-            <div class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 bg-gradient-to-br from-red-600 to-neutral-950 border border-red-500/30 text-white font-headline font-black text-xs shadow-sm">
+            <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 font-headline font-black text-xs border shadow-xs"
+                 [ngClass]="isDark ? 'bg-white text-[#09090b] border-white' : 'bg-[#09090b] text-white border-[#09090b]'">
               PL
             </div>
             <div>
-              <div class="flex items-center gap-1.5">
-                <h2 class="text-xs font-headline font-extrabold tracking-tight m-0"
-                    [ngClass]="isDark ? 'text-white' : 'text-neutral-900'">
-                  PortaLink Hub
-                </h2>
-                <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span>
-              </div>
-              <p class="text-[10px] m-0" [ngClass]="isDark ? 'text-neutral-400' : 'text-neutral-500'">Centro de control</p>
+              <h2 class="text-sm font-headline font-extrabold tracking-tight m-0"
+                  [ngClass]="isDark ? 'text-white' : 'text-neutral-950'">
+                PortaLink Hub
+              </h2>
+              <p class="text-[10px] m-0 font-medium" [ngClass]="isDark ? 'text-neutral-400' : 'text-neutral-500'">Panel de control</p>
             </div>
           </div>
           
           <!-- Controls: Theme toggle & Close -->
           <div class="flex items-center gap-1.5">
             <button (click)="toggleTheme()"
-                    class="w-8 h-8 rounded-xl flex items-center justify-center border transition-all active:scale-95 cursor-pointer"
+                    class="w-9 h-9 rounded-xl flex items-center justify-center border transition-all active:scale-95 cursor-pointer"
                     [ngClass]="isDark
-                      ? 'bg-neutral-800/80 hover:bg-neutral-700 text-amber-400 border-neutral-700'
-                      : 'bg-neutral-100 hover:bg-neutral-200 text-neutral-700 border-neutral-200'"
+                      ? 'bg-neutral-900 hover:bg-neutral-800 text-neutral-200 border-neutral-800'
+                      : 'bg-neutral-100 hover:bg-neutral-200 text-neutral-800 border-neutral-200'"
                     [title]="isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'">
-              <span class="material-symbols-rounded text-base">{{ isDark ? 'light_mode' : 'dark_mode' }}</span>
+              <span class="material-symbols-rounded text-[18px]">{{ isDark ? 'light_mode' : 'dark_mode' }}</span>
             </button>
             <button (click)="isMobileDrawerOpen = false"
-                    class="w-8 h-8 rounded-xl flex items-center justify-center border transition-all active:scale-95 cursor-pointer"
+                    class="w-9 h-9 rounded-xl flex items-center justify-center border transition-all active:scale-95 cursor-pointer"
                     [ngClass]="isDark
-                      ? 'bg-neutral-800/80 hover:bg-neutral-700 text-neutral-400 hover:text-white border-neutral-700'
-                      : 'bg-neutral-100 hover:bg-neutral-200 text-neutral-600 hover:text-neutral-900 border-neutral-200'"
+                      ? 'bg-neutral-900 hover:bg-neutral-800 text-neutral-400 hover:text-white border-neutral-800'
+                      : 'bg-neutral-100 hover:bg-neutral-200 text-neutral-600 hover:text-neutral-950 border-neutral-200'"
                     aria-label="Cerrar menú">
-              <span class="material-symbols-rounded text-base">close</span>
+              <span class="material-symbols-rounded text-[18px]">close</span>
             </button>
           </div>
         </div>
 
-        <div class="px-4 py-3 space-y-3 overflow-y-auto">
+        <div class="px-4 py-3.5 space-y-4 overflow-y-auto">
 
-          <!-- User Card / Active Session Widget -->
-          <div class="p-2.5 rounded-2xl border flex items-center justify-between transition-colors shadow-2xs"
-               [ngClass]="isDark ? 'bg-neutral-900/60 border-neutral-800/80' : 'bg-neutral-50/90 border-neutral-200/80'">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <div class="relative shrink-0">
-                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-red-600 to-neutral-900 text-white font-black text-xs flex items-center justify-center border border-red-500/30 shadow-xs">
-                  {{ getUserInitials() }}
-                </div>
-                <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2"
-                      [ngClass]="isDark ? 'ring-[#0b0b0e]' : 'ring-white'"></span>
+          <!-- Featured Inicio Card (Matches Desktop Sidebar Hierarchy) -->
+          <button (click)="setTab('dashboard'); isMobileDrawerOpen = false;"
+                  class="w-full p-3.5 rounded-2xl border flex items-center justify-between gap-3 transition-all active:scale-[0.98] cursor-pointer text-left"
+                  [ngClass]="activeTab === 'dashboard'
+                    ? (isDark ? 'bg-white text-[#09090b] border-white shadow-[0_10px_28px_rgba(255,255,255,0.12)]' : 'bg-[#09090b] text-white border-[#09090b] shadow-[0_10px_24px_rgba(0,0,0,0.18)]')
+                    : (isDark ? 'bg-neutral-900/75 border-neutral-800 text-white active:bg-neutral-800' : 'bg-neutral-50 border-neutral-200 text-neutral-900 active:bg-neutral-100')">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border transition-colors"
+                   [ngClass]="activeTab === 'dashboard'
+                     ? (isDark ? 'bg-[#09090b] text-white border-[#09090b]' : 'bg-white text-[#09090b] border-white')
+                     : (isDark ? 'bg-neutral-950 border-neutral-800 text-neutral-200' : 'bg-white border-neutral-200 text-neutral-800')">
+                <span class="material-symbols-rounded text-[20px]">home</span>
               </div>
               <div class="min-w-0">
-                <div class="flex items-center gap-1.5">
-                  <p class="text-xs font-headline font-bold truncate m-0"
-                     [ngClass]="isDark ? 'text-white' : 'text-neutral-900'">
-                    {{ getUserName() }}
-                  </p>
-                  <span class="text-[9px] font-semibold px-1.5 py-0.2 rounded border"
-                        [ngClass]="isDark ? 'bg-red-500/15 text-red-400 border-red-500/30' : 'bg-red-50 text-red-600 border-red-200'">
-                    Admin
-                  </span>
+                <p class="text-[13px] font-headline font-extrabold m-0 leading-tight tracking-tight">Inicio</p>
+                <p class="text-[10.5px] m-0 mt-0.5 opacity-65 truncate font-medium">Panel principal</p>
+              </div>
+            </div>
+            <span *ngIf="activeTab !== 'dashboard'" class="material-symbols-rounded text-[17px] opacity-60 shrink-0">arrow_forward</span>
+          </button>
+
+          <!-- Section 1: Navegación -->
+          <div class="space-y-2">
+            <div class="flex items-center gap-2 px-1">
+              <span class="text-[10px] font-headline font-bold uppercase tracking-[0.14em]"
+                    [ngClass]="isDark ? 'text-neutral-500' : 'text-neutral-500'">
+                Navegación
+              </span>
+              <span class="h-px flex-1" [ngClass]="isDark ? 'bg-neutral-800/80' : 'bg-neutral-200/80'"></span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <!-- Finanzas -->
+              <button (click)="setTab('finances'); isMobileDrawerOpen = false;"
+                      class="p-3 rounded-2xl border flex items-center gap-2.5 text-left transition-all active:scale-95 cursor-pointer relative"
+                      [ngClass]="activeTab === 'finances'
+                        ? (isDark ? 'bg-white text-[#09090b] border-white shadow-sm' : 'bg-[#09090b] text-white border-[#09090b] shadow-sm')
+                        : (isDark ? 'bg-neutral-900/60 border-neutral-800/90 text-neutral-200 active:bg-neutral-800' : 'bg-neutral-50/90 border-neutral-200/80 text-neutral-800 active:bg-neutral-100')">
+                <div class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0"
+                     [ngClass]="activeTab === 'finances'
+                       ? (isDark ? 'bg-[#09090b] text-white' : 'bg-white text-[#09090b]')
+                       : (isDark ? 'bg-neutral-800 text-neutral-300' : 'bg-white text-neutral-700 border border-neutral-200/70')">
+                  <span class="material-symbols-rounded text-[18px]">payments</span>
                 </div>
-                <p class="text-[10px] m-0 mt-0.5 truncate flex items-center gap-1 font-medium"
-                   [ngClass]="isDark ? 'text-neutral-400' : 'text-neutral-500'">
-                  <span>Sesión activa</span>
-                  <span>·</span>
-                  <span class="text-emerald-500 font-semibold">Online</span>
+                <span class="text-xs font-headline font-bold truncate">Finanzas</span>
+              </button>
+
+              <!-- Mensajes -->
+              <button (click)="setTab('messages'); isMobileDrawerOpen = false;"
+                      class="p-3 rounded-2xl border flex items-center gap-2.5 text-left transition-all active:scale-95 cursor-pointer relative"
+                      [ngClass]="activeTab === 'messages'
+                        ? (isDark ? 'bg-white text-[#09090b] border-white shadow-sm' : 'bg-[#09090b] text-white border-[#09090b] shadow-sm')
+                        : (isDark ? 'bg-neutral-900/60 border-neutral-800/90 text-neutral-200 active:bg-neutral-800' : 'bg-neutral-50/90 border-neutral-200/80 text-neutral-800 active:bg-neutral-100')">
+                <div class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0"
+                     [ngClass]="activeTab === 'messages'
+                       ? (isDark ? 'bg-[#09090b] text-white' : 'bg-white text-[#09090b]')
+                       : (isDark ? 'bg-neutral-800 text-neutral-300' : 'bg-white text-neutral-700 border border-neutral-200/70')">
+                  <span class="material-symbols-rounded text-[18px]">mail</span>
+                </div>
+                <span class="text-xs font-headline font-bold truncate flex-1">Mensajes</span>
+                <span *ngIf="unreadMessages > 0"
+                      class="px-1.5 py-0.5 rounded-full text-[9.5px] font-bold leading-none shrink-0"
+                      [ngClass]="activeTab === 'messages'
+                        ? (isDark ? 'bg-[#09090b] text-white' : 'bg-white text-[#09090b]')
+                        : (isDark ? 'bg-white text-[#09090b]' : 'bg-[#09090b] text-white')">
+                  {{ unreadMessages }}
+                </span>
+              </button>
+
+              <!-- Usuarios -->
+              <button (click)="setTab('users'); isMobileDrawerOpen = false;"
+                      class="p-3 rounded-2xl border flex items-center gap-2.5 text-left transition-all active:scale-95 cursor-pointer relative"
+                      [ngClass]="activeTab === 'users'
+                        ? (isDark ? 'bg-white text-[#09090b] border-white shadow-sm' : 'bg-[#09090b] text-white border-[#09090b] shadow-sm')
+                        : (isDark ? 'bg-neutral-900/60 border-neutral-800/90 text-neutral-200 active:bg-neutral-800' : 'bg-neutral-50/90 border-neutral-200/80 text-neutral-800 active:bg-neutral-100')">
+                <div class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0"
+                     [ngClass]="activeTab === 'users'
+                       ? (isDark ? 'bg-[#09090b] text-white' : 'bg-white text-[#09090b]')
+                       : (isDark ? 'bg-neutral-800 text-neutral-300' : 'bg-white text-neutral-700 border border-neutral-200/70')">
+                  <span class="material-symbols-rounded text-[18px]">group</span>
+                </div>
+                <span class="text-xs font-headline font-bold truncate">Usuarios</span>
+              </button>
+
+              <!-- Configuración -->
+              <button (click)="setTab('config'); isMobileDrawerOpen = false;"
+                      class="p-3 rounded-2xl border flex items-center gap-2.5 text-left transition-all active:scale-95 cursor-pointer relative"
+                      [ngClass]="activeTab === 'config'
+                        ? (isDark ? 'bg-white text-[#09090b] border-white shadow-sm' : 'bg-[#09090b] text-white border-[#09090b] shadow-sm')
+                        : (isDark ? 'bg-neutral-900/60 border-neutral-800/90 text-neutral-200 active:bg-neutral-800' : 'bg-neutral-50/90 border-neutral-200/80 text-neutral-800 active:bg-neutral-100')">
+                <div class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0"
+                     [ngClass]="activeTab === 'config'
+                       ? (isDark ? 'bg-[#09090b] text-white' : 'bg-white text-[#09090b]')
+                       : (isDark ? 'bg-neutral-800 text-neutral-300' : 'bg-white text-neutral-700 border border-neutral-200/70')">
+                  <span class="material-symbols-rounded text-[18px]">settings</span>
+                </div>
+                <span class="text-xs font-headline font-bold truncate">Ajustes</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Section 2: Herramientas -->
+          <div class="space-y-2">
+            <div class="flex items-center gap-2 px-1">
+              <span class="text-[10px] font-headline font-bold uppercase tracking-[0.14em]"
+                    [ngClass]="isDark ? 'text-neutral-500' : 'text-neutral-500'">
+                Herramientas
+              </span>
+              <span class="h-px flex-1" [ngClass]="isDark ? 'bg-neutral-800/80' : 'bg-neutral-200/80'"></span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <!-- RotBot IA -->
+              <button (click)="setTab('rotbot'); isMobileDrawerOpen = false;"
+                      class="p-3 rounded-2xl border flex items-center gap-2.5 text-left transition-all active:scale-95 cursor-pointer relative"
+                      [ngClass]="activeTab === 'rotbot'
+                        ? (isDark ? 'bg-white text-[#09090b] border-white shadow-sm' : 'bg-[#09090b] text-white border-[#09090b] shadow-sm')
+                        : (isDark ? 'bg-neutral-900/60 border-neutral-800/90 text-neutral-200 active:bg-neutral-800' : 'bg-neutral-50/90 border-neutral-200/80 text-neutral-800 active:bg-neutral-100')">
+                <div class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0"
+                     [ngClass]="activeTab === 'rotbot'
+                       ? (isDark ? 'bg-[#09090b] text-white' : 'bg-white text-[#09090b]')
+                       : (isDark ? 'bg-neutral-800 text-neutral-300' : 'bg-white text-neutral-700 border border-neutral-200/70')">
+                  <span class="material-symbols-rounded text-[18px]">smart_toy</span>
+                </div>
+                <span class="text-xs font-headline font-bold truncate flex-1">RotBot IA</span>
+                <span class="text-[8.5px] font-extrabold px-1.5 py-0.5 rounded font-mono border leading-none shrink-0"
+                      [ngClass]="activeTab === 'rotbot'
+                        ? (isDark ? 'bg-[#09090b]/10 border-[#09090b]/20 text-[#09090b]' : 'bg-white/15 border-white/25 text-white')
+                        : (isDark ? 'bg-neutral-800 border-neutral-700 text-neutral-300' : 'bg-white border-neutral-200 text-neutral-600')">
+                  IA
+                </span>
+              </button>
+
+              <!-- Calendario -->
+              <button (click)="setTab('itinerary'); isMobileDrawerOpen = false;"
+                      class="p-3 rounded-2xl border flex items-center gap-2.5 text-left transition-all active:scale-95 cursor-pointer relative"
+                      [ngClass]="activeTab === 'itinerary'
+                        ? (isDark ? 'bg-white text-[#09090b] border-white shadow-sm' : 'bg-[#09090b] text-white border-[#09090b] shadow-sm')
+                        : (isDark ? 'bg-neutral-900/60 border-neutral-800/90 text-neutral-200 active:bg-neutral-800' : 'bg-neutral-50/90 border-neutral-200/80 text-neutral-800 active:bg-neutral-100')">
+                <div class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0"
+                     [ngClass]="activeTab === 'itinerary'
+                       ? (isDark ? 'bg-[#09090b] text-white' : 'bg-white text-[#09090b]')
+                       : (isDark ? 'bg-neutral-800 text-neutral-300' : 'bg-white text-neutral-700 border border-neutral-200/70')">
+                  <span class="material-symbols-rounded text-[18px]">calendar_today</span>
+                </div>
+                <span class="text-xs font-headline font-bold truncate">Calendario</span>
+              </button>
+
+              <!-- Biblioteca -->
+              <button (click)="setTab('library'); isMobileDrawerOpen = false;"
+                      class="p-3 rounded-2xl border flex items-center gap-2.5 text-left transition-all active:scale-95 cursor-pointer relative"
+                      [ngClass]="activeTab === 'library'
+                        ? (isDark ? 'bg-white text-[#09090b] border-white shadow-sm' : 'bg-[#09090b] text-white border-[#09090b] shadow-sm')
+                        : (isDark ? 'bg-neutral-900/60 border-neutral-800/90 text-neutral-200 active:bg-neutral-800' : 'bg-neutral-50/90 border-neutral-200/80 text-neutral-800 active:bg-neutral-100')">
+                <div class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0"
+                     [ngClass]="activeTab === 'library'
+                       ? (isDark ? 'bg-[#09090b] text-white' : 'bg-white text-[#09090b]')
+                       : (isDark ? 'bg-neutral-800 text-neutral-300' : 'bg-white text-neutral-700 border border-neutral-200/70')">
+                  <span class="material-symbols-rounded text-[18px]">menu_book</span>
+                </div>
+                <span class="text-xs font-headline font-bold truncate">Biblioteca</span>
+              </button>
+
+              <!-- Visor BD -->
+              <button (click)="setTab('db-viewer'); isMobileDrawerOpen = false;"
+                      class="p-3 rounded-2xl border flex items-center gap-2.5 text-left transition-all active:scale-95 cursor-pointer relative"
+                      [ngClass]="activeTab === 'db-viewer'
+                        ? (isDark ? 'bg-white text-[#09090b] border-white shadow-sm' : 'bg-[#09090b] text-white border-[#09090b] shadow-sm')
+                        : (isDark ? 'bg-neutral-900/60 border-neutral-800/90 text-neutral-200 active:bg-neutral-800' : 'bg-neutral-50/90 border-neutral-200/80 text-neutral-800 active:bg-neutral-100')">
+                <div class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0"
+                     [ngClass]="activeTab === 'db-viewer'
+                       ? (isDark ? 'bg-[#09090b] text-white' : 'bg-white text-[#09090b]')
+                       : (isDark ? 'bg-neutral-800 text-neutral-300' : 'bg-white text-neutral-700 border border-neutral-200/70')">
+                  <span class="material-symbols-rounded text-[18px]">database</span>
+                </div>
+                <span class="text-xs font-headline font-bold truncate">Visor BD</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- User Profile Card & Logout (Minimalista Monocromático) -->
+          <div class="px-3 py-2.5 rounded-2xl border flex items-center justify-between gap-3 transition-colors"
+               [ngClass]="isDark ? 'bg-neutral-950 border-neutral-800/80' : 'bg-neutral-50 border-neutral-200/80'">
+            <div class="flex items-center gap-3 min-w-0 cursor-pointer flex-1" (click)="setTab('config'); isMobileDrawerOpen = false;">
+              <div class="w-9 h-9 rounded-xl font-headline font-bold text-xs tracking-tight flex items-center justify-center shrink-0"
+                   [ngClass]="isDark ? 'bg-white text-[#09090b]' : 'bg-[#09090b] text-white'">
+                {{ getUserInitials() }}
+              </div>
+              <div class="min-w-0">
+                <p class="text-xs font-headline font-bold truncate m-0 leading-tight tracking-tight"
+                   [ngClass]="isDark ? 'text-white' : 'text-neutral-950'">
+                  {{ getUserName() }}
+                </p>
+                <p class="text-[10.5px] m-0 mt-0.5 truncate font-medium"
+                   [ngClass]="isDark ? 'text-neutral-500' : 'text-neutral-500'">
+                  Administrador
                 </p>
               </div>
             </div>
 
-            <!-- Logout Button -->
+            <!-- Logout Button (Monochrome) -->
             <button (click)="logout(); isMobileDrawerOpen = false;"
-                    class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold border transition-all active:scale-95 shrink-0 cursor-pointer"
+                    class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-[11px] font-headline font-semibold border transition-all active:scale-95 shrink-0 cursor-pointer"
                     [ngClass]="isDark
-                      ? 'text-red-400 bg-red-950/30 hover:bg-red-900/40 border-red-800/40'
-                      : 'text-red-600 bg-red-50 hover:bg-red-100 border-red-200/80'">
-              <span class="material-symbols-rounded text-sm">logout</span>
+                      ? 'text-neutral-300 bg-transparent hover:bg-neutral-800 hover:text-white border-neutral-800'
+                      : 'text-neutral-700 bg-white hover:bg-neutral-100 hover:text-black border-neutral-200'">
+              <span class="material-symbols-rounded text-[15px]">logout</span>
               <span>Salir</span>
             </button>
-          </div>
-
-          <!-- Section Label: Menú Rápido -->
-          <div class="flex items-center justify-between px-1 pt-1">
-            <span class="text-[10px] font-headline font-bold uppercase tracking-wider flex items-center gap-1.5"
-                  [ngClass]="isDark ? 'text-neutral-400' : 'text-neutral-500'">
-              <span class="material-symbols-rounded text-sm text-red-500">grid_view</span>
-              Módulos & Herramientas
-            </span>
-            <span class="text-[9.5px] font-mono px-1.5 py-0.2 rounded"
-                  [ngClass]="isDark ? 'bg-neutral-800/60 text-neutral-400' : 'bg-neutral-100 text-neutral-500'">
-              9 módulos
-            </span>
-          </div>
-
-          <!-- 3x3 Bento App Grid -->
-          <div class="grid grid-cols-3 gap-2">
-
-            <!-- 1. Inicio -->
-            <button (click)="setTab('dashboard'); isMobileDrawerOpen = false;"
-                    class="p-2.5 rounded-2xl border flex flex-col items-center justify-center text-center transition-all duration-200 active:scale-95 cursor-pointer relative group"
-                    [ngClass]="activeTab === 'dashboard'
-                      ? (isDark
-                          ? 'bg-red-950/40 border-red-500/50 shadow-sm shadow-red-950/40'
-                          : 'bg-red-50/80 border-red-300 text-red-700 shadow-xs')
-                      : (isDark
-                          ? 'bg-neutral-900/40 hover:bg-neutral-800/60 border-neutral-800/80'
-                          : 'bg-neutral-50/70 hover:bg-neutral-100/90 border-neutral-200/70')">
-              <div class="w-9 h-9 rounded-xl flex items-center justify-center mb-1.5 transition-transform group-hover:scale-105"
-                   [ngClass]="activeTab === 'dashboard'
-                     ? 'bg-red-600 text-white shadow-xs'
-                     : (isDark ? 'bg-neutral-800 text-neutral-300' : 'bg-white text-neutral-700 shadow-2xs border border-neutral-200/60')">
-                <span class="material-symbols-rounded text-[20px]">dashboard</span>
-              </div>
-              <span class="text-[11px] font-headline font-bold truncate max-w-full"
-                    [ngClass]="activeTab === 'dashboard'
-                      ? (isDark ? 'text-red-400' : 'text-red-700')
-                      : (isDark ? 'text-neutral-200' : 'text-neutral-800')">
-                Inicio
-              </span>
-              <span *ngIf="activeTab === 'dashboard'" class="w-1.5 h-1.5 rounded-full bg-red-500 mt-1"></span>
-            </button>
-
-            <!-- 2. Finanzas -->
-            <button (click)="setTab('finances'); isMobileDrawerOpen = false;"
-                    class="p-2.5 rounded-2xl border flex flex-col items-center justify-center text-center transition-all duration-200 active:scale-95 cursor-pointer relative group"
-                    [ngClass]="activeTab === 'finances'
-                      ? (isDark
-                          ? 'bg-red-950/40 border-red-500/50 shadow-sm shadow-red-950/40'
-                          : 'bg-red-50/80 border-red-300 text-red-700 shadow-xs')
-                      : (isDark
-                          ? 'bg-neutral-900/40 hover:bg-neutral-800/60 border-neutral-800/80'
-                          : 'bg-neutral-50/70 hover:bg-neutral-100/90 border-neutral-200/70')">
-              <div class="w-9 h-9 rounded-xl flex items-center justify-center mb-1.5 transition-transform group-hover:scale-105"
-                   [ngClass]="activeTab === 'finances'
-                     ? 'bg-red-600 text-white shadow-xs'
-                     : (isDark ? 'bg-neutral-800 text-neutral-300' : 'bg-white text-neutral-700 shadow-2xs border border-neutral-200/60')">
-                <span class="material-symbols-rounded text-[20px]">payments</span>
-              </div>
-              <span class="text-[11px] font-headline font-bold truncate max-w-full"
-                    [ngClass]="activeTab === 'finances'
-                      ? (isDark ? 'text-red-400' : 'text-red-700')
-                      : (isDark ? 'text-neutral-200' : 'text-neutral-800')">
-                Finanzas
-              </span>
-              <span *ngIf="activeTab === 'finances'" class="w-1.5 h-1.5 rounded-full bg-red-500 mt-1"></span>
-            </button>
-
-            <!-- 3. Mensajes -->
-            <button (click)="setTab('messages'); isMobileDrawerOpen = false;"
-                    class="p-2.5 rounded-2xl border flex flex-col items-center justify-center text-center transition-all duration-200 active:scale-95 cursor-pointer relative group"
-                    [ngClass]="activeTab === 'messages'
-                      ? (isDark
-                          ? 'bg-red-950/40 border-red-500/50 shadow-sm shadow-red-950/40'
-                          : 'bg-red-50/80 border-red-300 text-red-700 shadow-xs')
-                      : (isDark
-                          ? 'bg-neutral-900/40 hover:bg-neutral-800/60 border-neutral-800/80'
-                          : 'bg-neutral-50/70 hover:bg-neutral-100/90 border-neutral-200/70')">
-              <!-- Unread badge -->
-              <span *ngIf="unreadMessages > 0"
-                    class="absolute top-2 right-2 px-1.5 py-0.2 rounded-full bg-red-600 text-white text-[9px] font-black shadow-xs animate-pulse">
-                {{ unreadMessages }}
-              </span>
-              <div class="w-9 h-9 rounded-xl flex items-center justify-center mb-1.5 transition-transform group-hover:scale-105"
-                   [ngClass]="activeTab === 'messages'
-                     ? 'bg-red-600 text-white shadow-xs'
-                     : (isDark ? 'bg-neutral-800 text-neutral-300' : 'bg-white text-neutral-700 shadow-2xs border border-neutral-200/60')">
-                <span class="material-symbols-rounded text-[20px]">mail</span>
-              </div>
-              <span class="text-[11px] font-headline font-bold truncate max-w-full"
-                    [ngClass]="activeTab === 'messages'
-                      ? (isDark ? 'text-red-400' : 'text-red-700')
-                      : (isDark ? 'text-neutral-200' : 'text-neutral-800')">
-                Mensajes
-              </span>
-              <span *ngIf="activeTab === 'messages'" class="w-1.5 h-1.5 rounded-full bg-red-500 mt-1"></span>
-            </button>
-
-            <!-- 4. Biblioteca -->
-            <button (click)="setTab('library'); isMobileDrawerOpen = false;"
-                    class="p-2.5 rounded-2xl border flex flex-col items-center justify-center text-center transition-all duration-200 active:scale-95 cursor-pointer relative group"
-                    [ngClass]="activeTab === 'library'
-                      ? (isDark
-                          ? 'bg-red-950/40 border-red-500/50 shadow-sm shadow-red-950/40'
-                          : 'bg-red-50/80 border-red-300 text-red-700 shadow-xs')
-                      : (isDark
-                          ? 'bg-neutral-900/40 hover:bg-neutral-800/60 border-neutral-800/80'
-                          : 'bg-neutral-50/70 hover:bg-neutral-100/90 border-neutral-200/70')">
-              <div class="w-9 h-9 rounded-xl flex items-center justify-center mb-1.5 transition-transform group-hover:scale-105"
-                   [ngClass]="activeTab === 'library'
-                     ? 'bg-red-600 text-white shadow-xs'
-                     : (isDark ? 'bg-neutral-800 text-neutral-300' : 'bg-white text-neutral-700 shadow-2xs border border-neutral-200/60')">
-                <span class="material-symbols-rounded text-[20px]">menu_book</span>
-              </div>
-              <span class="text-[11px] font-headline font-bold truncate max-w-full"
-                    [ngClass]="activeTab === 'library'
-                      ? (isDark ? 'text-red-400' : 'text-red-700')
-                      : (isDark ? 'text-neutral-200' : 'text-neutral-800')">
-                Biblioteca
-              </span>
-              <span *ngIf="activeTab === 'library'" class="w-1.5 h-1.5 rounded-full bg-red-500 mt-1"></span>
-            </button>
-
-            <!-- 5. RotBot IA -->
-            <button (click)="setTab('rotbot'); isMobileDrawerOpen = false;"
-                    class="p-2.5 rounded-2xl border flex flex-col items-center justify-center text-center transition-all duration-200 active:scale-95 cursor-pointer relative group"
-                    [ngClass]="activeTab === 'rotbot'
-                      ? (isDark
-                          ? 'bg-red-950/40 border-red-500/50 shadow-sm shadow-red-950/40'
-                          : 'bg-red-50/80 border-red-300 text-red-700 shadow-xs')
-                      : (isDark
-                          ? 'bg-neutral-900/40 hover:bg-neutral-800/60 border-neutral-800/80'
-                          : 'bg-neutral-50/70 hover:bg-neutral-100/90 border-neutral-200/70')">
-              <span class="absolute top-2 right-2 text-[8.5px] font-extrabold px-1 py-0.2 rounded font-mono border"
-                    [ngClass]="isDark ? 'bg-red-500/15 text-red-400 border-red-500/30' : 'bg-red-50 text-red-600 border-red-200'">
-                IA
-              </span>
-              <div class="w-9 h-9 rounded-xl flex items-center justify-center mb-1.5 transition-transform group-hover:scale-105"
-                   [ngClass]="activeTab === 'rotbot'
-                     ? 'bg-red-600 text-white shadow-xs'
-                     : (isDark ? 'bg-neutral-800 text-neutral-300' : 'bg-white text-neutral-700 shadow-2xs border border-neutral-200/60')">
-                <span class="material-symbols-rounded text-[20px]">smart_toy</span>
-              </div>
-              <span class="text-[11px] font-headline font-bold truncate max-w-full"
-                    [ngClass]="activeTab === 'rotbot'
-                      ? (isDark ? 'text-red-400' : 'text-red-700')
-                      : (isDark ? 'text-neutral-200' : 'text-neutral-800')">
-                RotBot IA
-              </span>
-              <span *ngIf="activeTab === 'rotbot'" class="w-1.5 h-1.5 rounded-full bg-red-500 mt-1"></span>
-            </button>
-
-            <!-- 6. Calendario -->
-            <button (click)="setTab('itinerary'); isMobileDrawerOpen = false;"
-                    class="p-2.5 rounded-2xl border flex flex-col items-center justify-center text-center transition-all duration-200 active:scale-95 cursor-pointer relative group"
-                    [ngClass]="activeTab === 'itinerary'
-                      ? (isDark
-                          ? 'bg-red-950/40 border-red-500/50 shadow-sm shadow-red-950/40'
-                          : 'bg-red-50/80 border-red-300 text-red-700 shadow-xs')
-                      : (isDark
-                          ? 'bg-neutral-900/40 hover:bg-neutral-800/60 border-neutral-800/80'
-                          : 'bg-neutral-50/70 hover:bg-neutral-100/90 border-neutral-200/70')">
-              <div class="w-9 h-9 rounded-xl flex items-center justify-center mb-1.5 transition-transform group-hover:scale-105"
-                   [ngClass]="activeTab === 'itinerary'
-                     ? 'bg-red-600 text-white shadow-xs'
-                     : (isDark ? 'bg-neutral-800 text-neutral-300' : 'bg-white text-neutral-700 shadow-2xs border border-neutral-200/60')">
-                <span class="material-symbols-rounded text-[20px]">calendar_today</span>
-              </div>
-              <span class="text-[11px] font-headline font-bold truncate max-w-full"
-                    [ngClass]="activeTab === 'itinerary'
-                      ? (isDark ? 'text-red-400' : 'text-red-700')
-                      : (isDark ? 'text-neutral-200' : 'text-neutral-800')">
-                Calendario
-              </span>
-              <span *ngIf="activeTab === 'itinerary'" class="w-1.5 h-1.5 rounded-full bg-red-500 mt-1"></span>
-            </button>
-
-            <!-- 7. Usuarios -->
-            <button (click)="setTab('users'); isMobileDrawerOpen = false;"
-                    class="p-2.5 rounded-2xl border flex flex-col items-center justify-center text-center transition-all duration-200 active:scale-95 cursor-pointer relative group"
-                    [ngClass]="activeTab === 'users'
-                      ? (isDark
-                          ? 'bg-red-950/40 border-red-500/50 shadow-sm shadow-red-950/40'
-                          : 'bg-red-50/80 border-red-300 text-red-700 shadow-xs')
-                      : (isDark
-                          ? 'bg-neutral-900/40 hover:bg-neutral-800/60 border-neutral-800/80'
-                          : 'bg-neutral-50/70 hover:bg-neutral-100/90 border-neutral-200/70')">
-              <div class="w-9 h-9 rounded-xl flex items-center justify-center mb-1.5 transition-transform group-hover:scale-105"
-                   [ngClass]="activeTab === 'users'
-                     ? 'bg-red-600 text-white shadow-xs'
-                     : (isDark ? 'bg-neutral-800 text-neutral-300' : 'bg-white text-neutral-700 shadow-2xs border border-neutral-200/60')">
-                <span class="material-symbols-rounded text-[20px]">group</span>
-              </div>
-              <span class="text-[11px] font-headline font-bold truncate max-w-full"
-                    [ngClass]="activeTab === 'users'
-                      ? (isDark ? 'text-red-400' : 'text-red-700')
-                      : (isDark ? 'text-neutral-200' : 'text-neutral-800')">
-                Usuarios
-              </span>
-              <span *ngIf="activeTab === 'users'" class="w-1.5 h-1.5 rounded-full bg-red-500 mt-1"></span>
-            </button>
-
-            <!-- 8. Visor BD -->
-            <button (click)="setTab('db-viewer'); isMobileDrawerOpen = false;"
-                    class="p-2.5 rounded-2xl border flex flex-col items-center justify-center text-center transition-all duration-200 active:scale-95 cursor-pointer relative group"
-                    [ngClass]="activeTab === 'db-viewer'
-                      ? (isDark
-                          ? 'bg-red-950/40 border-red-500/50 shadow-sm shadow-red-950/40'
-                          : 'bg-red-50/80 border-red-300 text-red-700 shadow-xs')
-                      : (isDark
-                          ? 'bg-neutral-900/40 hover:bg-neutral-800/60 border-neutral-800/80'
-                          : 'bg-neutral-50/70 hover:bg-neutral-100/90 border-neutral-200/70')">
-              <div class="w-9 h-9 rounded-xl flex items-center justify-center mb-1.5 transition-transform group-hover:scale-105"
-                   [ngClass]="activeTab === 'db-viewer'
-                     ? 'bg-red-600 text-white shadow-xs'
-                     : (isDark ? 'bg-neutral-800 text-neutral-300' : 'bg-white text-neutral-700 shadow-2xs border border-neutral-200/60')">
-                <span class="material-symbols-rounded text-[20px]">database</span>
-              </div>
-              <span class="text-[11px] font-headline font-bold truncate max-w-full"
-                    [ngClass]="activeTab === 'db-viewer'
-                      ? (isDark ? 'text-red-400' : 'text-red-700')
-                      : (isDark ? 'text-neutral-200' : 'text-neutral-800')">
-                Visor BD
-              </span>
-              <span *ngIf="activeTab === 'db-viewer'" class="w-1.5 h-1.5 rounded-full bg-red-500 mt-1"></span>
-            </button>
-
-            <!-- 9. Configuración -->
-            <button (click)="setTab('config'); isMobileDrawerOpen = false;"
-                    class="p-2.5 rounded-2xl border flex flex-col items-center justify-center text-center transition-all duration-200 active:scale-95 cursor-pointer relative group"
-                    [ngClass]="activeTab === 'config'
-                      ? (isDark
-                          ? 'bg-red-950/40 border-red-500/50 shadow-sm shadow-red-950/40'
-                          : 'bg-red-50/80 border-red-300 text-red-700 shadow-xs')
-                      : (isDark
-                          ? 'bg-neutral-900/40 hover:bg-neutral-800/60 border-neutral-800/80'
-                          : 'bg-neutral-50/70 hover:bg-neutral-100/90 border-neutral-200/70')">
-              <div class="w-9 h-9 rounded-xl flex items-center justify-center mb-1.5 transition-transform group-hover:scale-105"
-                   [ngClass]="activeTab === 'config'
-                     ? 'bg-red-600 text-white shadow-xs'
-                     : (isDark ? 'bg-neutral-800 text-neutral-300' : 'bg-white text-neutral-700 shadow-2xs border border-neutral-200/60')">
-                <span class="material-symbols-rounded text-[20px]">settings</span>
-              </div>
-              <span class="text-[11px] font-headline font-bold truncate max-w-full"
-                    [ngClass]="activeTab === 'config'
-                      ? (isDark ? 'text-red-400' : 'text-red-700')
-                      : (isDark ? 'text-neutral-200' : 'text-neutral-800')">
-                Ajustes
-              </span>
-              <span *ngIf="activeTab === 'config'" class="w-1.5 h-1.5 rounded-full bg-red-500 mt-1"></span>
-            </button>
-
-          </div>
-
-          <!-- Micro Footer Bar -->
-          <div class="pt-2 border-t flex items-center justify-between text-[10px] px-1 transition-colors"
-               [ngClass]="isDark ? 'border-neutral-800/60 text-neutral-500' : 'border-neutral-100 text-neutral-400'">
-            <span class="font-medium">PortaLink Pro · v2.5</span>
-            <span class="flex items-center gap-1">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-              <span>Conexión segura</span>
-            </span>
           </div>
 
         </div>
       </div>
 
       <!-- ══════════════════════════════════════
-           BARRA INFERIOR MÓVIL (4 botones limpios: Inicio, Biblioteca, Rotbot IA, Menú)
-           Mensajes se retiró de aquí y permanece en el drawer y sidebar.
+           BARRA INFERIOR MÓVIL MONOCROMÁTICA (4 botones limpios: Inicio, Biblioteca, Rotbot IA, Menú)
       ══════════════════════════════════════ -->
       <nav class="md:hidden fixed bottom-0 left-0 right-0 z-40 border-t backdrop-blur-2xl select-none transition-all duration-300 shadow-[0_-4px_25px_rgba(0,0,0,0.08)]"
            [class.hidden]="isNotesView || isMobileDrawerOpen"
            [ngClass]="[
-             isDark ? 'bg-[#0a0a0a]/95 border-[#1a1a1a] text-neutral-400' : 'bg-white/95 border-neutral-200/90 text-neutral-600'
+             isDark ? 'bg-[#0a0a0a]/95 border-[#1e1e22] text-neutral-400' : 'bg-white/95 border-neutral-200/90 text-neutral-500'
            ]"
            style="padding-top: 6px; padding-bottom: max(10px, env(safe-area-inset-bottom, 10px));">
         <!-- Grid de 4 columnas equilibradas para móvil -->
@@ -611,52 +512,60 @@ interface Tab {
           <button (click)="setTab('dashboard')"
                   class="flex flex-col items-center justify-center py-1 min-w-0 w-full text-center transition-all duration-200 active:scale-90 cursor-pointer group select-none">
             <div class="w-11 h-[30px] rounded-full flex items-center justify-center transition-all duration-200 relative mx-auto"
-                 [ngClass]="activeTab === 'dashboard' ? 'bg-red-500/15 text-red-500' : (isDark ? 'text-neutral-400 hover:text-white' : 'text-neutral-500 hover:text-neutral-900')">
+                 [ngClass]="activeTab === 'dashboard'
+                   ? (isDark ? 'bg-white text-[#09090b]' : 'bg-[#09090b] text-white')
+                   : (isDark ? 'text-neutral-400 hover:text-white' : 'text-neutral-500 hover:text-neutral-900')">
               <svg class="w-5 h-5 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25" />
               </svg>
             </div>
             <span class="block w-full text-center truncate text-[10.5px] tracking-tight mt-0.5"
-                  [ngClass]="activeTab === 'dashboard' ? 'text-red-500 font-bold' : (isDark ? 'text-neutral-400 font-medium' : 'text-neutral-500 font-medium')">Inicio</span>
+                  [ngClass]="activeTab === 'dashboard' ? (isDark ? 'text-white font-bold' : 'text-neutral-950 font-bold') : (isDark ? 'text-neutral-400 font-medium' : 'text-neutral-500 font-medium')">Inicio</span>
           </button>
 
           <!-- Biblioteca -->
           <button (click)="setTab('library')"
                   class="flex flex-col items-center justify-center py-1 min-w-0 w-full text-center transition-all duration-200 active:scale-90 cursor-pointer group select-none">
             <div class="w-11 h-[30px] rounded-full flex items-center justify-center transition-all duration-200 relative mx-auto"
-                 [ngClass]="activeTab === 'library' ? 'bg-red-500/15 text-red-500' : (isDark ? 'text-neutral-400 hover:text-white' : 'text-neutral-500 hover:text-neutral-900')">
+                 [ngClass]="activeTab === 'library'
+                   ? (isDark ? 'bg-white text-[#09090b]' : 'bg-[#09090b] text-white')
+                   : (isDark ? 'text-neutral-400 hover:text-white' : 'text-neutral-500 hover:text-neutral-900')">
               <svg class="w-5 h-5 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18c-2.305 0-4.408.867-6 2.292m0-14.25v14.25" />
               </svg>
             </div>
             <span class="block w-full text-center truncate text-[10.5px] tracking-tight mt-0.5"
-                  [ngClass]="activeTab === 'library' ? 'text-red-500 font-bold' : (isDark ? 'text-neutral-400 font-medium' : 'text-neutral-500 font-medium')">Biblioteca</span>
+                  [ngClass]="activeTab === 'library' ? (isDark ? 'text-white font-bold' : 'text-neutral-950 font-bold') : (isDark ? 'text-neutral-400 font-medium' : 'text-neutral-500 font-medium')">Biblioteca</span>
           </button>
 
           <!-- Rotbot IA -->
           <button (click)="setTab('rotbot')"
                   class="flex flex-col items-center justify-center py-1 min-w-0 w-full text-center transition-all duration-200 active:scale-90 cursor-pointer group select-none">
             <div class="w-11 h-[30px] rounded-full flex items-center justify-center transition-all duration-200 relative mx-auto"
-                 [ngClass]="activeTab === 'rotbot' ? 'bg-red-500/15 text-red-500' : (isDark ? 'text-neutral-400 hover:text-white' : 'text-neutral-500 hover:text-neutral-900')">
+                 [ngClass]="activeTab === 'rotbot'
+                   ? (isDark ? 'bg-white text-[#09090b]' : 'bg-[#09090b] text-white')
+                   : (isDark ? 'text-neutral-400 hover:text-white' : 'text-neutral-500 hover:text-neutral-900')">
               <svg class="w-5 h-5 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V9a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2zM9 10h.01M15 10h.01" />
               </svg>
             </div>
             <span class="block w-full text-center truncate text-[10.5px] tracking-tight mt-0.5"
-                  [ngClass]="activeTab === 'rotbot' ? 'text-red-500 font-bold' : (isDark ? 'text-neutral-400 font-medium' : 'text-neutral-500 font-medium')">Rotbot IA</span>
+                  [ngClass]="activeTab === 'rotbot' ? (isDark ? 'text-white font-bold' : 'text-neutral-950 font-bold') : (isDark ? 'text-neutral-400 font-medium' : 'text-neutral-500 font-medium')">Rotbot IA</span>
           </button>
 
           <!-- Menú -->
           <button (click)="isMobileDrawerOpen = !isMobileDrawerOpen"
                   class="flex flex-col items-center justify-center py-1 min-w-0 w-full text-center transition-all duration-200 active:scale-90 cursor-pointer group select-none">
             <div class="w-11 h-[30px] rounded-full flex items-center justify-center transition-all duration-200 relative mx-auto"
-                 [ngClass]="isMobileDrawerOpen ? 'bg-red-500/15 text-red-500' : (isDark ? 'text-neutral-400 hover:text-white' : 'text-neutral-500 hover:text-neutral-900')">
+                 [ngClass]="isMobileDrawerOpen
+                   ? (isDark ? 'bg-white text-[#09090b]' : 'bg-[#09090b] text-white')
+                   : (isDark ? 'text-neutral-400 hover:text-white' : 'text-neutral-500 hover:text-neutral-900')">
               <svg class="w-5 h-5 transition-transform duration-200" [class.rotate-90]="isMobileDrawerOpen" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
               </svg>
             </div>
             <span class="block w-full text-center truncate text-[10.5px] tracking-tight mt-0.5"
-                  [ngClass]="isMobileDrawerOpen ? 'text-red-500 font-bold' : (isDark ? 'text-neutral-400 font-medium' : 'text-neutral-500 font-medium')">Menú</span>
+                  [ngClass]="isMobileDrawerOpen ? (isDark ? 'text-white font-bold' : 'text-neutral-950 font-bold') : (isDark ? 'text-neutral-400 font-medium' : 'text-neutral-500 font-medium')">Menú</span>
           </button>
 
         </div>

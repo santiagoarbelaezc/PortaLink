@@ -117,11 +117,48 @@ export class DashFinancesComponent implements OnInit, OnChanges, OnDestroy {
   previewPdfUrl: SafeResourceUrl | null = null;
   previewInvoiceTarget: Invoice | null = null;
   subTabs = [
-    { id: 'resumen' as SubTab, label: 'Resumen', icon: 'monitoring' },
-    { id: 'clientes' as SubTab, label: 'Clientes', icon: 'group' },
-    { id: 'servicios' as SubTab, label: 'Servicios', icon: 'inventory_2' },
-    { id: 'facturas' as SubTab, label: 'Cuentas de Cobro', icon: 'receipt_long' },
+    { id: 'resumen' as SubTab, label: 'Resumen', shortLabel: 'Resumen', icon: 'monitoring' },
+    { id: 'clientes' as SubTab, label: 'Clientes', shortLabel: 'Clientes', icon: 'group' },
+    { id: 'servicios' as SubTab, label: 'Servicios', shortLabel: 'Servicios', icon: 'inventory_2' },
+    { id: 'facturas' as SubTab, label: 'Cuentas de Cobro', shortLabel: 'Cobros', icon: 'receipt_long' },
   ];
+
+  // Mobile-only collapsible drawers & touch chart selection
+  showMobileResumenFilters = false;
+  showMobileInvoiceFilters = false;
+  showMobileBatchBar = false;
+  selectedMobileMonthIndex: number | null = null;
+
+  get activeResumenFilterCount(): number {
+    let count = 0;
+    if (this.invFilterCompany?.trim()) count++;
+    if (this.invFilterMinPrice !== null && this.invFilterMinPrice !== undefined) count++;
+    if (this.invFilterMaxPrice !== null && this.invFilterMaxPrice !== undefined) count++;
+    if (this.invFilterStartDate) count++;
+    if (this.invFilterEndDate) count++;
+    return count;
+  }
+
+  get activeInvoiceFilterCount(): number {
+    let count = 0;
+    if (this.invFilterMinPrice !== null && this.invFilterMinPrice !== undefined) count++;
+    if (this.invFilterMaxPrice !== null && this.invFilterMaxPrice !== undefined) count++;
+    if (this.invFilterStartDate) count++;
+    if (this.invFilterEndDate) count++;
+    return count;
+  }
+
+  selectMobileMonth(index: number): void {
+    this.selectedMobileMonthIndex = this.selectedMobileMonthIndex === index ? null : index;
+  }
+
+  get selectedMobileMonth(): any {
+    if (!this.monthlyIncome || this.monthlyIncome.length === 0) return null;
+    if (this.selectedMobileMonthIndex !== null && this.monthlyIncome[this.selectedMobileMonthIndex]) {
+      return this.monthlyIncome[this.selectedMobileMonthIndex];
+    }
+    return this.monthlyIncome[this.monthlyIncome.length - 1];
+  }
 
   clients: Client[] = [];
   allServices: Service[] = [];
