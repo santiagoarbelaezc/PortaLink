@@ -58,9 +58,10 @@ jobs:
             SSH_EXEC="ssh -p $SSH_PORT -i ~/.ssh/id_hostinger $SSH_OPTS $SSH_USER@$SSH_HOST"
             RSYNC_PREFIX=""
           else
+            export SSHPASS="$SSH_PASSWORD"
             SSH_CMD="ssh -p $SSH_PORT $SSH_OPTS"
-            SSH_EXEC="sshpass -p $SSH_PASSWORD ssh -p $SSH_PORT $SSH_OPTS $SSH_USER@$SSH_HOST"
-            RSYNC_PREFIX="sshpass -p $SSH_PASSWORD"
+            SSH_EXEC="sshpass -e ssh -p $SSH_PORT $SSH_OPTS $SSH_USER@$SSH_HOST"
+            RSYNC_PREFIX="sshpass -e"
           fi
 
           # Detectar la raíz del dominio (carpeta que CONTIENE a public_html)
@@ -150,3 +151,4 @@ jobs:
           $SSH_EXEC "find $TARGET_GATEWAY -type f -exec chmod 644 {} + 2>/dev/null || true"
 
           echo "✅ Backend desplegado en $TARGET_BACKEND y gateway en $TARGET_GATEWAY"
+# Trigger deploy: 2026-12-03 10:40
