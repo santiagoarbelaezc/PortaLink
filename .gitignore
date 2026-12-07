@@ -36,6 +36,7 @@ yarn-error.log*
 .history/*
 
 # Miscellaneous
+documentacion/
 .sass-cache/
 connect.lock
 coverage/
