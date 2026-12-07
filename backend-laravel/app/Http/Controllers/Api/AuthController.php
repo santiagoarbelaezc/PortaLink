@@ -3,6 +3,10 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\LibraryFolder;
+use App\Models\LibraryImage;
+use App\Models\LibraryNotebook;
+use App\Models\LibraryPage;
 use App\Models\User;
 use App\Notifications\EmailVerificationLink;
 use App\Notifications\PasswordResetLink;
@@ -438,6 +442,12 @@ class AuthController extends Controller
         DB::transaction(function () use ($user): void {
             $user->tokens()->delete();
             DB::table('sessions')->where('user_id', $user->getKey())->delete();
+            $folderIds = LibraryFolder::where('user_id', $user->getKey())->pluck('id');
+            $notebookIds = LibraryNotebook::whereIn('folder_id', $folderIds)->pluck('id');
+            LibraryPage::whereIn('notebook_id', $notebookIds)->delete();
+            LibraryNotebook::whereIn('folder_id', $folderIds)->delete();
+            LibraryFolder::where('user_id', $user->getKey())->delete();
+            LibraryImage::where('user_id', $user->getKey())->get()->each->delete();
             $user->delete();
         });
 

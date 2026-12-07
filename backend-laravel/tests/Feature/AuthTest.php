@@ -2,6 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Models\LibraryFolder;
+use App\Models\LibraryImage;
+use App\Models\LibraryNotebook;
+use App\Models\LibraryPage;
 use App\Models\User;
 use App\Notifications\EmailVerificationLink;
 use App\Notifications\PasswordResetLink;
@@ -11,6 +15,8 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class AuthTest extends TestCase
@@ -190,6 +196,57 @@ class AuthTest extends TestCase
             ->getJson('/api/auth/users')
             ->assertOk()
             ->assertJsonMissingPath('0.password');
+    }
+
+    public function test_admin_account_deletion_also_removes_private_library_data(): void
+    {
+        Storage::fake('local');
+        $user = $this->createVerifiedUser(['email' => 'library-owner@example.test']);
+        $folder = LibraryFolder::create([
+            'user_id' => $user->id,
+            'name' => 'Biblioteca',
+            'order_index' => 0,
+        ]);
+        $notebook = LibraryNotebook::create([
+            'folder_id' => $folder->id,
+            'user_id' => $user->id,
+            'title' => 'Privado',
+            'order_index' => 0,
+        ]);
+        $page = LibraryPage::create([
+            'notebook_id' => $notebook->id,
+            'title' => 'Apunte',
+            'content' => 'Contenido cifrado preexistente',
+        ]);
+        $imageId = (string) Str::uuid();
+        $imagePath = 'library/'.$user->id.'/'.$imageId.'.enc';
+        Storage::disk('local')->put($imagePath, 'ciphertext');
+        LibraryImage::create([
+            'id' => $imageId,
+            'user_id' => $user->id,
+            'path' => $imagePath,
+            'mime_type' => 'image/png',
+            'width' => 1,
+            'height' => 1,
+            'size' => 10,
+            'created_at' => now(),
+        ]);
+        $admin = $this->createVerifiedUser([
+            'email' => 'cleanup-admin@example.test',
+            'rol' => 'admin',
+        ]);
+        $adminToken = $admin->createToken('library-cleanup-admin')->plainTextToken;
+
+        $this->withToken($adminToken)
+            ->deleteJson('/api/auth/users/'.$user->id)
+            ->assertOk();
+
+        $this->assertDatabaseMissing('usuarios', ['id' => $user->id]);
+        $this->assertDatabaseMissing('notebook_folders', ['id' => $folder->id]);
+        $this->assertDatabaseMissing('notebook_modules', ['id' => $notebook->id]);
+        $this->assertDatabaseMissing('notebook_pages', ['id' => $page->id]);
+        $this->assertDatabaseMissing('library_images', ['id' => $imageId]);
+        Storage::disk('local')->assertMissing($imagePath);
     }
 
     private function createVerifiedUser(array $attributes = []): User

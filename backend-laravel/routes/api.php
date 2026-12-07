@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\LibraryController;
 use App\Http\Middleware\EnforceSessionLifetime;
 use App\Http\Middleware\EnsureAdministrator;
 use Illuminate\Support\Facades\Route;
@@ -36,3 +37,28 @@ Route::prefix('auth')->group(function (): void {
 });
 
 Route::get('/user', [AuthController::class, 'verify'])->middleware(['auth:sanctum', EnforceSessionLifetime::class]);
+
+Route::prefix('library')
+    ->middleware(['auth:sanctum', EnforceSessionLifetime::class])
+    ->group(function (): void {
+        Route::get('/folders', [LibraryController::class, 'folders']);
+        Route::post('/folders', [LibraryController::class, 'createFolder']);
+        Route::put('/folders/reorder', [LibraryController::class, 'reorderFolders']);
+        Route::put('/folders/{id}', [LibraryController::class, 'updateFolder'])->whereNumber('id');
+        Route::delete('/folders/{id}', [LibraryController::class, 'deleteFolder'])->whereNumber('id');
+
+        Route::get('/notebooks', [LibraryController::class, 'notebooks']);
+        Route::post('/notebooks', [LibraryController::class, 'createNotebook']);
+        Route::put('/notebooks/reorder', [LibraryController::class, 'reorderNotebooks']);
+        Route::put('/notebooks/{id}', [LibraryController::class, 'updateNotebook'])->whereNumber('id');
+        Route::delete('/notebooks/{id}', [LibraryController::class, 'deleteNotebook'])->whereNumber('id');
+
+        Route::get('/pages', [LibraryController::class, 'pages']);
+        Route::post('/pages', [LibraryController::class, 'createPage']);
+        Route::put('/pages/{id}', [LibraryController::class, 'updatePage'])->whereNumber('id');
+        Route::delete('/pages/{id}', [LibraryController::class, 'deletePage'])->whereNumber('id');
+        Route::get('/search', [LibraryController::class, 'search']);
+        Route::get('/images/{image}', [LibraryController::class, 'showImage'])->whereUuid('image')->name('library.images.show');
+        Route::post('/upload-image', [LibraryController::class, 'uploadImage'])->middleware('throttle:10,1');
+        Route::post('/validate-code', [LibraryController::class, 'validateCode'])->middleware('throttle:10,1');
+    });

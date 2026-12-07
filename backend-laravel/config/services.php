@@ -35,4 +35,9 @@ return [
         ],
     ],
 
+    'groq' => [
+        'api_key' => env('GROQ_API_KEY_CODE_CHECK') ?: env('GROQ_API_KEY_PRIMARY'),
+        'model' => env('GROQ_CODE_MODEL', 'openai/gpt-oss-120b'),
+    ],
+
 ];
