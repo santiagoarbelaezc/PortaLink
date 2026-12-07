@@ -1622,7 +1622,7 @@
   padding: 9px 20px;
   border-radius: 999px;
   background: #ffffff;
-  color: #09090b;
+  color: #09090b !important;
   border: 1.5px solid #e4e4e7;
   font-size: 0.82rem;
   font-weight: 700;
@@ -1632,9 +1632,13 @@
   text-decoration: none;
 }
 
+.btn-action-secondary * {
+  color: #09090b !important;
+}
+
 .btn-action-secondary:hover {
-  background: #f8fafc;
-  border-color: #09090b;
+  background: #f4f4f5;
+  border-color: #d4d4d8;
 }
 
 .badge-new-pill {
