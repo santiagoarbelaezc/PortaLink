@@ -1,0 +1,21 @@
+<?php
+
+namespace App\Http\Middleware;
+
+use Closure;
+use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
+
+class EnsureAdministrator
+{
+    public function handle(Request $request, Closure $next): Response
+    {
+        if (! $request->user()?->isAdministrator()) {
+            return response()->json([
+                'message' => 'No tienes permisos de administrador.',
+            ], 403);
+        }
+
+        return $next($request);
+    }
+}

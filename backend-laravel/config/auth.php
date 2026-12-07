@@ -114,4 +114,6 @@ return [
 
     'password_timeout' => env('AUTH_PASSWORD_TIMEOUT', 10800),
 
+    'session_max_hours' => (int) env('AUTH_SESSION_MAX_HOURS', 12),
+
 ];
