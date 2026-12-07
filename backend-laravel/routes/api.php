@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\LibraryController;
+use App\Http\Controllers\Api\MessagesController;
+use App\Http\Controllers\Api\SiteController;
 use App\Http\Middleware\EnforceSessionLifetime;
 use App\Http\Middleware\EnsureAdministrator;
 use Illuminate\Support\Facades\Route;
@@ -37,6 +39,24 @@ Route::prefix('auth')->group(function (): void {
 });
 
 Route::get('/user', [AuthController::class, 'verify'])->middleware(['auth:sanctum', EnforceSessionLifetime::class]);
+
+Route::post('/messages/send', [MessagesController::class, 'send'])->middleware('throttle:5,1');
+Route::post('/messages', [MessagesController::class, 'send'])->middleware('throttle:5,1');
+
+Route::middleware(['auth:sanctum', EnforceSessionLifetime::class])->group(function (): void {
+    Route::get('/site/my', [SiteController::class, 'mine']);
+    Route::post('/site/save', [SiteController::class, 'save']);
+
+    Route::prefix('messages')->middleware(EnsureAdministrator::class)->group(function (): void {
+        Route::get('/', [MessagesController::class, 'index']);
+        Route::put('/{id}/status', [MessagesController::class, 'updateStatus'])->whereNumber('id');
+        Route::put('/{id}/read', [MessagesController::class, 'updateStatus'])->whereNumber('id');
+        Route::put('/{id}', [MessagesController::class, 'updateStatus'])->whereNumber('id');
+        Route::delete('/{id}', [MessagesController::class, 'delete'])->whereNumber('id');
+    });
+});
+
+Route::get('/site/{slug}', [SiteController::class, 'show'])->where('slug', '[a-z0-9-]+');
 
 Route::prefix('library')
     ->middleware(['auth:sanctum', EnforceSessionLifetime::class])

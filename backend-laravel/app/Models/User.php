@@ -41,6 +41,6 @@ class User extends Authenticatable
 
     public function isAdministrator(): bool
     {
-        return strtolower((string) $this->rol) === 'admin';
+        return in_array(strtolower((string) $this->rol), ['admin', 'administrador'], true);
     }
 }
