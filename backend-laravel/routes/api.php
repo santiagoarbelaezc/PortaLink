@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\ItineraryController;
 use App\Http\Controllers\Api\LibraryController;
 use App\Http\Controllers\Api\MessagesController;
 use App\Http\Controllers\Api\SiteController;
@@ -57,6 +58,22 @@ Route::middleware(['auth:sanctum', EnforceSessionLifetime::class])->group(functi
 });
 
 Route::get('/site/{slug}', [SiteController::class, 'show'])->where('slug', '[a-z0-9-]+');
+
+Route::prefix('itinerary')
+    ->middleware(['auth:sanctum', EnforceSessionLifetime::class])
+    ->group(function (): void {
+        Route::get('/', [ItineraryController::class, 'index']);
+        Route::get('/week', [ItineraryController::class, 'week']);
+        Route::get('/today', [ItineraryController::class, 'today']);
+        Route::get('/notifications', [ItineraryController::class, 'notifications']);
+        Route::post('/notifications/{taskId}/seen', [ItineraryController::class, 'markNotificationSeen'])->whereNumber('taskId');
+        Route::post('/reminders/check', [ItineraryController::class, 'checkReminders'])->middleware('throttle:10,1');
+        Route::get('/reminders/check', [ItineraryController::class, 'checkReminders'])->middleware('throttle:10,1');
+        Route::post('/', [ItineraryController::class, 'create'])->middleware('throttle:30,1');
+        Route::put('/{id}', [ItineraryController::class, 'update'])->whereNumber('id');
+        Route::patch('/{id}/toggle', [ItineraryController::class, 'toggle'])->whereNumber('id');
+        Route::delete('/{id}', [ItineraryController::class, 'delete'])->whereNumber('id');
+    });
 
 Route::prefix('library')
     ->middleware(['auth:sanctum', EnforceSessionLifetime::class])
