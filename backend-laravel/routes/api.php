@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\ChatAdminController;
 use App\Http\Controllers\Api\ChatController;
 use App\Http\Controllers\Api\CommandCenterController;
 use App\Http\Controllers\Api\FinanceController;
+use App\Http\Controllers\Api\IntegrationController;
 use App\Http\Controllers\Api\ItineraryController;
 use App\Http\Controllers\Api\LibraryController;
 use App\Http\Controllers\Api\MessagesController;
@@ -57,10 +58,13 @@ Route::get('/chat/history', [ChatController::class, 'history'])
 Route::post('/admin/chat', [ChatAdminController::class, 'handle'])
     ->middleware(['auth:sanctum', EnforceSessionLifetime::class, 'throttle:20,1']);
 Route::post('/robot/chat', [RobotChatController::class, 'chat'])->middleware('throttle:10,1');
+Route::post('/robot/tts', [RobotChatController::class, 'generateTts'])->middleware('throttle:5,1');
+Route::post('/robot/transcribe', [RobotChatController::class, 'transcribe'])->middleware('throttle:5,1');
 Route::post('/robot_chat.php', [RobotChatController::class, 'chat'])->middleware('throttle:10,1');
 
 Route::middleware(['auth:sanctum', EnforceSessionLifetime::class])->group(function (): void {
     Route::post('/command-center/query', [CommandCenterController::class, 'query'])->middleware('throttle:10,1');
+    Route::post('/command-center/query-audio', [CommandCenterController::class, 'queryAudio'])->middleware('throttle:5,1');
     Route::post('/command-center/activity', [CommandCenterController::class, 'logActivity']);
     Route::get('/command-center/suggestions', [CommandCenterController::class, 'suggestions']);
     Route::get('/command-center/radar', [CommandCenterController::class, 'radar']);
@@ -76,6 +80,9 @@ Route::middleware(['auth:sanctum', EnforceSessionLifetime::class])->group(functi
         Route::put('/{id}', [MessagesController::class, 'updateStatus'])->whereNumber('id');
         Route::delete('/{id}', [MessagesController::class, 'delete'])->whereNumber('id');
     });
+
+    Route::post('/integrations/public-images', [IntegrationController::class, 'uploadPublicImage'])
+        ->middleware([EnsureAdministrator::class, 'throttle:10,1']);
 });
 
 Route::get('/site/{slug}', [SiteController::class, 'show'])->where('slug', '[a-z0-9-]+');

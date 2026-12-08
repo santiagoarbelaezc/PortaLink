@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use App\Services\Integrations\AudioTranscriber;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -125,5 +126,33 @@ class CommandCenterTest extends TestCase
         $this->withToken($token)->getJson('/api/command-center/radar')
             ->assertOk()
             ->assertJsonStructure(['healthScore', 'healthStatus', 'insights', 'recentAccesses']);
+    }
+
+    public function test_audio_query_transcribes_processes_and_does_not_persist_the_transcript(): void
+    {
+        $this->mock(AudioTranscriber::class)
+            ->shouldReceive('transcribe')
+            ->once()
+            ->with(base64_encode('test recording'), 'audio/webm')
+            ->andReturn('Resume mis finanzas privadas');
+
+        $user = User::factory()->create();
+        $token = $user->createToken('command-audio')->plainTextToken;
+        $this->withToken($token)->postJson('/api/command-center/query-audio', [
+            'audio' => base64_encode('test recording'),
+            'mimeType' => 'audio/webm',
+        ])->assertOk()
+            ->assertJsonPath('ok', true)
+            ->assertJsonPath('transcript', 'Resume mis finanzas privadas')
+            ->assertJsonPath('intent', 'query')
+            ->assertJsonPath('targetTab', 'finances');
+
+        $activity = DB::table('dashboard_activity_logs')
+            ->where('user_id', $user->id)
+            ->where('activity_type', 'voice_query')
+            ->first();
+        $this->assertNotNull($activity);
+        $this->assertSame('Procesó una consulta de voz', $activity->title);
+        $this->assertStringNotContainsString('finanzas privadas', json_encode($activity));
     }
 }

@@ -68,6 +68,23 @@ return [
         'model' => env('GEMINI_MODEL', 'gemini-2.5-flash'),
     ],
 
+    'elevenlabs' => [
+        'api_keys' => array_values(array_filter([
+            env('ELEVENLABS_API_KEY'),
+            env('ELEVENLABS_API_KEY_2'),
+            env('ELEVENLABS_API_KEY_3'),
+        ], static fn (mixed $key): bool => is_string($key) && $key !== '')),
+        'model' => env('ELEVENLABS_MODEL', 'eleven_turbo_v2_5'),
+        'voice_id' => env('ELEVENLABS_VOICE_ID'),
+    ],
+
+    'cloudinary' => [
+        'cloud_name' => env('CLOUDINARY_CLOUD_NAME'),
+        'api_key' => env('CLOUDINARY_API_KEY'),
+        'api_secret' => env('CLOUDINARY_API_SECRET'),
+        'public_folder' => env('CLOUDINARY_PUBLIC_FOLDER', 'portalink_public'),
+    ],
+
     'chat' => [
         'context_messages_limit' => (int) env('CONTEXT_MESSAGES_LIMIT', 20),
         'rate_limit_enabled' => (bool) env('RATE_LIMIT_ENABLED', true),

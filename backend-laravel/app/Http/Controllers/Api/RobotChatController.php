@@ -5,15 +5,20 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Services\Ai\AiContentSanitizer;
 use App\Services\Ai\AiGateway;
+use App\Services\Integrations\AudioTranscriber;
+use App\Services\Integrations\SpeechSynthesizer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use InvalidArgumentException;
 use RuntimeException;
 
 class RobotChatController extends Controller
 {
     public function __construct(
         private readonly AiGateway $ai,
-        private readonly AiContentSanitizer $sanitizer
+        private readonly AiContentSanitizer $sanitizer,
+        private readonly SpeechSynthesizer $speech,
+        private readonly AudioTranscriber $transcriber
     ) {}
 
     public function chat(Request $request): JsonResponse
@@ -57,6 +62,57 @@ class RobotChatController extends Controller
             'provider' => $completion['provider'],
             'chat_too_long' => count($history) >= 12,
             'suggest_restart' => count($history) >= 12,
+        ]);
+    }
+
+    public function generateTts(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'text' => ['required', 'string', 'min:1', 'max:2500'],
+            'voice_id' => ['sometimes', 'nullable', 'string', 'regex:/^[A-Za-z0-9_-]{1,64}$/'],
+            'lang' => ['sometimes', 'string', 'in:en,es,en-US,es-ES'],
+        ]);
+        $text = $this->sanitizer->redact(trim($data['text']));
+        $text = str_replace(
+            ['[SECRET_REDACTED]', '[API_KEY_REDACTED]', '[PRIVATE_KEY_REDACTED]', '[JWT_TOKEN_REDACTED]'],
+            'credencial protegida',
+            $text
+        );
+        if ($text === '') {
+            return response()->json(['ok' => false, 'error' => 'El texto a pronunciar no puede estar vacío.'], 422);
+        }
+
+        try {
+            $audio = $this->speech->synthesize(
+                $text,
+                $data['voice_id'] ?? null,
+                str_starts_with($data['lang'] ?? 'en', 'es') ? 'es' : 'en'
+            );
+        } catch (RuntimeException) {
+            return response()->json(['ok' => false, 'error' => 'El servicio de voz no está disponible.'], 503);
+        }
+
+        return response()->json(['ok' => true, 'audio' => $audio]);
+    }
+
+    public function transcribe(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'audio' => ['required', 'string', 'max:7000000'],
+            'mimeType' => ['sometimes', 'string', 'in:audio/aac,audio/m4a,audio/mp4,audio/mpeg,audio/ogg,audio/wav,audio/webm,audio/x-m4a'],
+        ]);
+
+        try {
+            $transcript = $this->transcriber->transcribe($data['audio'], $data['mimeType'] ?? '');
+        } catch (InvalidArgumentException $exception) {
+            return response()->json(['ok' => false, 'error' => $exception->getMessage()], 422);
+        } catch (RuntimeException) {
+            return response()->json(['ok' => false, 'error' => 'El servicio de transcripción no está disponible.'], 503);
+        }
+
+        return response()->json([
+            'ok' => true,
+            'transcript' => trim($this->sanitizer->redact($transcript)),
         ]);
     }
 
