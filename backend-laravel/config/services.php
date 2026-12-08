@@ -37,7 +37,42 @@ return [
 
     'groq' => [
         'api_key' => env('GROQ_API_KEY_CODE_CHECK') ?: env('GROQ_API_KEY_PRIMARY'),
+        'api_keys' => array_values(array_filter([
+            env('GROQ_API_KEY_PRIMARY'),
+            env('GROQ_API_KEY_COPILOT'),
+            env('GROQ_API_KEY_CODE_CHECK'),
+            env('GROQ_API_KEY_FALLBACK'),
+            env('GROQ_API_KEY_CONSULTING'),
+            env('GROQ_API_KEY'),
+            env('GROQ_API_KEY_1'),
+            env('GROQ_API_KEY_2'),
+            env('GROQ_API_KEY_3'),
+            env('GROQ_API_KEY_4'),
+            env('GROQ_API_KEY_5'),
+        ], static fn (mixed $key): bool => is_string($key) && $key !== '')),
         'model' => env('GROQ_CODE_MODEL', 'openai/gpt-oss-120b'),
+        'chat_model' => env('GROQ_MODEL', 'llama-3.3-70b-versatile'),
+        'max_tokens' => (int) env('GROQ_MAX_TOKENS', 4096),
+        'temperature' => (float) env('GROQ_TEMPERATURE', 0.6),
+    ],
+
+    'gemini' => [
+        'api_keys' => array_values(array_filter([
+            env('GEMINI_API_KEY'),
+            env('GEMINI_API_KEY_1'),
+            env('GEMINI_API_KEY_2'),
+            env('GEMINI_API_KEY_3'),
+            env('GEMINI_API_KEY_4'),
+            env('GEMINI_API_KEY_5'),
+        ], static fn (mixed $key): bool => is_string($key) && $key !== '')),
+        'model' => env('GEMINI_MODEL', 'gemini-2.5-flash'),
+    ],
+
+    'chat' => [
+        'context_messages_limit' => (int) env('CONTEXT_MESSAGES_LIMIT', 20),
+        'rate_limit_enabled' => (bool) env('RATE_LIMIT_ENABLED', true),
+        'rate_limit_user' => (int) env('RATE_LIMIT_USER', 100),
+        'rate_limit_anonymous' => (int) env('RATE_LIMIT_ANONYMOUS', 20),
     ],
 
 ];

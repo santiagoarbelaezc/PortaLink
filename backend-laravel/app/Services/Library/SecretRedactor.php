@@ -14,6 +14,9 @@ class SecretRedactor
 
         $pattern = '/\b([A-Z0-9_]*(?:PASS|PASSWORD|PWD|SECRET|KEY|TOKEN|AUTH|CREDENTIAL|PRIVATE|HASH|SALT|DSN|CLOUDINARY_URL|DATABASE_URL|SMTP_PASS|CONTRASENA|CLAVE)[A-Z0-9_]*)\s*([:=])\s*("[^"\r\n]*"|\'[^\'\r\n]*\'|[^\s#"\'\r\n,;]+)/iu';
         $redacted = preg_replace_callback($pattern, static function (array $match): string {
+            if (stripos($match[1], 'AUTHORIZATION') !== false) {
+                return $match[0];
+            }
             $value = strtolower(trim($match[3], "\"'"));
             if ($value === '' || in_array($value, ['null', 'true', 'false', 'none', 'primary', 'foreign', 'unique', 'index'], true)) {
                 return $match[0];

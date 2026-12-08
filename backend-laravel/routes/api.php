@@ -1,10 +1,14 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\ChatAdminController;
+use App\Http\Controllers\Api\ChatController;
+use App\Http\Controllers\Api\CommandCenterController;
 use App\Http\Controllers\Api\FinanceController;
 use App\Http\Controllers\Api\ItineraryController;
 use App\Http\Controllers\Api\LibraryController;
 use App\Http\Controllers\Api\MessagesController;
+use App\Http\Controllers\Api\RobotChatController;
 use App\Http\Controllers\Api\SiteController;
 use App\Http\Middleware\EnforceSessionLifetime;
 use App\Http\Middleware\EnsureAdministrator;
@@ -45,7 +49,23 @@ Route::get('/user', [AuthController::class, 'verify'])->middleware(['auth:sanctu
 Route::post('/messages/send', [MessagesController::class, 'send'])->middleware('throttle:5,1');
 Route::post('/messages', [MessagesController::class, 'send'])->middleware('throttle:5,1');
 
+Route::post('/chat/send', [ChatController::class, 'sendMessage'])->middleware('throttle:10,1');
+Route::get('/chat/usage', [ChatController::class, 'usage'])->middleware('throttle:30,1');
+Route::delete('/chat/clear', [ChatController::class, 'clearHistory'])->middleware('throttle:10,1');
+Route::get('/chat/history', [ChatController::class, 'history'])
+    ->middleware(['auth:sanctum', EnforceSessionLifetime::class]);
+Route::post('/admin/chat', [ChatAdminController::class, 'handle'])
+    ->middleware(['auth:sanctum', EnforceSessionLifetime::class, 'throttle:20,1']);
+Route::post('/robot/chat', [RobotChatController::class, 'chat'])->middleware('throttle:10,1');
+Route::post('/robot_chat.php', [RobotChatController::class, 'chat'])->middleware('throttle:10,1');
+
 Route::middleware(['auth:sanctum', EnforceSessionLifetime::class])->group(function (): void {
+    Route::post('/command-center/query', [CommandCenterController::class, 'query'])->middleware('throttle:10,1');
+    Route::post('/command-center/activity', [CommandCenterController::class, 'logActivity']);
+    Route::get('/command-center/suggestions', [CommandCenterController::class, 'suggestions']);
+    Route::get('/command-center/radar', [CommandCenterController::class, 'radar']);
+    Route::get('/command-center/recent-activities', [CommandCenterController::class, 'recentActivities']);
+
     Route::get('/site/my', [SiteController::class, 'mine']);
     Route::post('/site/save', [SiteController::class, 'save']);
 
