@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\FinanceController;
 use App\Http\Controllers\Api\ItineraryController;
 use App\Http\Controllers\Api\LibraryController;
 use App\Http\Controllers\Api\MessagesController;
@@ -73,6 +74,39 @@ Route::prefix('itinerary')
         Route::put('/{id}', [ItineraryController::class, 'update'])->whereNumber('id');
         Route::patch('/{id}/toggle', [ItineraryController::class, 'toggle'])->whereNumber('id');
         Route::delete('/{id}', [ItineraryController::class, 'delete'])->whereNumber('id');
+    });
+
+Route::prefix('finance')
+    ->middleware(['auth:sanctum', EnforceSessionLifetime::class])
+    ->group(function (): void {
+        Route::get('/dashboard', [FinanceController::class, 'dashboard']);
+        Route::get('/clients', [FinanceController::class, 'clients']);
+        Route::post('/clients', [FinanceController::class, 'createClient']);
+        Route::put('/clients/{id}', [FinanceController::class, 'updateClient'])->whereNumber('id');
+        Route::delete('/clients/{id}', [FinanceController::class, 'deleteClient'])->whereNumber('id');
+        Route::get('/services', [FinanceController::class, 'services']);
+        Route::post('/services', [FinanceController::class, 'createService']);
+        Route::put('/services/{id}', [FinanceController::class, 'updateService'])->whereNumber('id');
+        Route::delete('/services/{id}', [FinanceController::class, 'deleteService'])->whereNumber('id');
+        Route::get('/software-proposals', [FinanceController::class, 'proposals']);
+        Route::post('/software-proposals', [FinanceController::class, 'createProposal']);
+        Route::put('/software-proposals/{id}', [FinanceController::class, 'updateProposal'])->whereNumber('id');
+        Route::delete('/software-proposals/{id}', [FinanceController::class, 'deleteProposal'])->whereNumber('id');
+        Route::get('/invoices', [FinanceController::class, 'invoices']);
+        Route::get('/invoices/{id}/payments', [FinanceController::class, 'invoicePayments'])->whereNumber('id');
+        Route::post('/invoices/{id}/payments', [FinanceController::class, 'addInvoicePayment'])->whereNumber('id');
+        Route::delete('/invoices/payments/{paymentId}', [FinanceController::class, 'deleteInvoicePayment'])->whereNumber('paymentId');
+        Route::get('/invoices/{id}', [FinanceController::class, 'invoiceDetails'])->whereNumber('id');
+        Route::post('/invoices', [FinanceController::class, 'createInvoice']);
+        Route::put('/invoices/{id}', [FinanceController::class, 'updateInvoice'])->whereNumber('id');
+        Route::patch('/invoices/{id}/status', [FinanceController::class, 'updateInvoiceStatus'])->whereNumber('id');
+        Route::put('/invoices/{id}/status', [FinanceController::class, 'updateInvoiceStatus'])->whereNumber('id');
+        Route::delete('/invoices/{id}', [FinanceController::class, 'deleteInvoice'])->whereNumber('id');
+        Route::get('/control-summary', [FinanceController::class, 'controlSummary']);
+        Route::get('/transactions', [FinanceController::class, 'transactions']);
+        Route::post('/transactions', [FinanceController::class, 'createTransaction']);
+        Route::put('/transactions/{id}', [FinanceController::class, 'updateTransaction'])->whereNumber('id');
+        Route::delete('/transactions/{id}', [FinanceController::class, 'deleteTransaction'])->whereNumber('id');
     });
 
 Route::prefix('library')
