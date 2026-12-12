@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\LibraryController;
 use App\Http\Controllers\Api\MessagesController;
 use App\Http\Controllers\Api\RobotChatController;
 use App\Http\Controllers\Api\SiteController;
+use App\Http\Controllers\Api\SystemConfigController;
 use App\Http\Middleware\EnforceSessionLifetime;
 use App\Http\Middleware\EnsureAdministrator;
 use Illuminate\Support\Facades\Route;
@@ -63,6 +64,13 @@ Route::post('/robot/transcribe', [RobotChatController::class, 'transcribe'])->mi
 Route::post('/robot_chat.php', [RobotChatController::class, 'chat'])->middleware('throttle:10,1');
 
 Route::middleware(['auth:sanctum', EnforceSessionLifetime::class])->group(function (): void {
+    Route::middleware(EnsureAdministrator::class)->group(function (): void {
+        Route::get('/config', [SystemConfigController::class, 'show']);
+        Route::put('/config', [SystemConfigController::class, 'update']);
+        Route::get('/config/settings', [SystemConfigController::class, 'showLegacy']);
+        Route::put('/config/settings', [SystemConfigController::class, 'update']);
+    });
+
     Route::post('/command-center/query', [CommandCenterController::class, 'query'])->middleware('throttle:10,1');
     Route::post('/command-center/query-audio', [CommandCenterController::class, 'queryAudio'])->middleware('throttle:5,1');
     Route::post('/command-center/activity', [CommandCenterController::class, 'logActivity']);
