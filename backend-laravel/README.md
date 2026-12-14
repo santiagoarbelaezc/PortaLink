@@ -39,6 +39,6 @@ Las notas legadas en texto plano se cifran al leerlas bajo la cuenta propietaria
 
 ## Estructura de migración
 
-Los controladores y pruebas se organizan por dominio. Cada módulo debe conservar contratos JSON documentados en el directorio ignorado `documentacion/`, incluir pruebas automatizadas y entregarse en su propio commit.
+Los controladores y pruebas se organizan por dominio. La documentación técnica completa (arquitectura, auditoría de migración frente a `backend-php/`, diagrama de clases UML, diagrama ER, seguridad, criptografía, módulos y referencia REST) se encuentra en [docs/README.md](./docs/README.md).
 
 No se ha añadido ni modificado ningún workflow de despliegue continuo. La estrategia de despliegue se definirá después de completar y aprobar la migración y el plan de reversión.
