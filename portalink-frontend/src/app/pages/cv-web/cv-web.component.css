@@ -1,5 +1,5 @@
 /* ══════════════════════════════════════════════════════════════
-   CV-WEB: EDITORIAL SHOWCASE & CLEAN HORIZONTAL CAROUSEL
+   CV-WEB: EDITORIAL SHOWCASE & REFINED HORIZONTAL CAROUSEL
    ══════════════════════════════════════════════════════════════ */
 
 :host {
@@ -11,9 +11,27 @@
   overflow-x: hidden;
 }
 
-/* Custom horizontal transitions */
+.cv-page {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.cv-portrait-frame {
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.cv-portrait-frame:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.08);
+}
+
 .carousel-track {
   display: flex;
-  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
   will-change: transform;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }

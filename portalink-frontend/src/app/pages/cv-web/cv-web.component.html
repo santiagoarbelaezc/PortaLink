@@ -1,109 +1,178 @@
 <main
-  class="min-h-screen bg-white text-neutral-900 font-sans selection:bg-neutral-900 selection:text-white pt-16 sm:pt-18 md:pt-20">
+  class="cv-page min-h-screen bg-white text-neutral-900 font-sans selection:bg-neutral-900 selection:text-white pt-16 sm:pt-20 md:pt-24">
 
   <!-- ═════════════════════════════════════════════════════════════════════ -->
-  <!-- 1. HERO - FOTO + DESCRIPCIÓN (NOMBRE COMPLETO & MINIMALISTA)          -->
+  <!-- 1. HERO EDITORIAL — PERFIL, RESIDENCIA Y RETRATO PRINCIPAL            -->
   <!-- ═════════════════════════════════════════════════════════════════════ -->
-  <section id="hero" class="relative pt-2 sm:pt-4 md:pt-6 pb-8 sm:pb-10 md:pb-12 px-6 sm:px-12 lg:px-20">
-    <div class="max-w-[1500px] mx-auto">
+  <section id="hero" class="relative pt-4 sm:pt-6 pb-12 sm:pb-16 px-5 sm:px-10 lg:px-20">
+    <div class="max-w-[1440px] mx-auto">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
 
         <!-- Columna Izquierda: Información Editorial (7 cols) -->
-        <div class="lg:col-span-7 space-y-6" data-aos="fade-up" data-aos-duration="700">
+        <div class="lg:col-span-7 space-y-6 order-2 lg:order-1" data-aos="fade-up" data-aos-duration="700">
 
-          <div class="space-y-2">
-            <!-- Nombre Completo Solicitado -->
-            <h1
-              class="text-4xl sm:text-5xl lg:text-6xl font-headline font-semibold tracking-tight text-[#0a0a0a] leading-[1.08]">
-              Santiago Arbelaez Contreras
-            </h1>
-            <p class="text-xl sm:text-2xl font-headline font-normal text-neutral-500 tracking-tight">
-              Ingeniero de Sistemas y Computación · Desarrollador de Software
-            </p>
-          </div>
-
-          <!-- Descripción Formal Solicitada -->
-          <div class="rounded-2xl border border-neutral-200/80 bg-neutral-50/70 p-6 sm:p-7 space-y-3">
-            <p class="text-sm sm:text-base font-sans font-normal text-neutral-700 leading-relaxed m-0">
-              Soy estudiante de Ingeniería de Sistemas y Computación de último semestre. Tengo conocimientos y experiencia en <strong
-                class="text-neutral-950 font-semibold">Python, Spring Boot, Node.js, Angular, TypeScript, Nest JS, PostgreSQL, MySQL, Docker</strong>.
-            </p>
-            <p class="text-sm sm:text-base font-sans font-normal text-neutral-700 leading-relaxed m-0">
-              He trabajado como freelance durante 8 meses para empresas de Colombia, en el rol de desarrollador de
-              software e infraestructura digital de su negocio, además de realizar proyectos personales con el fin de
-              aprender nuevas tecnologías y académicos con el fin de culminar mi carrera universitaria de manera
-              íntegra. Me caracterizo por mi aprendizaje autodirigido, curiosidad tecnológica y compromiso con la mejora
-              continua.
-            </p>
-          </div>
-
-          <!-- Ubicaciones Clave -->
-          <div class="flex flex-wrap items-center gap-2">
+          <!-- Eyebrow de residencia y modalidad -->
+          <div class="flex flex-wrap items-center gap-2.5">
             <span
-              class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-headline font-medium bg-neutral-100 text-neutral-700 border border-neutral-200/70">
-              Armenia, Quindío
-            </span>
-            <span
-              class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-headline font-medium bg-neutral-100 text-neutral-700 border border-neutral-200/70">
-              Medellín, Antioquia
-            </span>
-            <span
-              class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-headline font-medium bg-neutral-100 text-neutral-700 border border-neutral-200/70">
-              Universidad del Quindío
-            </span>
-          </div>
-
-          <!-- Botones de Acción Estilo Apple -->
-          <div class="flex flex-wrap items-center gap-3 pt-1">
-            <button (click)="scrollTo('proyectos')"
-              class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full font-headline font-medium text-xs uppercase tracking-wider transition-all duration-300 shadow-sm cursor-pointer hover:scale-[1.02] active:scale-[0.98] border-none"
+              class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-headline font-semibold bg-neutral-950 text-white shadow-xs"
               style="background-color: #09090b !important; color: #ffffff !important;">
-              <span style="color: #ffffff !important;">Proyectos</span>
-              <svg class="w-3.5 h-3.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"
-                stroke-width="2.5">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+              <span style="color: #ffffff !important;">Desarrollador Freelance</span>
+            </span>
+
+            <span
+              class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-headline font-medium bg-neutral-100 text-neutral-700 border border-neutral-200/80">
+              <svg class="w-3.5 h-3.5 text-neutral-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
               </svg>
+              <span>{{ residence }}</span>
+            </span>
+          </div>
+
+          <!-- Nombre y subtítulo -->
+          <div class="space-y-2.5">
+            <h1
+              class="text-4xl sm:text-5xl lg:text-[56px] font-headline font-bold tracking-tight text-[#0a0a0a] leading-[1.06] m-0">
+              {{ fullName }}
+            </h1>
+            <p class="text-lg sm:text-xl lg:text-2xl font-headline font-normal text-neutral-500 tracking-tight m-0">
+              Ingeniería de Sistemas y Computación · Desarrollador Freelance
+            </p>
+          </div>
+
+          <!-- Tarjeta Sobre Mí -->
+          <div
+            class="rounded-2xl border border-neutral-200/80 bg-neutral-50/75 p-5 sm:p-7 space-y-3.5 shadow-[0_2px_16px_rgba(0,0,0,0.02)]">
+            <p class="text-sm sm:text-[15px] font-sans text-neutral-700 leading-[1.7] m-0">
+              Estudiante de <strong class="text-neutral-950 font-semibold">Ingeniería de Sistemas y Computación</strong>
+              (pendiente de grado), con <strong class="text-neutral-950 font-semibold">1 año de experiencia como
+              desarrollador independiente freelance (2025 – 2026)</strong> bajo modalidad de prestación de servicios.
+              Trabajo en todo el ciclo de vida de aplicaciones web Full-Stack: análisis, diseño en Figma, desarrollo,
+              pruebas, despliegue CI/CD y soporte en producción.
+            </p>
+            <p class="text-sm sm:text-[15px] font-sans text-neutral-700 leading-[1.7] m-0">
+              Construyo e integro soluciones digitales con <strong class="text-neutral-950 font-semibold">Angular,
+              TypeScript, PHP/Laravel, Java, Node.js, Python, MySQL, PostgreSQL, AWS y Docker</strong> para empresas
+              como Sysmicon SAS, Plaxtilineas SAS y Espumas &amp; Plásticos SAS, apoyándome en herramientas de IA y
+              automatización como Claude Code, Antigravity, NotebookLM y n8n.
+            </p>
+          </div>
+
+          <!-- Metadatos rápidos con iconos -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div
+              class="flex items-center gap-3 px-4 py-3 rounded-xl border border-neutral-200/80 bg-white">
+              <div class="w-8 h-8 rounded-lg bg-neutral-100 flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4 text-neutral-700" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                  stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
+                </svg>
+              </div>
+              <div class="min-w-0">
+                <p class="text-[10px] font-mono uppercase tracking-wider text-neutral-400 m-0">Residencia</p>
+                <p class="text-xs font-headline font-semibold text-neutral-900 truncate m-0">{{ residence }}</p>
+              </div>
+            </div>
+
+            <div
+              class="flex items-center gap-3 px-4 py-3 rounded-xl border border-neutral-200/80 bg-white">
+              <div class="w-8 h-8 rounded-lg bg-neutral-100 flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4 text-neutral-700" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                  stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M20.25 14.15v4.25c0 1.094-.787 2.036-1.872 2.18-2.087.277-4.216.42-6.378.42s-4.291-.143-6.378-.42c-1.085-.144-1.872-1.086-1.872-2.18v-4.25m16.5 0a2.18 2.18 0 00.75-1.661V8.706c0-1.081-.768-2.015-1.837-2.175a48.114 48.114 0 00-3.413-.387m4.5 8.006c-.194.165-.42.295-.673.38A23.978 23.978 0 0112 15.75c-2.648 0-5.195-.429-7.577-1.22a2.016 2.016 0 01-.673-.38m0 0A2.18 2.18 0 013 12.489V8.706c0-1.081.768-2.015 1.837-2.175a48.111 48.111 0 013.413-.387m7.5 0V5.25A2.25 2.25 0 0013.5 3h-3a2.25 2.25 0 00-2.25 2.25v.894m7.5 0a48.667 48.667 0 00-7.5 0" />
+                </svg>
+              </div>
+              <div class="min-w-0">
+                <p class="text-[10px] font-mono uppercase tracking-wider text-neutral-400 m-0">Experiencia</p>
+                <p class="text-xs font-headline font-semibold text-neutral-900 truncate m-0">1 Año Freelance</p>
+              </div>
+            </div>
+
+            <div
+              class="flex items-center gap-3 px-4 py-3 rounded-xl border border-neutral-200/80 bg-white">
+              <div class="w-8 h-8 rounded-lg bg-neutral-100 flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4 text-neutral-700" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                  stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M4.26 10.147a60.436 60.436 0 00-.491 6.347A48.627 48.627 0 0112 20.904a48.627 48.627 0 018.232-4.41 60.46 60.46 0 00-.491-6.347m-15.482 0a50.57 50.57 0 00-2.658-.813A59.905 59.905 0 0112 3.493a59.902 59.902 0 0110.399 5.84c-.896.248-1.783.52-2.658.814m-15.482 0A50.697 50.697 0 0112 13.489a50.702 50.702 0 017.74-3.342" />
+                </svg>
+              </div>
+              <div class="min-w-0">
+                <p class="text-[10px] font-mono uppercase tracking-wider text-neutral-400 m-0">Formación</p>
+                <p class="text-xs font-headline font-semibold text-neutral-900 truncate m-0">U. del Quindío</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Barra de Acciones -->
+          <div class="flex flex-wrap items-center gap-2.5 pt-1">
+            <!-- CTA Primario: Descargar CV 2026-12 -->
+            <a [href]="cvDownloadPath" [attr.download]="cvDownloadFilename"
+              class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full font-headline font-semibold text-xs uppercase tracking-wider transition-all duration-200 shadow-sm cursor-pointer hover:scale-[1.02] active:scale-[0.98] no-underline border-none"
+              style="background-color: #09090b !important; color: #ffffff !important;">
+              <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"
+                style="color: #ffffff !important; stroke: #ffffff !important;">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.5V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+              </svg>
+              <span style="color: #ffffff !important;">Descargar CV</span>
+            </a>
+
+            <button (click)="scrollTo('proyectos')"
+              class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full font-headline font-semibold text-xs uppercase tracking-wider transition-all duration-200 cursor-pointer hover:scale-[1.02] active:scale-[0.98] border border-neutral-200 bg-white hover:bg-neutral-100 text-neutral-900">
+              <svg class="w-4 h-4 text-neutral-700 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" />
+              </svg>
+              <span>Proyectos</span>
             </button>
 
             <button (click)="scrollTo('tecnologias')"
-              class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full font-headline font-medium text-xs uppercase tracking-wider transition-all duration-300 shadow-sm cursor-pointer hover:scale-[1.02] active:scale-[0.98] border border-neutral-200 bg-white hover:bg-neutral-100 text-neutral-900">
-              <svg class="w-4 h-4 text-neutral-700" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+              class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full font-headline font-semibold text-xs uppercase tracking-wider transition-all duration-200 cursor-pointer hover:scale-[1.02] active:scale-[0.98] border border-neutral-200 bg-white hover:bg-neutral-100 text-neutral-900">
+              <svg class="w-4 h-4 text-neutral-700 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"
                 stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 6.75L22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3l-4.5 16.5" />
               </svg>
               <span>Tech Stack</span>
             </button>
 
             <button (click)="scrollTo('contact')"
-              class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full font-headline font-medium text-xs uppercase tracking-wider transition-all duration-300 shadow-sm cursor-pointer hover:scale-[1.02] active:scale-[0.98] border border-neutral-200 bg-neutral-100 hover:bg-neutral-200 text-neutral-900">
+              class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full font-headline font-semibold text-xs uppercase tracking-wider transition-all duration-200 cursor-pointer hover:scale-[1.02] active:scale-[0.98] border border-neutral-200 bg-neutral-100 hover:bg-neutral-200 text-neutral-900">
+              <svg class="w-4 h-4 text-neutral-700 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
+              </svg>
               <span>Contacto</span>
             </button>
 
             <a href="https://wa.me/573054078225" target="_blank" rel="noopener noreferrer"
-              class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full font-headline font-medium text-xs uppercase tracking-wider transition-all duration-300 shadow-sm cursor-pointer hover:scale-[1.02] active:scale-[0.98] bg-emerald-50 text-emerald-800 border border-emerald-200/80 hover:bg-emerald-100 no-underline">
-              <span>WhatsApp</span>
-            </a>
-
-            <a href="assets/documents/Santiago Arbelaez Contreras - CV 2026-6.pdf"
-              download="Santiago Arbelaez Contreras - CV 2026.pdf"
-              class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full font-headline font-medium text-xs uppercase tracking-wider transition-all duration-300 shadow-sm cursor-pointer hover:scale-[1.02] active:scale-[0.98] bg-blue-50 text-blue-800 border border-blue-200/80 hover:bg-blue-100 no-underline">
-              <svg class="w-4 h-4 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full font-headline font-semibold text-xs uppercase tracking-wider transition-all duration-200 cursor-pointer hover:scale-[1.02] active:scale-[0.98] bg-emerald-50 text-emerald-800 border border-emerald-200/90 hover:bg-emerald-100 no-underline">
+              <svg class="w-4 h-4 text-emerald-700 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round"
-                  d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                  d="M8.625 12a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H8.25m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H12m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 01-2.555-.337A5.972 5.972 0 015.41 20.97a5.969 5.969 0 01-.474-.065 4.48 4.48 0 00.978-2.025c.09-.457-.133-.901-.467-1.226C3.93 16.178 3 14.189 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25z" />
               </svg>
-              <span>Descargar CV</span>
+              <span>WhatsApp</span>
             </a>
           </div>
 
         </div>
 
-        <!-- Columna Derecha: Foto de Santiago (5 cols) -->
-        <div class="lg:col-span-5 flex justify-center" data-aos="fade-up" data-aos-duration="700" data-aos-delay="100">
-          <div
-            class="w-full max-w-[430px] rounded-3xl border border-neutral-200/80 bg-white p-2.5 shadow-[0_10px_35px_rgba(0,0,0,0.04)] overflow-hidden">
-            <div class="relative w-full aspect-[4/5] rounded-2xl overflow-hidden bg-neutral-100">
-              <img *ngIf="!imageError" [src]="profileImage" (error)="onImageError()" alt="Santiago Arbelaez Contreras"
-                class="w-full h-full object-cover object-top">
+        <!-- Columna Derecha: Retrato Principal (misma imagen que Links) -->
+        <div class="lg:col-span-5 flex justify-center order-1 lg:order-2" data-aos="fade-up" data-aos-duration="700"
+          data-aos-delay="100">
+          <div class="cv-portrait-frame group w-full max-w-[420px] rounded-[30px] border border-neutral-200/90 bg-white p-2.5 shadow-[0_14px_40px_rgba(0,0,0,0.06)]">
+            <div class="relative w-full aspect-[4/4.8] rounded-[22px] overflow-hidden bg-neutral-100">
+              <img *ngIf="!imageError" [src]="profileImage" (error)="onImageError()" [alt]="fullName"
+                class="w-full h-full object-cover origin-top scale-[1.04] -translate-y-1 transition-transform duration-700 ease-out group-hover:scale-[1.08]">
 
               <div *ngIf="imageError"
                 class="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-neutral-50">
@@ -111,8 +180,23 @@
                   class="w-20 h-20 rounded-full bg-neutral-900 text-white flex items-center justify-center text-2xl font-headline font-bold mb-2">
                   SAC
                 </div>
-                <h3 class="text-lg font-headline font-semibold text-neutral-900">Santiago Arbelaez Contreras</h3>
+                <h3 class="text-lg font-headline font-semibold text-neutral-900">{{ fullName }}</h3>
                 <p class="text-xs font-mono text-neutral-500">Ingeniería de Sistemas</p>
+              </div>
+
+              <!-- Caption inferior sutil sobre el retrato -->
+              <div
+                class="absolute inset-x-3 bottom-3 rounded-xl bg-white/90 backdrop-blur-md border border-white/80 px-3.5 py-2.5 flex items-center justify-between gap-2 shadow-sm">
+                <div class="min-w-0">
+                  <p class="text-xs font-headline font-semibold text-neutral-900 truncate m-0">{{ fullName }}</p>
+                  <p class="text-[11px] font-sans text-neutral-500 truncate m-0">{{ residence }}</p>
+                </div>
+                <span
+                  class="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-mono font-semibold bg-neutral-950 text-white"
+                  style="background-color: #09090b !important; color: #ffffff !important;">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                  <span style="color: #ffffff !important;">2025–2026</span>
+                </span>
               </div>
             </div>
           </div>
@@ -123,52 +207,62 @@
   </section>
 
   <!-- ═════════════════════════════════════════════════════════════════════ -->
-  <!-- 2. EXPERIENCIA (TEXTO 100% VISIBLE & SIN TECNOLOGÍAS)                 -->
+  <!-- 2. EXPERIENCIA PROFESIONAL (1 AÑO DESARROLLADOR FREELANCE)            -->
   <!-- ═════════════════════════════════════════════════════════════════════ -->
   <section id="experiencia"
-    class="relative py-8 md:py-12 px-6 sm:px-12 lg:px-20 bg-neutral-50/50 border-t border-b border-neutral-200/70">
-    <div class="max-w-[1500px] mx-auto">
+    class="relative py-12 md:py-16 px-5 sm:px-10 lg:px-20 bg-neutral-50/70 border-t border-b border-neutral-200/70">
+    <div class="max-w-[1440px] mx-auto">
 
-      <div class="mb-6 sm:mb-8" data-aos="fade-up">
-        <h2 class="text-3xl sm:text-4xl lg:text-5xl font-headline font-semibold tracking-tight text-[#0a0a0a]">
-          Experiencia
-        </h2>
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-8" data-aos="fade-up">
+        <div>
+          <p class="text-[11px] font-mono uppercase tracking-[0.18em] text-neutral-400 font-semibold mb-1.5">
+            Trayectoria Profesional
+          </p>
+          <h2 class="text-3xl sm:text-4xl lg:text-5xl font-headline font-semibold tracking-tight text-[#0a0a0a] m-0">
+            Experiencia
+          </h2>
+        </div>
+        <span class="text-xs font-mono text-neutral-500">
+          Modalidad independiente · Prestación de servicios
+        </span>
       </div>
 
-      <!-- Tarjetas de Experiencia con texto 100% visible y legible -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div *ngFor="let exp of experiences; let i = index"
-          class="rounded-2xl border border-neutral-200/90 bg-white p-6 sm:p-7 shadow-xs hover:shadow-md transition-all duration-300 flex flex-col justify-start"
-          data-aos="fade-up" [attr.data-aos-delay]="i * 80">
+      <!-- Tarjeta Protagonista de Experiencia (2 Columnas en Desktop) -->
+      <div *ngFor="let exp of experiences"
+        class="rounded-3xl border border-neutral-200/90 bg-white p-6 sm:p-8 lg:p-10 shadow-[0_8px_30px_rgba(0,0,0,0.03)] grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10"
+        data-aos="fade-up">
 
-          <div class="space-y-3 w-full">
-            <!-- Header de Tarjeta: Estilo Mejorado para Fechas y Ubicación -->
-            <div class="flex items-center justify-between gap-3 flex-wrap">
+        <!-- Columna Izquierda: Rol, Fechas, Ubicación y Empresas (5 cols) -->
+        <div class="lg:col-span-5 flex flex-col justify-between space-y-6 lg:border-r lg:border-neutral-200/70 lg:pr-8">
+          <div class="space-y-4">
+            <!-- Badges de Periodo y Duración -->
+            <div class="flex flex-wrap items-center gap-2">
+              <span
+                class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-50 border border-emerald-200/90">
+                <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+                <span class="text-xs font-mono font-semibold text-emerald-950">{{ exp.period }}</span>
+              </span>
 
-              <!-- Badge de Fecha Activa / Duración con Diseño Premium -->
-              <div *ngIf="exp.current"
-                class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-50 border border-emerald-200/90 shadow-2xs">
-                <span class="relative flex h-2 w-2">
-                  <span
-                    class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-60"></span>
-                  <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-600"></span>
-                </span>
-                <span class="text-xs font-headline font-semibold tracking-tight text-emerald-950">
-                  {{ exp.period }}
-                </span>
-              </div>
+              <span
+                class="inline-flex items-center px-3 py-1 rounded-full bg-neutral-100 border border-neutral-200/80 text-xs font-headline font-semibold text-neutral-800">
+                {{ exp.duration }}
+              </span>
+            </div>
 
-              <div *ngIf="!exp.current"
-                class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-neutral-100/90 border border-neutral-200/90 shadow-2xs">
-                <span class="w-2 h-2 rounded-full bg-neutral-400"></span>
-                <span class="text-xs font-headline font-semibold tracking-tight text-neutral-800">
-                  {{ exp.period }}
-                </span>
-              </div>
+            <!-- Título del Rol -->
+            <div>
+              <h3 class="text-2xl sm:text-3xl font-headline font-bold text-neutral-950 tracking-tight leading-tight m-0">
+                {{ exp.role }}
+              </h3>
+              <p class="text-sm font-sans font-medium text-neutral-500 mt-1 m-0">
+                {{ exp.subtitle }}
+              </p>
+            </div>
 
-              <!-- Ubicación con Icono Sutil -->
-              <span class="inline-flex items-center gap-1.5 text-xs font-sans text-neutral-500 font-medium">
-                <svg class="w-3.5 h-3.5 text-neutral-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+            <!-- Ubicación y Modalidad -->
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-sans text-neutral-600 pt-1">
+              <span class="inline-flex items-center gap-1.5 font-medium">
+                <svg class="w-4 h-4 text-neutral-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"
                   stroke-width="2">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
                   <path stroke-linecap="round" stroke-linejoin="round"
@@ -176,148 +270,188 @@
                 </svg>
                 {{ exp.location }}
               </span>
-
+              <span class="inline-flex items-center gap-1.5 text-neutral-500">
+                <svg class="w-4 h-4 text-neutral-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                  stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M12 21a9.004 9.004 0 008.716-6.747M12 21a9.004 9.004 0 01-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 017.843 4.582M12 3a8.997 8.997 0 00-7.843 4.582" />
+                </svg>
+                {{ exp.modality }}
+              </span>
             </div>
-
-            <div>
-              <h3 class="text-lg sm:text-xl font-headline font-semibold text-neutral-900 leading-snug">
-                {{ exp.role }}
-              </h3>
-              <p class="text-xs sm:text-sm font-headline font-medium text-neutral-500 mt-0.5">
-                {{ exp.company }}
-              </p>
-            </div>
-
-            <!-- Descripción completa sin cortes ni límites -->
-            <p class="text-sm font-sans font-normal text-neutral-700 leading-relaxed pt-1 m-0">
-              {{ exp.description }}
-            </p>
           </div>
 
+          <!-- Empresas atendidas -->
+          <div class="pt-4 border-t border-neutral-100">
+            <p class="text-[10px] font-mono uppercase tracking-widest text-neutral-400 font-semibold mb-2.5">
+              Empresas y Clientes
+            </p>
+            <div class="flex flex-wrap gap-2">
+              <span *ngFor="let company of exp.companies"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-neutral-50 border border-neutral-200/80 text-xs font-headline font-semibold text-neutral-800">
+                <svg class="w-3.5 h-3.5 text-neutral-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                  stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M3.75 21h16.5M4.5 3h15M5.25 3v18m13.5-18v18M9 6.75h1.5m-1.5 3h1.5m-1.5 3h1.5m3-6H15m-1.5 3H15m-1.5 3H15M9 21v-3.375c0-.621.504-1.125 1.125-1.125h3.75c.621 0 1.125.504 1.125 1.125V21" />
+                </svg>
+                {{ company }}
+              </span>
+            </div>
+          </div>
         </div>
-      </div>
 
+        <!-- Columna Derecha: Logros y Stack Aplicado (7 cols) -->
+        <div class="lg:col-span-7 flex flex-col justify-between space-y-6">
+          <div class="space-y-4">
+            <p class="text-[10px] font-mono uppercase tracking-widest text-neutral-400 font-semibold m-0">
+              Responsabilidades e Impacto
+            </p>
+            <ul class="space-y-3.5 m-0 p-0 list-none">
+              <li *ngFor="let item of exp.highlights" class="flex items-start gap-3">
+                <span
+                  class="mt-0.5 w-5 h-5 rounded-full bg-neutral-100 border border-neutral-200 flex items-center justify-center shrink-0">
+                  <svg class="w-3 h-3 text-neutral-800" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                    stroke-width="2.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                  </svg>
+                </span>
+                <span class="text-sm sm:text-[15px] font-sans text-neutral-700 leading-relaxed">
+                  {{ item }}
+                </span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Stack en producción -->
+          <div class="pt-4 border-t border-neutral-100">
+            <p class="text-[10px] font-mono uppercase tracking-widest text-neutral-400 font-semibold mb-2.5">
+              Tecnologías Aplicadas
+            </p>
+            <div class="flex flex-wrap gap-1.5">
+              <span *ngFor="let tech of exp.stack"
+                class="px-2.5 py-1 rounded-md text-[11px] font-mono font-medium bg-neutral-100/90 text-neutral-700 border border-neutral-200/70">
+                {{ tech }}
+              </span>
+            </div>
+          </div>
+        </div>
+
+      </div>
     </div>
   </section>
 
   <!-- ═════════════════════════════════════════════════════════════════════ -->
-  <!-- 3. PROYECTOS (CARRUSEL PANORÁMICO, TARJETAS ANCHAS)                   -->
+  <!-- 3. PROYECTOS — CARRUSEL PANORÁMICO REFINADO                           -->
   <!-- ═════════════════════════════════════════════════════════════════════ -->
-  <section id="proyectos" class="relative py-10 sm:py-14 px-6 sm:px-12 lg:px-20 overflow-hidden bg-white">
-    <div class="max-w-[1500px] mx-auto">
+  <section id="proyectos" class="relative py-12 sm:py-16 px-5 sm:px-10 lg:px-20 overflow-hidden bg-white">
+    <div class="max-w-[1440px] mx-auto">
 
-      <!-- Encabezado simple y limpio -->
-      <div class="mb-6 sm:mb-8" data-aos="fade-up">
-        <h2 class="text-3xl sm:text-4xl lg:text-5xl font-headline font-semibold tracking-tight text-[#0a0a0a]">
-          Proyectos
-        </h2>
+      <!-- Encabezado con contador y controles -->
+      <div class="flex items-end justify-between gap-4 mb-8" data-aos="fade-up">
+        <div>
+          <p class="text-[11px] font-mono uppercase tracking-[0.18em] text-neutral-400 font-semibold mb-1.5">
+            Portafolio Seleccionado
+          </p>
+          <h2 class="text-3xl sm:text-4xl lg:text-5xl font-headline font-semibold tracking-tight text-[#0a0a0a] m-0">
+            Proyectos
+          </h2>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <span class="text-xs sm:text-sm font-mono font-semibold text-neutral-500 tabular-nums">
+            <span class="text-neutral-950">{{ formattedActiveIndex }}</span> / {{ formattedTotalProjects }}
+          </span>
+          <div class="flex items-center gap-1.5">
+            <button (click)="prevProject()" title="Proyecto anterior" aria-label="Proyecto anterior"
+              class="w-10 h-10 rounded-full bg-white hover:bg-neutral-100 text-neutral-900 border border-neutral-200/90 flex items-center justify-center transition-all duration-200 cursor-pointer active:scale-95">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+              </svg>
+            </button>
+            <button (click)="nextProject()" title="Siguiente proyecto" aria-label="Siguiente proyecto"
+              class="w-10 h-10 rounded-full bg-white hover:bg-neutral-100 text-neutral-900 border border-neutral-200/90 flex items-center justify-center transition-all duration-200 cursor-pointer active:scale-95">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+              </svg>
+            </button>
+          </div>
+        </div>
       </div>
 
-      <!-- CARRUSEL CON BOTONES DE NAVEGACIÓN A LOS LADOS -->
-      <div class="relative group/carousel">
+      <!-- Carrusel -->
+      <div class="relative overflow-hidden rounded-[26px] sm:rounded-[32px] select-none cursor-grab active:cursor-grabbing"
+        (wheel)="onWheel($event)" (mousedown)="onMouseDown($event)" (mousemove)="onMouseMove($event)"
+        (mouseup)="onMouseUp()" (mouseleave)="onMouseUp()" (touchstart)="onTouchStart($event)"
+        (touchend)="onTouchEnd($event)">
 
-        <!-- Botón de navegación izquierda (Anterior) -->
-        <button (click)="prevProject()" title="Proyecto anterior"
-          class="absolute left-2 sm:-left-6 top-1/2 -translate-y-1/2 z-20 w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-white/95 hover:bg-white text-neutral-900 border border-neutral-200/90 shadow-lg hover:shadow-xl flex items-center justify-center transition-all duration-200 cursor-pointer backdrop-blur-sm active:scale-95 hover:scale-105">
-          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
-          </svg>
-        </button>
+        <div class="carousel-track" [style.transform]="'translateX(-' + (activeProjectIndex * 100) + '%)'">
 
-        <!-- Contenedor del Carrusel con Drag & Wheel -->
-        <div class="relative overflow-hidden rounded-[28px] sm:rounded-[36px] select-none cursor-default"
-          (wheel)="onWheel($event)" (mousedown)="onMouseDown($event)" (mousemove)="onMouseMove($event)"
-          (mouseup)="onMouseUp()" (mouseleave)="onMouseUp()" (touchstart)="onTouchStart($event)"
-          (touchend)="onTouchEnd($event)">
+          <div *ngFor="let p of projects" class="w-full shrink-0">
+            <div
+              class="rounded-[26px] sm:rounded-[32px] border border-neutral-200/90 bg-neutral-50/40 p-4 sm:p-6 lg:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-10 items-center">
 
-          <div class="flex transition-transform duration-500 ease-out"
-            [style.transform]="'translateX(-' + (activeProjectIndex * 100) + '%)'">
-
-            <div *ngFor="let p of projects" class="w-full shrink-0">
-
-              <!-- Tarjeta Ancha Horizontal con Imágenes Panorámicas (Wide Card) -->
+              <!-- Imagen Panorámica 16:9 -->
               <div
-                class="rounded-[28px] sm:rounded-[36px] border border-neutral-200/90 bg-white p-5 sm:p-7 lg:p-8 shadow-[0_10px_35px_rgba(0,0,0,0.04)] grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-10 items-center">
+                class="lg:col-span-7 xl:col-span-8 rounded-2xl overflow-hidden aspect-[16/9] bg-neutral-100 border border-neutral-200/70 shadow-xs group">
+                <img [src]="p.image" [alt]="p.title" loading="lazy"
+                  class="w-full h-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.03] pointer-events-none">
+              </div>
 
-                <!-- Imagen Panorámica Ancha (7 columnas en lg, 8 en xl) -->
-                <div
-                  class="lg:col-span-7 xl:col-span-8 rounded-2xl overflow-hidden aspect-[16/9] bg-neutral-100 border border-neutral-100 group">
-                  <img [src]="p.image" [alt]="p.title"
-                    class="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-105 pointer-events-none">
+              <!-- Detalle del Proyecto -->
+              <div class="lg:col-span-5 xl:col-span-4 flex flex-col justify-center space-y-4 px-1">
+                <span
+                  class="inline-flex items-center self-start px-3 py-1 rounded-full text-[11px] font-mono font-medium bg-white border border-neutral-200/90 text-neutral-600">
+                  {{ p.category }}
+                </span>
+
+                <h3
+                  class="text-2xl sm:text-3xl font-headline font-bold text-neutral-950 tracking-tight leading-tight m-0">
+                  {{ p.title }}
+                </h3>
+
+                <p class="text-sm sm:text-[15px] font-sans text-neutral-600 leading-relaxed m-0">
+                  {{ p.description }}
+                </p>
+
+                <div class="pt-2 flex items-center flex-wrap gap-2.5">
+                  <a *ngIf="p.detailUrl" [routerLink]="p.detailUrl"
+                    class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full font-headline font-semibold text-xs uppercase tracking-wider transition-all duration-200 shadow-xs cursor-pointer hover:scale-[1.02] active:scale-[0.98] no-underline border-none"
+                    style="background-color: #09090b !important; color: #ffffff !important;">
+                    <span style="color: #ffffff !important;">Ver Detalles</span>
+                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4"
+                      style="color: #ffffff !important; stroke: #ffffff !important;">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                    </svg>
+                  </a>
+
+                  <a *ngIf="p.liveUrl && p.liveUrl !== '#'" [href]="p.liveUrl" target="_blank" rel="noopener noreferrer"
+                    class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full font-headline font-semibold text-xs uppercase tracking-wider transition-all duration-200 border border-neutral-200 bg-white hover:bg-neutral-100 text-neutral-800 no-underline">
+                    <span>Visitar Web</span>
+                    <svg class="w-3.5 h-3.5 text-neutral-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                      stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
+                    </svg>
+                  </a>
                 </div>
-
-                <!-- Contenido: Nombre del Proyecto, Descripción y Botones (5 cols en lg, 4 en xl) -->
-                <div class="lg:col-span-5 xl:col-span-4 flex flex-col justify-center space-y-4">
-
-                  <h3
-                    class="text-2xl sm:text-3xl font-headline font-semibold text-neutral-900 tracking-tight leading-tight m-0">
-                    {{ p.title }}
-                  </h3>
-
-                  <!-- Descripción del Proyecto Solicitada -->
-                  <p class="text-sm font-sans font-normal text-neutral-600 leading-relaxed m-0">
-                    {{ p.description }}
-                  </p>
-
-                  <!-- Botones de Acción -->
-                  <div class="pt-1 flex items-center flex-wrap gap-3">
-                    <a *ngIf="p.detailUrl" [routerLink]="p.detailUrl"
-                      class="inline-flex items-center gap-2 px-6 py-3 rounded-full font-headline font-semibold text-xs uppercase tracking-wider transition-all duration-300 shadow-sm cursor-pointer hover:scale-[1.02] active:scale-[0.98] no-underline border-none"
-                      style="background-color: #09090b !important; color: #ffffff !important;">
-                      <span style="color: #ffffff !important;">Ver Detalles</span>
-                      <svg class="w-3.5 h-3.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"
-                        stroke-width="2.5" style="color: #ffffff !important;">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
-                      </svg>
-                    </a>
-
-                    <a *ngIf="p.liveUrl && p.liveUrl !== '#'" [href]="p.liveUrl" target="_blank"
-                      rel="noopener noreferrer"
-                      class="inline-flex items-center gap-2 px-5 py-3 rounded-full font-headline font-semibold text-xs uppercase tracking-wider transition-all duration-300 border border-neutral-200 bg-neutral-100 hover:bg-neutral-200 text-neutral-800 no-underline">
-                      <span>Visitar Web</span>
-                      <svg class="w-3.5 h-3.5 text-neutral-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"
-                        stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round"
-                          d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                      </svg>
-                    </a>
-                  </div>
-
-                </div>
-
               </div>
 
             </div>
-
           </div>
 
         </div>
-
-        <!-- Botón de navegación derecha (Siguiente) -->
-        <button (click)="nextProject()" title="Siguiente proyecto"
-          class="absolute right-2 sm:-right-6 top-1/2 -translate-y-1/2 z-20 w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-white/95 hover:bg-white text-neutral-900 border border-neutral-200/90 shadow-lg hover:shadow-xl flex items-center justify-center transition-all duration-200 cursor-pointer backdrop-blur-sm active:scale-95 hover:scale-105">
-          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
-          </svg>
-        </button>
-
       </div>
 
-      <!-- Paginación por puntos: solo el proyecto activo muestra el nombre -->
-      <div class="flex items-center justify-center gap-2 sm:gap-2.5 mt-8">
+      <!-- Paginación minimalista -->
+      <div class="flex items-center justify-center flex-wrap gap-2 mt-6">
         <button *ngFor="let p of projects; let idx = index" (click)="selectProject(idx)" [title]="p.title"
-          class="transition-all duration-300 cursor-pointer border-none flex items-center justify-center p-0" [ngClass]="activeProjectIndex === idx 
-                  ? 'h-8 sm:h-9 px-3.5 sm:px-4 rounded-full shadow-sm' 
-                  : 'w-3 h-3 rounded-full hover:scale-125'"
-          [style.backgroundColor]="activeProjectIndex === idx ? '#09090b' : '#d4d4d4'">
-
-          <!-- Punto blanco indicador del elemento activo -->
-          <span *ngIf="activeProjectIndex === idx" class="w-2 h-2 rounded-full mr-2 shrink-0 inline-block"
-            style="background-color: #ffffff !important;"></span>
-
-          <!-- Nombre del proyecto solo cuando está activo -->
+          class="transition-all duration-300 cursor-pointer border-none flex items-center justify-center p-0"
+          [ngClass]="activeProjectIndex === idx
+            ? 'h-8 px-3.5 rounded-full shadow-xs'
+            : 'w-2.5 h-2.5 rounded-full hover:scale-125'"
+          [style.backgroundColor]="activeProjectIndex === idx ? '#09090b' : '#d4d4d8'">
           <span *ngIf="activeProjectIndex === idx"
-            class="text-xs font-headline font-semibold tracking-tight whitespace-nowrap inline-block"
+            class="text-[11px] font-headline font-semibold tracking-tight whitespace-nowrap"
             style="color: #ffffff !important;">
             {{ p.title }}
           </span>
@@ -328,202 +462,204 @@
   </section>
 
   <!-- ═════════════════════════════════════════════════════════════════════ -->
-  <!-- 4. TECNOLOGÍAS (REORGANIZADO, ICONOS GRANDES)                        -->
+  <!-- 4. TECH STACK — ÍCONOS NÍTIDOS Y TARJETAS ESTRUCTURADAS               -->
   <!-- ═════════════════════════════════════════════════════════════════════ -->
   <section id="tecnologias"
-    class="relative py-8 md:py-12 px-6 sm:px-12 lg:px-20 bg-neutral-50/50 border-t border-b border-neutral-200/70">
-    <div class="max-w-[1500px] mx-auto">
+    class="relative py-12 md:py-16 px-5 sm:px-10 lg:px-20 bg-neutral-50/70 border-t border-b border-neutral-200/70">
+    <div class="max-w-[1440px] mx-auto">
 
-      <div class="mb-6 sm:mb-8" data-aos="fade-up">
-        <h2 class="text-3xl sm:text-4xl lg:text-5xl font-headline font-semibold tracking-tight text-[#0a0a0a]">
+      <div class="mb-8" data-aos="fade-up">
+        <p class="text-[11px] font-mono uppercase tracking-[0.18em] text-neutral-400 font-semibold mb-1.5">
+          Habilidades Técnicas
+        </p>
+        <h2 class="text-3xl sm:text-4xl lg:text-5xl font-headline font-semibold tracking-tight text-[#0a0a0a] m-0">
           Tech Stack
         </h2>
       </div>
 
-      <!-- Grid de Tecnologías con las 5 Categorías -->
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div *ngFor="let cat of techCategories; let i = index"
+          class="rounded-2xl border border-neutral-200/90 bg-white p-6 sm:p-7 shadow-[0_2px_16px_rgba(0,0,0,0.02)] hover:shadow-md transition-all duration-300 flex flex-col justify-between gap-5"
+          [ngClass]="cat.spanTwo ? 'lg:col-span-2' : ''"
+          data-aos="fade-up" [attr.data-aos-delay]="i * 60">
 
-        <!-- 1. AI, Machine Learning & Data Science -->
-        <div
-          class="lg:col-span-2 rounded-2xl border border-neutral-200/80 bg-white p-6 sm:p-8 shadow-xs hover:shadow-md transition-all duration-300 flex flex-col justify-between"
-          data-aos="fade-up">
-          <div class="text-center mb-5">
-            <h3 class="text-base sm:text-lg font-headline font-semibold text-neutral-900 uppercase tracking-wider mb-2">
-              AI, Machine Learning & Data Science
-            </h3>
-            <sub class="text-xs sm:text-sm text-neutral-500 font-medium block">
-              Python - TensorFlow - PyTorch - OpenCV - Scikit-Learn - Pandas - NumPy - Jupyter
-            </sub>
+          <!-- Header con icono de categoría -->
+          <div class="flex items-start gap-3.5">
+            <div class="w-10 h-10 rounded-xl bg-neutral-100 border border-neutral-200/80 flex items-center justify-center shrink-0">
+              <!-- Frontend -->
+              <svg *ngIf="cat.iconSvg === 'frontend'" class="w-5 h-5 text-neutral-800" fill="none" viewBox="0 0 24 24"
+                stroke="currentColor" stroke-width="1.8">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+              </svg>
+              <!-- Backend -->
+              <svg *ngIf="cat.iconSvg === 'backend'" class="w-5 h-5 text-neutral-800" fill="none" viewBox="0 0 24 24"
+                stroke="currentColor" stroke-width="1.8">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M20.25 6.375c0 2.278-3.694 4.125-8.25 4.125S3.75 8.653 3.75 6.375m16.5 0c0-2.278-3.694-4.125-8.25-4.125S3.75 4.097 3.75 6.375m16.5 0v11.25c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125V6.375m16.5 5.625c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125" />
+              </svg>
+              <!-- AI -->
+              <svg *ngIf="cat.iconSvg === 'ai'" class="w-5 h-5 text-neutral-800" fill="none" viewBox="0 0 24 24"
+                stroke="currentColor" stroke-width="1.8">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M8.25 3v1.5M4.5 8.25H3m18 0h-1.5M4.5 12H3m18 0h-1.5m-15 3.75H3m18 0h-1.5M8.25 19.5V21M12 3v1.5m0 15V21m3.75-18v1.5m0 15V21m-9-1.5h10.5a2.25 2.25 0 002.25-2.25V6.75a2.25 2.25 0 00-2.25-2.25H6.75A2.25 2.25 0 004.5 6.75v10.5a2.25 2.25 0 002.25 2.25z" />
+              </svg>
+              <!-- DevOps -->
+              <svg *ngIf="cat.iconSvg === 'devops'" class="w-5 h-5 text-neutral-800" fill="none" viewBox="0 0 24 24"
+                stroke="currentColor" stroke-width="1.8">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M2.25 15a4.5 4.5 0 004.5 4.5H18a3.75 3.75 0 001.332-7.257 3 3 0 00-3.758-3.848 5.25 5.25 0 00-10.233 2.33A4.502 4.502 0 002.25 15z" />
+              </svg>
+              <!-- Tools -->
+              <svg *ngIf="cat.iconSvg === 'tools'" class="w-5 h-5 text-neutral-800" fill="none" viewBox="0 0 24 24"
+                stroke="currentColor" stroke-width="1.8">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M11.42 15.17L17.25 21A2.652 2.652 0 0021 17.25l-5.877-5.877M11.42 15.17l2.496-3.03c.317-.384.74-.626 1.208-.766M11.42 15.17l-4.655 5.653a2.548 2.548 0 11-3.586-3.586l6.837-5.63m5.108-.233c.55-.164 1.163-.188 1.743-.14a4.5 4.5 0 004.486-6.336l-3.276 3.277a3.004 3.004 0 01-2.25-2.25l3.276-3.276a4.5 4.5 0 00-6.336 4.486c.091 1.076-.071 2.264-.904 2.95l-.102.085" />
+              </svg>
+            </div>
+            <div>
+              <h3 class="text-base sm:text-lg font-headline font-semibold text-neutral-950 leading-snug m-0">
+                {{ cat.title }}
+              </h3>
+              <p class="text-xs font-sans text-neutral-500 mt-0.5 m-0">
+                {{ cat.subtitle }}
+              </p>
+            </div>
           </div>
-          <div align="center" class="py-2 overflow-x-auto">
-            <img src="assets/ai-icons.svg" alt="AI, Machine Learning & Data Science"
-              class="h-12 sm:h-14 max-w-full object-contain hover:scale-105 transition-transform duration-300" />
+
+          <!-- Bandeja de Íconos -->
+          <div class="rounded-xl bg-neutral-50/90 border border-neutral-200/60 px-4 py-4 flex items-center justify-center overflow-x-auto">
+            <img [src]="cat.iconsUrl" [alt]="cat.title" loading="lazy"
+              class="h-11 sm:h-12 max-w-full object-contain transition-transform duration-300 hover:scale-[1.03]">
           </div>
+
+          <!-- Etiquetas limpias -->
+          <div class="flex flex-wrap gap-1.5">
+            <span *ngFor="let tag of cat.tags"
+              class="px-2.5 py-1 rounded-md text-[11px] font-mono font-medium bg-neutral-100/80 text-neutral-700 border border-neutral-200/60">
+              {{ tag }}
+            </span>
+          </div>
+
         </div>
-
-        <!-- 2. Frontend Development -->
-        <div
-          class="rounded-2xl border border-neutral-200/80 bg-white p-6 sm:p-8 shadow-xs hover:shadow-md transition-all duration-300 flex flex-col justify-between"
-          data-aos="fade-up" data-aos-delay="60">
-          <div class="text-center mb-5">
-            <h3 class="text-base sm:text-lg font-headline font-semibold text-neutral-900 uppercase tracking-wider mb-2">
-              Frontend Development
-            </h3>
-            <sub class="text-xs sm:text-sm text-neutral-500 font-medium block">
-              Angular - TypeScript - JavaScript - HTML5 - CSS3
-            </sub>
-          </div>
-          <div align="center" class="py-2 overflow-x-auto">
-            <a href="https://skillicons.dev" target="_blank" rel="noopener noreferrer">
-              <img src="https://skillicons.dev/icons?i=angular,ts,js,html,css" alt="Frontend Development"
-                class="h-12 sm:h-14 max-w-full object-contain hover:scale-105 transition-transform duration-300" />
-            </a>
-          </div>
-        </div>
-
-        <!-- 3. Backend & Databases -->
-        <div
-          class="rounded-2xl border border-neutral-200/80 bg-white p-6 sm:p-8 shadow-xs hover:shadow-md transition-all duration-300 flex flex-col justify-between"
-          data-aos="fade-up" data-aos-delay="120">
-          <div class="text-center mb-5">
-            <h3 class="text-base sm:text-lg font-headline font-semibold text-neutral-900 uppercase tracking-wider mb-2">
-              Backend & Databases
-            </h3>
-            <sub class="text-xs sm:text-sm text-neutral-500 font-medium block">
-              Spring Boot - Node.js - Python - PostgreSQL - MySQL
-            </sub>
-          </div>
-          <div align="center" class="py-2 overflow-x-auto">
-            <a href="https://skillicons.dev" target="_blank" rel="noopener noreferrer">
-              <img src="https://skillicons.dev/icons?i=spring,nodejs,py,postgres,mysql" alt="Backend & Databases"
-                class="h-12 sm:h-14 max-w-full object-contain hover:scale-105 transition-transform duration-300" />
-            </a>
-          </div>
-        </div>
-
-        <!-- 4. DevOps & Cloud Infrastructure -->
-        <div
-          class="rounded-2xl border border-neutral-200/80 bg-white p-6 sm:p-8 shadow-xs hover:shadow-md transition-all duration-300 flex flex-col justify-between"
-          data-aos="fade-up" data-aos-delay="180">
-          <div class="text-center mb-5">
-            <h3 class="text-base sm:text-lg font-headline font-semibold text-neutral-900 uppercase tracking-wider mb-2">
-              DevOps & Cloud Infrastructure
-            </h3>
-            <sub class="text-xs sm:text-sm text-neutral-500 font-medium block">
-              Docker - AWS - Git - GitHub Actions - Linux
-            </sub>
-          </div>
-          <div align="center" class="py-2 overflow-x-auto">
-            <a href="https://skillicons.dev" target="_blank" rel="noopener noreferrer">
-              <img src="https://skillicons.dev/icons?i=docker,aws,git,githubactions,linux"
-                alt="DevOps & Cloud Infrastructure"
-                class="h-12 sm:h-14 max-w-full object-contain hover:scale-105 transition-transform duration-300" />
-            </a>
-          </div>
-        </div>
-
-        <!-- 5. Tools & Productivity -->
-        <div
-          class="rounded-2xl border border-neutral-200/80 bg-white p-6 sm:p-8 shadow-xs hover:shadow-md transition-all duration-300 flex flex-col justify-between"
-          data-aos="fade-up" data-aos-delay="240">
-          <div class="text-center mb-5">
-            <h3 class="text-base sm:text-lg font-headline font-semibold text-neutral-900 uppercase tracking-wider mb-2">
-              Tools & Productivity
-            </h3>
-            <sub class="text-xs sm:text-sm text-neutral-500 font-medium block">
-              VS Code - Postman - GitHub - Jira
-            </sub>
-          </div>
-          <div align="center" class="py-2 overflow-x-auto">
-            <img src="assets/tools-icons.svg" alt="Tools & Productivity"
-              class="h-12 sm:h-14 max-w-full object-contain hover:scale-105 transition-transform duration-300" />
-          </div>
-        </div>
-
       </div>
 
     </div>
   </section>
 
   <!-- ═════════════════════════════════════════════════════════════════════ -->
-  <!-- 5. ESTUDIOS & CERTIFICACIONES (MINIMALISTA)                           -->
+  <!-- 5. EDUCACIÓN & CERTIFICACIONES                                        -->
   <!-- ═════════════════════════════════════════════════════════════════════ -->
-  <section id="estudios" class="relative py-8 md:py-12 px-6 sm:px-12 lg:px-20 bg-white">
-    <div class="max-w-[1500px] mx-auto">
+  <section id="estudios" class="relative py-12 md:py-16 px-5 sm:px-10 lg:px-20 bg-white">
+    <div class="max-w-[1440px] mx-auto">
 
-      <div class="mb-6 sm:mb-8" data-aos="fade-up">
-        <h2 class="text-3xl sm:text-4xl lg:text-5xl font-headline font-semibold tracking-tight text-[#0a0a0a]">
-          Educación & Certificaciones
+      <div class="mb-8" data-aos="fade-up">
+        <p class="text-[11px] font-mono uppercase tracking-[0.18em] text-neutral-400 font-semibold mb-1.5">
+          Formación Académica
+        </p>
+        <h2 class="text-3xl sm:text-4xl lg:text-5xl font-headline font-semibold tracking-tight text-[#0a0a0a] m-0">
+          Educación &amp; Certificaciones
         </h2>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
         <!-- Tarjeta Universidad del Quindío (5 cols) -->
-        <div class="lg:col-span-5 rounded-2xl border border-neutral-200/80 bg-neutral-50/70 p-6 sm:p-7 shadow-xs"
+        <div
+          class="lg:col-span-5 rounded-3xl border border-neutral-200/90 bg-neutral-50/70 p-6 sm:p-8 shadow-[0_2px_16px_rgba(0,0,0,0.02)]"
           data-aos="fade-up">
-          <span
-            class="text-[10px] font-mono font-semibold px-2.5 py-0.5 rounded-full bg-white text-neutral-800 border border-neutral-200">
-            PREGRADO UNIVERSITARIO
-          </span>
+          <div class="flex items-center justify-between gap-3 mb-5">
+            <span
+              class="text-[10px] font-mono font-semibold uppercase tracking-wider px-3 py-1 rounded-full bg-white text-neutral-800 border border-neutral-200">
+              Pregrado Universitario
+            </span>
+            <div class="w-9 h-9 rounded-xl bg-white border border-neutral-200 flex items-center justify-center">
+              <svg class="w-4.5 h-4.5 text-neutral-800" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                stroke-width="1.8">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M4.26 10.147a60.436 60.436 0 00-.491 6.347A48.627 48.627 0 0112 20.904a48.627 48.627 0 018.232-4.41 60.46 60.46 0 00-.491-6.347m-15.482 0a50.57 50.57 0 00-2.658-.813A59.905 59.905 0 0112 3.493a59.902 59.902 0 0110.399 5.84c-.896.248-1.783.52-2.658.814m-15.482 0A50.697 50.697 0 0112 13.489a50.702 50.702 0 017.74-3.342" />
+              </svg>
+            </div>
+          </div>
 
-          <h3 class="text-xl sm:text-2xl font-headline font-semibold text-neutral-900 mt-3 leading-tight">
+          <h3 class="text-xl sm:text-2xl font-headline font-bold text-neutral-950 leading-tight m-0">
             Ingeniería de Sistemas y Computación
           </h3>
-          <p class="text-sm font-headline font-medium text-neutral-500 mt-0.5">
+          <p class="text-sm font-sans font-medium text-neutral-500 mt-1.5 m-0">
             Facultad de Ingeniería · Universidad del Quindío, Armenia
           </p>
 
-          <div class="mt-6 pt-5 border-t border-neutral-200/80 space-y-2 text-xs">
+          <div class="mt-6 pt-5 border-t border-neutral-200/80 space-y-2.5 text-xs">
             <div class="flex items-center justify-between">
-              <span class="text-neutral-500 font-sans">Periodo:</span>
+              <span class="text-neutral-500 font-sans">Periodo</span>
               <span class="text-neutral-900 font-semibold font-mono">2021 – Presente</span>
             </div>
             <div class="flex items-center justify-between">
-              <span class="text-neutral-500 font-sans">Estado:</span>
-              <span class="text-emerald-700 font-semibold font-headline">Último Semestre</span>
+              <span class="text-neutral-500 font-sans">Estado</span>
+              <span class="text-emerald-700 font-semibold font-headline">Pendiente de grado</span>
             </div>
             <div class="flex items-center justify-between">
-              <span class="text-neutral-500 font-sans">Título:</span>
-              <span class="text-neutral-900 font-semibold font-headline">Ingeniero de Sistemas</span>
+              <span class="text-neutral-500 font-sans">Idiomas</span>
+              <span class="text-neutral-900 font-semibold font-headline">Español (Nativo) · Inglés (B1)</span>
             </div>
           </div>
         </div>
 
         <!-- Tarjetas Certificaciones freeCodeCamp (7 cols) -->
-        <div class="lg:col-span-7 space-y-3" data-aos="fade-up" data-aos-delay="80">
+        <div class="lg:col-span-7 space-y-3.5" data-aos="fade-up" data-aos-delay="80">
           <div *ngFor="let cert of certifications"
-            class="rounded-xl border border-neutral-200/80 bg-white p-4 sm:p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            class="rounded-2xl border border-neutral-200/90 bg-white p-5 shadow-[0_2px_12px_rgba(0,0,0,0.02)] hover:border-neutral-300 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4">
 
-            <div class="space-y-0.5">
-              <div class="flex items-center gap-2">
-                <span class="text-[10px] font-mono uppercase tracking-wider text-neutral-500 font-semibold">{{
-                  cert.issuer }}</span>
-                <span class="text-xs text-neutral-300">•</span>
-                <span class="text-xs font-mono text-neutral-400">{{ cert.completedDate }}</span>
+            <div class="flex items-start gap-3.5 min-w-0">
+              <div
+                class="w-10 h-10 rounded-xl bg-neutral-100 border border-neutral-200/80 flex items-center justify-center shrink-0 mt-0.5">
+                <svg class="w-5 h-5 text-neutral-800" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                  stroke-width="1.8">
+                  <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M9 12.75L11.25 15 15 9.75M21 12c0 1.268-.63 2.39-1.593 3.068a3.745 3.745 0 01-1.043 3.296 3.745 3.745 0 01-3.296 1.043A3.745 3.745 0 0112 21c-1.268 0-2.39-.63-3.068-1.593a3.746 3.746 0 01-3.296-1.043 3.745 3.745 0 01-1.043-3.296A3.745 3.745 0 013 12c0-1.268.63-2.39 1.593-3.068a3.745 3.745 0 011.043-3.296 3.746 3.746 0 013.296-1.043A3.746 3.746 0 0112 3c1.268 0 2.39.63 3.068 1.593a3.746 3.746 0 013.296 1.043 3.746 3.746 0 011.043 3.296A3.745 3.745 0 0121 12z" />
+                </svg>
               </div>
-              <h4 class="text-base font-headline font-semibold text-neutral-900">
-                {{ cert.title }}
-              </h4>
-              <div class="flex items-center gap-2 pt-0.5">
-                <span class="text-xs font-mono text-neutral-400">ID:</span>
-                <code class="text-xs font-mono px-2 py-0.5 rounded bg-neutral-100 text-neutral-800">
-                  {{ cert.credentialId }}
-                </code>
-                <button (click)="copyCredentialId(cert.credentialId)" title="Copiar ID"
-                  class="px-2 py-0.5 rounded text-[11px] font-headline font-semibold bg-neutral-100 hover:bg-neutral-200 text-neutral-700 transition-colors cursor-pointer border border-neutral-200/60">
-                  <span>{{ copiedId === cert.credentialId ? 'Copiado' : 'Copiar' }}</span>
-                </button>
+
+              <div class="space-y-1 min-w-0">
+                <div class="flex items-center gap-2 text-[11px] font-mono text-neutral-500">
+                  <span class="uppercase tracking-wider font-semibold text-neutral-700">{{ cert.issuer }}</span>
+                  <span class="text-neutral-300">/</span>
+                  <span>{{ cert.completedDate }}</span>
+                </div>
+
+                <h4 class="text-base font-headline font-semibold text-neutral-950 m-0 leading-snug">
+                  {{ cert.title }}
+                </h4>
+
+                <div class="flex items-center flex-wrap gap-2 pt-1">
+                  <code class="text-[11px] font-mono px-2 py-0.5 rounded-md bg-neutral-100 text-neutral-700 border border-neutral-200/70">
+                    {{ cert.credentialId }}
+                  </code>
+                  <button (click)="copyCredentialId(cert.credentialId)" title="Copiar ID"
+                    class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[11px] font-headline font-semibold bg-neutral-100 hover:bg-neutral-200 text-neutral-700 transition-colors cursor-pointer border border-neutral-200/70">
+                    <svg *ngIf="copiedId !== cert.credentialId" class="w-3 h-3" fill="none" viewBox="0 0 24 24"
+                      stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M15.666 3.888A2.25 2.25 0 0013.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 01-.75.75H9a.75.75 0 01-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 011.927-.184" />
+                    </svg>
+                    <svg *ngIf="copiedId === cert.credentialId" class="w-3 h-3 text-emerald-600" fill="none"
+                      viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                    </svg>
+                    <span>{{ copiedId === cert.credentialId ? 'Copiado' : 'Copiar' }}</span>
+                  </button>
+                </div>
               </div>
             </div>
 
-            <div class="shrink-0 flex items-center">
+            <div class="shrink-0 flex items-center sm:pl-2">
               <a [href]="cert.verificationUrl" target="_blank" rel="noopener noreferrer"
-                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-headline font-medium bg-neutral-100 hover:bg-neutral-200 text-neutral-800 border border-neutral-200/80 transition-all no-underline">
+                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-headline font-semibold bg-neutral-100 hover:bg-neutral-200 text-neutral-900 border border-neutral-200/80 transition-all no-underline">
                 <span>Verificar</span>
-                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <svg class="w-3.5 h-3.5 text-neutral-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                  stroke-width="2">
                   <path stroke-linecap="round" stroke-linejoin="round"
-                    d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                    d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
                 </svg>
               </a>
             </div>
@@ -537,22 +673,23 @@
   </section>
 
   <!-- ═════════════════════════════════════════════════════════════════════ -->
-  <!-- 6. CONTACTO (REUTILIZACIÓN DIRECTA DEL COMPONENTE DE CONTACTO)        -->
+  <!-- 6. CONTACTO                                                           -->
   <!-- ═════════════════════════════════════════════════════════════════════ -->
   <app-contact [data]="portfolioConfigService.data()?.contact"></app-contact>
 
   <!-- ═════════════════════════════════════════════════════════════════════ -->
-  <!-- 7. FOOTER (REUTILIZACIÓN DIRECTA DEL COMPONENTE DE FOOTER)            -->
+  <!-- 7. FOOTER                                                             -->
   <!-- ═════════════════════════════════════════════════════════════════════ -->
   <app-footer></app-footer>
 
   <!-- Toast Flotante de Credencial Copiada -->
   <div *ngIf="copiedToast"
-    class="fixed bottom-6 right-6 z-50 px-4 py-2.5 rounded-full bg-neutral-950 text-white text-xs font-headline font-semibold shadow-xl flex items-center gap-2 animate-bounce border border-neutral-800">
+    class="fixed bottom-6 right-6 z-50 px-4 py-2.5 rounded-full bg-neutral-950 text-white text-xs font-headline font-semibold shadow-xl flex items-center gap-2 border border-neutral-800"
+    style="background-color: #09090b !important; color: #ffffff !important;">
     <svg class="w-4 h-4 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
       <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
     </svg>
-    <span>ID copiado al portapapeles</span>
+    <span style="color: #ffffff !important;">ID copiado al portapapeles</span>
   </div>
 
 </main>
