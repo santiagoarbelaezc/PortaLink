@@ -203,8 +203,28 @@ export class ProyectosComponent implements OnInit, OnDestroy {
 
   showcaseProjects = [
     {
+      id: 'plaxtilineas',
+      code: 'CORP_01', badge: 'PLATAFORMA',
+      tagline: 'Portal corporativo e industrial de empaques y soluciones plásticas.',
+      title: 'Plaxtilíneas',
+      liveUrl: 'https://plaxtilineas.com/',
+      image: 'https://res.cloudinary.com/doxdjiyvi/image/upload/v1797443889/Banner_de_agricultura_y_soluciones_verdes_zcwgwo.png',
+      description: 'Portal institucional e industrial para la exhibición de líneas de bolsas, empaques y plásticos biodegradables.',
+      prompt: 'Hola, necesito un portal corporativo como Plaxtilíneas con catálogo industrial y cotización en línea.'
+    },
+    {
+      id: 'sysmicon',
+      code: 'SYS_02', badge: 'PLATAFORMA',
+      tagline: 'Portal directivo para gestión de proyectos de arquitectura y diseño CAD.',
+      title: 'Sysmicon',
+      liveUrl: 'https://sysmicon.com/',
+      image: 'https://res.cloudinary.com/doxdjiyvi/image/upload/v1797443889/Dise%C3%B1amos_y_Construimos_Hogares_Modernos_za7icz.png',
+      description: 'Plataforma directiva con dashboard de cotizaciones, diseños CAD, galería visual inmersiva y comunidad de profesionales.',
+      prompt: 'Hola, necesito una plataforma de gestión de proyectos con dashboard ejecutivo y galería visual, similar a Sysmicon.'
+    },
+    {
       id: 'camascotas',
-      code: 'ECOM_01', badge: 'E-COMMERCE',
+      code: 'ECOM_03', badge: 'E-COMMERCE',
       tagline: 'Tienda de mobiliario premium para mascotas con catálogo interactivo.',
       title: 'CamasCotas',
       liveUrl: 'https://camascotas.com/',
@@ -213,8 +233,18 @@ export class ProyectosComponent implements OnInit, OnDestroy {
       prompt: 'Hola, quiero una tienda E-commerce como CamasCotas con catálogo, carrito de compras y panel de administración para mi negocio.'
     },
     {
+      id: 'districol',
+      code: 'ECOM_04', badge: 'E-COMMERCE',
+      tagline: 'Tienda de colchones premium con consulta directa por WhatsApp.',
+      title: 'Colchones Districol',
+      liveUrl: 'https://colchonesdistricol.com/',
+      image: 'https://res.cloudinary.com/doxdjiyvi/image/upload/v1792796364/Districol_Mattress_Brand_Hero_Scene_z6577x.png',
+      description: 'E-commerce de colchones y descanso con catálogo completo, ficha de producto, consulta WhatsApp e integración con inventario en vivo.',
+      prompt: 'Hola, quiero una tienda E-commerce de productos premium con catálogo, ficha de producto y WhatsApp, similar a Colchones Districol.'
+    },
+    {
       id: 'catalogodigital',
-      code: 'SYS_03', badge: 'SISTEMA + IA',
+      code: 'SYS_05', badge: 'SISTEMA + IA',
       tagline: 'Catálogo digital inteligente con analítica y asistente IA en tiempo real.',
       title: 'Catálogo Digital Plaxtilíneas',
       liveUrl: 'https://catalogoplaxtilineas.com/catalogo',
@@ -223,44 +253,14 @@ export class ProyectosComponent implements OnInit, OnDestroy {
       prompt: 'Hola, necesito un sistema de catálogo digital con inteligencia artificial para gestionar mis productos, similar a Catálogo Digital.'
     },
     {
-      id: 'districol',
-      code: 'ECOM_04', badge: 'E-COMMERCE',
-      tagline: 'Tienda de colchones premium con consulta directa por WhatsApp.',
-      title: 'Colchones Districol',
-      liveUrl: 'https://colchonesdistricol.com/',
-      image: 'https://res.cloudinary.com/doxdjiyvi/image/upload/v1786973662/proyecto-colchonesdistricol_wlk93j.png',
-      description: 'E-commerce de colchones y descanso con catálogo completo, ficha de producto, consulta WhatsApp e integración con inventario en vivo.',
-      prompt: 'Hola, quiero una tienda E-commerce de productos premium con catálogo, ficha de producto y WhatsApp, similar a Colchones Districol.'
-    },
-    {
-      id: 'sysmicon',
-      code: 'SYS_02', badge: 'PLATAFORMA',
-      tagline: 'Portal directivo para gestión de proyectos de arquitectura y diseño CAD.',
-      title: 'Sysmicon',
-      liveUrl: 'https://sysmicon.com/',
-      image: 'https://res.cloudinary.com/doxdjiyvi/image/upload/v1786973770/proyecto-sysmiconarquitectura_jxfoju.png',
-      description: 'Plataforma directiva con dashboard de cotizaciones, diseños CAD, galería visual inmersiva y comunidad de profesionales.',
-      prompt: 'Hola, necesito una plataforma de gestión de proyectos con dashboard ejecutivo y galería visual, similar a Sysmicon.'
-    },
-    {
       id: 'espumasyplasticos',
-      code: 'ECOM_05', badge: 'E-COMMERCE',
+      code: 'ECOM_06', badge: 'E-COMMERCE',
       tagline: 'Plataforma e-commerce e industrial para soluciones de espumas y plásticos.',
       title: 'Espumas y Plásticos',
       liveUrl: 'https://espumasyplasticos.com/',
-      image: 'https://res.cloudinary.com/doxdjiyvi/image/upload/v1786974630/espumas-principal_dzeur0.jpg',
+      image: 'https://res.cloudinary.com/doxdjiyvi/image/upload/v1792796374/Espumas_y_Pl%C3%A1sticos__Confort_Moderno_pu3seo.png',
       description: 'Plataforma de comercio electrónico e industrial para soluciones en espumas, plásticos y materiales sintéticos.',
       prompt: 'Hola, quiero una tienda e-commerce como Espumas y Plásticos con catálogo industrial y cotizador.'
-    },
-    {
-      id: 'plaxtilineas',
-      code: 'CORP_06', badge: 'PLATAFORMA',
-      tagline: 'Portal corporativo e industrial de empaques y soluciones plásticas.',
-      title: 'Plaxtilíneas',
-      liveUrl: 'https://plaxtilineas.com/',
-      image: 'https://res.cloudinary.com/doxdjiyvi/image/upload/v1786974786/plaxtilineas_lh6eaz.png',
-      description: 'Portal institucional e industrial para la exhibición de líneas de bolsas, empaques y plásticos biodegradables.',
-      prompt: 'Hola, necesito un portal corporativo como Plaxtilíneas con catálogo industrial y cotización en línea.'
     },
     {
       id: 'tiendaintima',
@@ -397,8 +397,8 @@ export class ProyectosComponent implements OnInit, OnDestroy {
 
   getProjectGridClass(id: string): string {
     switch (id) {
-      case 'camascotas':
-      case 'sysmicon':
+      case 'plaxtilineas':
+      case 'districol':
       case 'tiendaintima':
         return 'col-span-12';
       default:
@@ -407,7 +407,7 @@ export class ProyectosComponent implements OnInit, OnDestroy {
   }
 
   getProjectAspectClass(id: string): string {
-    if (['camascotas', 'sysmicon', 'tiendaintima'].includes(id)) {
+    if (['plaxtilineas', 'districol', 'tiendaintima'].includes(id)) {
       return 'aspect-[16/10] sm:aspect-[21/9]';
     }
     return 'aspect-[21/10]';

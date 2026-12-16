@@ -97,6 +97,24 @@ export class CvWebComponent implements OnInit, AfterViewInit, OnDestroy {
 
   projects: ProjectItem[] = [
     {
+      id: 'plaxtilineas',
+      title: 'Plaxtilíneas',
+      category: 'Portal Corporativo',
+      description: 'Portal institucional e industrial para la exhibición y cotización de líneas de bolsas, empaques y plásticos biodegradables.',
+      image: 'https://res.cloudinary.com/doxdjiyvi/image/upload/v1797443889/Banner_de_agricultura_y_soluciones_verdes_zcwgwo.png',
+      liveUrl: 'https://plaxtilineas.com/',
+      detailUrl: '/proyecto/plaxtilineas'
+    },
+    {
+      id: 'sysmicon',
+      title: 'Sysmicon',
+      category: 'Ingeniería · Dashboard',
+      description: 'Plataforma directiva con dashboard de cotizaciones, diseños CAD, galería visual inmersiva y comunidad de profesionales.',
+      image: 'https://res.cloudinary.com/doxdjiyvi/image/upload/v1797443889/Dise%C3%B1amos_y_Construimos_Hogares_Modernos_za7icz.png',
+      liveUrl: 'https://sysmicon.com/',
+      detailUrl: '/proyecto/sysmicon'
+    },
+    {
       id: 'camascotas',
       title: 'CamasCotas',
       category: 'E-Commerce · Full-Stack',
@@ -104,6 +122,15 @@ export class CvWebComponent implements OnInit, AfterViewInit, OnDestroy {
       image: 'https://res.cloudinary.com/doxdjiyvi/image/upload/v1786973369/proyecto-camascotas_qcmstp.png',
       liveUrl: 'https://camascotas.com/',
       detailUrl: '/proyecto/camascotas'
+    },
+    {
+      id: 'districol',
+      title: 'Colchones Districol',
+      category: 'E-Commerce · Catálogo Live',
+      description: 'E-commerce de colchones y descanso con catálogo completo, ficha técnica de producto, consulta directa por WhatsApp e integración con inventario en vivo.',
+      image: 'https://res.cloudinary.com/doxdjiyvi/image/upload/v1792796364/Districol_Mattress_Brand_Hero_Scene_z6577x.png',
+      liveUrl: 'https://colchonesdistricol.com/',
+      detailUrl: '/proyecto/districol'
     },
     {
       id: 'catalogodigital',
@@ -115,40 +142,13 @@ export class CvWebComponent implements OnInit, AfterViewInit, OnDestroy {
       detailUrl: '/proyecto/catalogodigital'
     },
     {
-      id: 'districol',
-      title: 'Colchones Districol',
-      category: 'E-Commerce · Catálogo Live',
-      description: 'E-commerce de colchones y descanso con catálogo completo, ficha técnica de producto, consulta directa por WhatsApp e integración con inventario en vivo.',
-      image: 'https://res.cloudinary.com/doxdjiyvi/image/upload/v1786973662/proyecto-colchonesdistricol_wlk93j.png',
-      liveUrl: 'https://colchonesdistricol.com/',
-      detailUrl: '/proyecto/districol'
-    },
-    {
-      id: 'sysmicon',
-      title: 'Sysmicon',
-      category: 'Ingeniería · Dashboard',
-      description: 'Plataforma directiva con dashboard de cotizaciones, diseños CAD, galería visual inmersiva y comunidad de profesionales.',
-      image: 'https://res.cloudinary.com/doxdjiyvi/image/upload/v1786973770/proyecto-sysmiconarquitectura_jxfoju.png',
-      liveUrl: 'https://sysmicon.com/',
-      detailUrl: '/proyecto/sysmicon'
-    },
-    {
       id: 'espumasyplasticos',
       title: 'Espumas y Plásticos',
       category: 'Industrial · E-Commerce',
       description: 'Plataforma de comercio electrónico e industrial para soluciones integrales en espumas, plásticos y materiales sintéticos.',
-      image: 'https://res.cloudinary.com/doxdjiyvi/image/upload/v1786974630/espumas-principal_dzeur0.jpg',
+      image: 'https://res.cloudinary.com/doxdjiyvi/image/upload/v1792796374/Espumas_y_Pl%C3%A1sticos__Confort_Moderno_pu3seo.png',
       liveUrl: 'https://espumasyplasticos.com/',
       detailUrl: '/proyecto/espumasyplasticos'
-    },
-    {
-      id: 'plaxtilineas',
-      title: 'Plaxtilíneas',
-      category: 'Portal Corporativo',
-      description: 'Portal institucional e industrial para la exhibición y cotización de líneas de bolsas, empaques y plásticos biodegradables.',
-      image: 'https://res.cloudinary.com/doxdjiyvi/image/upload/v1786974786/plaxtilineas_lh6eaz.png',
-      liveUrl: 'https://plaxtilineas.com/',
-      detailUrl: '/proyecto/plaxtilineas'
     },
     {
       id: 'tiendaintima',
@@ -185,32 +185,30 @@ export class CvWebComponent implements OnInit, AfterViewInit, OnDestroy {
   techCategories: TechCategory[] = [
     {
       title: 'Frontend & UI Engineering',
-      subtitle: 'Interfaces modernas, responsivas y centradas en el usuario',
+      subtitle: 'Interfaces modernas, responsivas y de alto rendimiento',
       iconSvg: 'frontend',
-      tags: ['Angular 20', 'React', 'Vite', 'TypeScript 5.8', 'JavaScript', 'HTML5', 'CSS3'],
+      tags: ['Angular 20', 'React', 'Vite', 'TypeScript', 'JavaScript', 'HTML5', 'CSS3'],
       iconsUrl: 'https://skillicons.dev/icons?i=angular,react,vite,ts,js,html,css',
-      externalLink: 'https://skillicons.dev',
-      spanTwo: true
+      externalLink: 'https://skillicons.dev'
     },
     {
       title: 'Backend & Databases',
-      subtitle: 'APIs REST seguras, arquitectura escalable y bases de datos relacionales',
+      subtitle: 'APIs REST seguras y bases de datos relacionales',
       iconSvg: 'backend',
-      tags: ['PHP 8.5', 'Laravel 12', 'Spring Boot 3+', 'Node.js', 'Python', 'MySQL', 'PostgreSQL'],
+      tags: ['PHP 8.5', 'Laravel 12', 'Spring Boot', 'Node.js', 'Python', 'MySQL', 'PostgreSQL'],
       iconsUrl: 'https://skillicons.dev/icons?i=php,laravel,spring,nodejs,py,mysql,postgres',
       externalLink: 'https://skillicons.dev'
     },
     {
       title: 'AI, Machine Learning & Data Science',
-      subtitle: 'Modelos, visión computacional e integración de APIs de LLMs',
+      subtitle: 'Modelos, visión computacional e integración de LLMs',
       iconSvg: 'ai',
       tags: ['Python', 'TensorFlow', 'PyTorch', 'OpenCV', 'Scikit-Learn', 'Pandas', 'NumPy', 'Jupyter'],
-      iconsUrl: 'assets/ai-icons.svg',
-      spanTwo: true
+      iconsUrl: 'assets/ai-icons.svg'
     },
     {
       title: 'DevOps & Cloud Infrastructure',
-      subtitle: 'Despliegue automatizado, contenedores y administración Linux',
+      subtitle: 'Despliegue automatizado, contenedores y Linux',
       iconSvg: 'devops',
       tags: ['AWS', 'Docker', 'Git', 'GitHub Actions', 'Linux', 'CI/CD'],
       iconsUrl: 'https://skillicons.dev/icons?i=aws,docker,git,githubactions,linux',
@@ -218,7 +216,7 @@ export class CvWebComponent implements OnInit, AfterViewInit, OnDestroy {
     },
     {
       title: 'UX/UI, Mobile & Productividad',
-      subtitle: 'Diseño de interfaces, desarrollo móvil y flujo de trabajo ágil',
+      subtitle: 'Diseño de interfaces, desarrollo móvil y flujo ágil',
       iconSvg: 'tools',
       tags: ['Figma', 'Kotlin', 'Android Studio', 'VS Code', 'Postman', 'GitHub', 'Jira'],
       iconsUrl: 'https://skillicons.dev/icons?i=figma,kotlin,androidstudio,vscode,postman,github',
