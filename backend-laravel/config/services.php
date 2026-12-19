@@ -92,4 +92,11 @@ return [
         'rate_limit_anonymous' => (int) env('RATE_LIMIT_ANONYMOUS', 20),
     ],
 
+    'robot' => [
+        'tts_daily_limit_anonymous' => (int) env('ROBOT_TTS_DAILY_LIMIT', 30),
+        'tts_daily_limit_user' => (int) env('ROBOT_TTS_DAILY_LIMIT_USER', 120),
+        'stt_daily_limit_anonymous' => (int) env('ROBOT_STT_DAILY_LIMIT', 30),
+        'stt_daily_limit_user' => (int) env('ROBOT_STT_DAILY_LIMIT_USER', 120),
+    ],
+
 ];

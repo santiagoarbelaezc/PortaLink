@@ -9,6 +9,7 @@ use App\Services\Integrations\AudioTranscriber;
 use App\Services\Integrations\SpeechSynthesizer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use InvalidArgumentException;
 use RuntimeException;
 
@@ -67,8 +68,12 @@ class RobotChatController extends Controller
 
     public function generateTts(Request $request): JsonResponse
     {
+        if ($quotaResponse = $this->enforceDailyQuota($request, 'tts')) {
+            return $quotaResponse;
+        }
+
         $data = $request->validate([
-            'text' => ['required', 'string', 'min:1', 'max:2500'],
+            'text' => ['required', 'string', 'min:1', 'max:1200'],
             'voice_id' => ['sometimes', 'nullable', 'string', 'regex:/^[A-Za-z0-9_-]{1,64}$/'],
             'lang' => ['sometimes', 'string', 'in:en,es,en-US,es-ES'],
         ]);
@@ -97,6 +102,10 @@ class RobotChatController extends Controller
 
     public function transcribe(Request $request): JsonResponse
     {
+        if ($quotaResponse = $this->enforceDailyQuota($request, 'stt')) {
+            return $quotaResponse;
+        }
+
         $data = $request->validate([
             'audio' => ['required', 'string', 'max:7000000'],
             'mimeType' => ['sometimes', 'string', 'in:audio/aac,audio/m4a,audio/mp4,audio/mpeg,audio/ogg,audio/wav,audio/webm,audio/x-m4a'],
@@ -134,5 +143,34 @@ class RobotChatController extends Controller
         }
 
         return ['reply' => $content, 'emotion' => 'happy'];
+    }
+
+    private function enforceDailyQuota(Request $request, string $channel): ?JsonResponse
+    {
+        $user = $request->user('sanctum');
+        $limit = $user !== null
+            ? (int) config("services.robot.{$channel}_daily_limit_user", 120)
+            : (int) config("services.robot.{$channel}_daily_limit_anonymous", 30);
+
+        if ($limit <= 0) {
+            return null;
+        }
+
+        $identity = $user !== null ? 'u:'.$user->getKey() : 'ip:'.$request->ip();
+        $key = 'robot-daily:'.$channel.':'.now()->toDateString().':'.hash('sha256', $identity);
+
+        if (RateLimiter::tooManyAttempts($key, $limit)) {
+            $seconds = RateLimiter::availableIn($key);
+
+            return response()->json([
+                'ok' => false,
+                'error' => 'Has alcanzado el límite diario de solicitudes de voz. Intenta de nuevo mañana.',
+                'retry_after' => $seconds,
+            ], 429)->header('Retry-After', (string) $seconds);
+        }
+
+        RateLimiter::hit($key, 86400);
+
+        return null;
     }
 }

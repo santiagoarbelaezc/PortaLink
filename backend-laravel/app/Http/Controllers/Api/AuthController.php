@@ -440,14 +440,49 @@ class AuthController extends Controller
 
         $user = User::findOrFail($id);
         DB::transaction(function () use ($user): void {
+            $userId = (int) $user->getKey();
+            $email = strtolower(trim((string) $user->email));
+
             $user->tokens()->delete();
-            DB::table('sessions')->where('user_id', $user->getKey())->delete();
-            $folderIds = LibraryFolder::where('user_id', $user->getKey())->pluck('id');
+            DB::table('sessions')->where('user_id', $userId)->delete();
+            DB::table('email_verifications')->where('user_id', $userId)->delete();
+            DB::table('password_resets')->where('email', $email)->delete();
+            DB::table('login_attempts')->where('email', $email)->delete();
+
+            // Biblioteca cifrada
+            $folderIds = LibraryFolder::where('user_id', $userId)->pluck('id');
             $notebookIds = LibraryNotebook::whereIn('folder_id', $folderIds)->pluck('id');
             LibraryPage::whereIn('notebook_id', $notebookIds)->delete();
             LibraryNotebook::whereIn('folder_id', $folderIds)->delete();
-            LibraryFolder::where('user_id', $user->getKey())->delete();
-            LibraryImage::where('user_id', $user->getKey())->get()->each->delete();
+            LibraryFolder::where('user_id', $userId)->delete();
+            LibraryImage::where('user_id', $userId)->get()->each->delete();
+
+            // Finanzas
+            $invoiceIds = DB::table('finance_invoices')->where('user_id', $userId)->pluck('id');
+            if ($invoiceIds->isNotEmpty()) {
+                DB::table('finance_invoice_payments')->whereIn('invoice_id', $invoiceIds)->delete();
+                DB::table('finance_invoice_items')->whereIn('invoice_id', $invoiceIds)->delete();
+            }
+            DB::table('finance_invoice_payments')->where('user_id', $userId)->delete();
+            DB::table('finance_invoices')->where('user_id', $userId)->delete();
+            DB::table('finance_software_proposals')->where('user_id', $userId)->delete();
+            DB::table('finance_services')->where('user_id', $userId)->delete();
+            DB::table('finance_clients')->where('user_id', $userId)->delete();
+            DB::table('finance_transactions')->where('user_id', $userId)->delete();
+
+            // Itinerario, sitios, chat IA y actividad
+            DB::table('itinerary_notifications')->where('user_id', $userId)->delete();
+            DB::table('itinerary_tasks')->where('user_id', $userId)->delete();
+            DB::table('user_sites')->where('user_id', $userId)->delete();
+
+            $sessionIds = DB::table('chat_sessions')->where('user_id', $userId)->pluck('id');
+            if ($sessionIds->isNotEmpty()) {
+                DB::table('chat_messages')->whereIn('session_id', $sessionIds)->delete();
+            }
+            DB::table('chat_sessions')->where('user_id', $userId)->delete();
+            DB::table('chat_usage_daily')->where('user_id', $userId)->delete();
+            DB::table('dashboard_activity_logs')->where('user_id', $userId)->delete();
+
             $user->delete();
         });
 
@@ -550,8 +585,8 @@ class AuthController extends Controller
 
     private function passwordStrengthError(string $password): ?string
     {
-        if (strlen($password) < 6) {
-            return 'La contraseña debe tener al menos 6 caracteres.';
+        if (strlen($password) < 8) {
+            return 'La contraseña debe tener al menos 8 caracteres.';
         }
 
         if (! preg_match('/[A-Z]/', $password)) {
