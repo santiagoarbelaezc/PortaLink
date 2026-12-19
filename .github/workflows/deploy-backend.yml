@@ -1,4 +1,4 @@
-name: Deploy Backend PHP a Hostinger (backend-portalink + gateway /api-gateway)
+name: CI/CD Backend Laravel a Hostinger (backend-laravel-portalink + /api-gateway)
 
 on:
   push:
@@ -6,7 +6,7 @@ on:
       - main
       - master
     paths:
-      - 'backend-php/**'
+      - 'backend-laravel/**'
       - 'api-gateway/**'
       - '.github/workflows/deploy-backend.yml'
   workflow_dispatch:
@@ -16,8 +16,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  deploy-backend:
-    name: Build & Deploy Backend (backend-portalink/ + public_html/api-gateway/)
+  test-and-deploy-backend:
+    name: CI Tests & CD Deploy Laravel (backend-laravel-portalink/ + public_html/api-gateway/)
     runs-on: ubuntu-latest
 
     steps:
@@ -28,31 +28,42 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.2'
+          extensions: pdo_sqlite, pdo_mysql, openssl, mbstring, fileinfo, curl, zip
           tools: composer:v2
 
-      - name: 📦 Instalar dependencias de Composer (Producción)
-        working-directory: backend-php
-        run: |
-          if [ -f "composer.json" ]; then
-            composer install --no-dev --prefer-dist --optimize-autoloader --no-interaction
-          fi
+      - name: 📦 Instalar dependencias (CI + Tests)
+        working-directory: backend-laravel
+        run: composer install --prefer-dist --no-interaction --no-progress
 
-      - name: 🚀 Desplegar backend-portalink/ (fuera de public_html) y gateway public_html/api-gateway/ vía SSH / rsync
+      - name: ✅ Ejecutar suite de pruebas PHPUnit
+        working-directory: backend-laravel
+        run: |
+          cp .env.example .env
+          php artisan key:generate --ansi
+          php artisan test --no-interaction
+          rm -f .env
+
+      - name: 📦 Preparar dependencias de producción (--no-dev)
+        working-directory: backend-laravel
+        run: composer install --no-dev --prefer-dist --optimize-autoloader --no-interaction --no-progress
+
+      - name: 🚀 Desplegar backend-laravel-portalink/ y gateway public_html/api-gateway/ vía SSH / rsync
         env:
           SSH_HOST: ${{ secrets.SSH_HOST || '147.93.14.220' }}
           SSH_PORT: ${{ secrets.SSH_PORT || '65002' }}
           SSH_USER: ${{ secrets.SSH_USER || 'u870397049' }}
           SSH_PASSWORD: ${{ secrets.SSH_PASSWORD }}
           SSH_KEY: ${{ secrets.SSH_KEY }}
-          BACKEND_ENV: ${{ secrets.BACKEND_ENV || '' }}
+          LARAVEL_ENV: ${{ secrets.LARAVEL_ENV || '' }}
         run: |
+          set -euo pipefail
           sudo apt-get update && sudo apt-get install -y sshpass rsync
 
-          # Configurar autenticación SSH (Llave privada o Contraseña) con ConnectTimeout
+          # Configurar autenticación SSH (Llave privada o Contraseña)
           SSH_OPTS="-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=30 -o ServerAliveInterval=15"
           if [ -n "$SSH_KEY" ]; then
             mkdir -p ~/.ssh
-            echo "$SSH_KEY" > ~/.ssh/id_hostinger
+            printf "%s\n" "$SSH_KEY" > ~/.ssh/id_hostinger
             chmod 600 ~/.ssh/id_hostinger
             SSH_CMD="ssh -p $SSH_PORT -i ~/.ssh/id_hostinger $SSH_OPTS"
             SSH_EXEC="ssh -p $SSH_PORT -i ~/.ssh/id_hostinger $SSH_OPTS $SSH_USER@$SSH_HOST"
@@ -64,91 +75,91 @@ jobs:
             RSYNC_PREFIX="sshpass -e"
           fi
 
-          # Detectar la raíz del dominio (carpeta que CONTIENE a public_html)
+          # Detectar raíz del dominio (carpeta que contiene public_html)
           if $SSH_EXEC "[ -d domains/colchonesdistricol.com/public_html ]"; then
             DOMAIN_ROOT="domains/colchonesdistricol.com"
           else
             DOMAIN_ROOT="."
           fi
 
-          TARGET_BACKEND="$DOMAIN_ROOT/backend-portalink/"   # FUERA de public_html
-          TARGET_GATEWAY="$DOMAIN_ROOT/public_html/api-gateway/"     # solo el gateway
+          TARGET_BACKEND="$DOMAIN_ROOT/backend-laravel-portalink/"
+          TARGET_GATEWAY="$DOMAIN_ROOT/public_html/api-gateway/"
 
-          echo "📍 Backend (fuera de public_html): $TARGET_BACKEND"
-          echo "📍 Gateway (dentro de public_html): $TARGET_GATEWAY"
+          echo "📍 Backend Laravel (fuera de public_html): $TARGET_BACKEND"
+          echo "📍 Gateway público (dentro de public_html): $TARGET_GATEWAY"
 
-          $SSH_EXEC "mkdir -p $TARGET_BACKEND $TARGET_GATEWAY"
+          $SSH_EXEC "mkdir -p '$TARGET_BACKEND' '$TARGET_GATEWAY'"
 
-          # 1) Backend -> backend-portalink/
-          # GARANTÍAS DE SEGURIDAD:
-          # - --filter='protect .env*' y --exclude=".env*" protegen el .env de producción
-          # - Se protegen logs/ y uploads/ existentes en el servidor
+          # 1) Sincronizar backend-laravel/ -> backend-laravel-portalink/
+          #    Protege .env, imágenes privadas cifradas y logs en producción
           $RSYNC_PREFIX rsync -avz --delete \
             --filter='protect .env' \
             --filter='protect .env.*' \
-            --filter='protect logs/**' \
-            --filter='protect uploads/**' \
+            --filter='protect storage/app/private/**' \
+            --filter='protect storage/logs/**' \
             --exclude=".env" \
             --exclude=".env.*" \
-            --exclude="logs/**" \
-            --exclude="uploads/**" \
-            --exclude="*.log" \
-            --exclude="backend-php.zip" \
             --exclude=".git*" \
+            --exclude="tests/**" \
+            --exclude="docs/**" \
+            --exclude="node_modules/**" \
+            --exclude="storage/logs/*.log" \
+            --exclude="storage/framework/cache/data/**" \
+            --exclude="storage/framework/sessions/**" \
+            --exclude="storage/framework/views/**" \
+            --exclude="bootstrap/cache/*.php" \
+            --exclude="database/*.sqlite" \
+            --exclude=".phpunit.result.cache" \
             -e "$SSH_CMD" \
-            backend-php/ \
+            backend-laravel/ \
             "$SSH_USER@$SSH_HOST:$TARGET_BACKEND"
 
-          # 2) Gateway -> public_html/api-gateway/ (solo index.php + .htaccess, sin --delete
-          #    sobre archivos ajenos más allá de esa carpeta)
+          # 2) Sincronizar gateway -> public_html/api-gateway/
           $RSYNC_PREFIX rsync -avz --delete \
             -e "$SSH_CMD" \
             api-gateway/ \
             "$SSH_USER@$SSH_HOST:$TARGET_GATEWAY"
 
-          # 3) Migración o inyección de .env hacia backend-portalink/ si no existe
-          if [ -n "$BACKEND_ENV" ]; then
-            echo "🔐 Sincronizando .env desde secreto BACKEND_ENV de GitHub..."
-            printf "%s\n" "$BACKEND_ENV" > /tmp/portalink_backend.env
-            $RSYNC_PREFIX rsync -avz -e "$SSH_CMD" /tmp/portalink_backend.env "$SSH_USER@$SSH_HOST:${TARGET_BACKEND}.env"
-            rm -f /tmp/portalink_backend.env
-          else
-            $SSH_EXEC "
-              if [ ! -s '${TARGET_BACKEND}.env' ]; then
-                echo '🔍 Buscando .env previo para migrar a ${TARGET_BACKEND}...'
-                for OLD_ENV in \
-                  '${DOMAIN_ROOT}/public_html/api2/.env' \
-                  '${DOMAIN_ROOT}/public_html/api/.env' \
-                  '${DOMAIN_ROOT}/public_html/.env' \
-                  'domains/colchonesdistricol.com/public_html/api2/.env' \
-                  'domains/colchonesdistricol.com/public_html/.env' \
-                  'public_html/api2/.env' \
-                  'public_html/.env'
-                do
-                  if [ -s \"\$OLD_ENV\" ]; then
-                    echo \"📋 Migrando .env desde \$OLD_ENV a ${TARGET_BACKEND}.env\"
-                    cp \"\$OLD_ENV\" \"${TARGET_BACKEND}.env\"
-                    chmod 600 \"${TARGET_BACKEND}.env\"
-                    break
-                  fi
-                done
-              fi
-
-              # Migrar uploads de api2/ si existen
-              if [ -d '${DOMAIN_ROOT}/public_html/api2/uploads' ] && [ -z \"\$(ls -A ${TARGET_BACKEND}uploads 2>/dev/null)\" ]; then
-                echo '📦 Migrando uploads/ desde api2/ hacia ${TARGET_BACKEND}uploads/'
-                mkdir -p '${TARGET_BACKEND}uploads'
-                cp -r '${DOMAIN_ROOT}/public_html/api2/uploads/'* '${TARGET_BACKEND}uploads/' 2>/dev/null || true
-              fi
-            "
+          # 3) Inyectar .env de producción desde secreto LARAVEL_ENV si fue configurado
+          if [ -n "$LARAVEL_ENV" ]; then
+            echo "🔐 Sincronizando .env de producción desde secreto LARAVEL_ENV..."
+            printf "%s\n" "$LARAVEL_ENV" > /tmp/portalink_laravel.env
+            $RSYNC_PREFIX rsync -avz -e "$SSH_CMD" /tmp/portalink_laravel.env "$SSH_USER@$SSH_HOST:${TARGET_BACKEND}.env"
+            rm -f /tmp/portalink_laravel.env
           fi
 
-          # Permisos
-          $SSH_EXEC "find $TARGET_BACKEND -type d -exec chmod 755 {} + 2>/dev/null || true"
-          $SSH_EXEC "find $TARGET_BACKEND -type f -exec chmod 644 {} + 2>/dev/null || true"
-          $SSH_EXEC "chmod 600 ${TARGET_BACKEND}.env 2>/dev/null || true"
-          $SSH_EXEC "find $TARGET_GATEWAY -type d -exec chmod 755 {} + 2>/dev/null || true"
-          $SSH_EXEC "find $TARGET_GATEWAY -type f -exec chmod 644 {} + 2>/dev/null || true"
+          # 4) Directorios escribibles, permisos, migraciones idempotentes y caché de producción
+          $SSH_EXEC "
+            set -e
+            cd '$TARGET_BACKEND'
+            mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs storage/app/private/library bootstrap/cache
+            chmod -R 775 storage bootstrap/cache 2>/dev/null || true
+            chmod 600 .env 2>/dev/null || true
 
-          echo "✅ Backend desplegado en $TARGET_BACKEND y gateway en $TARGET_GATEWAY"
-# Trigger deploy: 2026-12-03 10:40
+            if [ ! -s .env ]; then
+              echo '⚠️ ERROR: Falta el archivo .env en $TARGET_BACKEND. Configura el secreto LARAVEL_ENV en GitHub Actions o súbelo manualmente.'
+              exit 1
+            fi
+
+            PHP_BIN=\$(command -v php83 || command -v php82 || command -v /opt/alt/php83/usr/bin/php || command -v /opt/alt/php82/usr/bin/php || command -v php)
+            echo \"🐘 PHP remoto seleccionado: \$PHP_BIN (\$(\$PHP_BIN -r 'echo PHP_VERSION;'))\"
+
+            \$PHP_BIN artisan optimize:clear --no-interaction
+            \$PHP_BIN artisan migrate --force --no-interaction
+            \$PHP_BIN artisan config:cache --no-interaction
+            \$PHP_BIN artisan route:cache --no-interaction
+          "
+
+          # Permisos del gateway
+          $SSH_EXEC "find '$TARGET_GATEWAY' -type d -exec chmod 755 {} + 2>/dev/null || true"
+          $SSH_EXEC "find '$TARGET_GATEWAY' -type f -exec chmod 644 {} + 2>/dev/null || true"
+
+          echo "✅ Backend Laravel desplegado en $TARGET_BACKEND y gateway en $TARGET_GATEWAY"
+
+      - name: 🩺 Smoke Test en Producción (/api-gateway/health)
+        run: |
+          echo "Verificando https://colchonesdistricol.com/api-gateway/health ..."
+          RESPONSE=$(curl -fsS --max-time 20 https://colchonesdistricol.com/api-gateway/health)
+          echo "Respuesta: $RESPONSE"
+          echo "$RESPONSE" | grep -q '"ok":true'
+          echo "✅ Smoke test exitoso"

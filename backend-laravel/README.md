@@ -1,6 +1,6 @@
 # PortaLink Laravel API
 
-Backend nuevo en Laravel 12, mantenido en paralelo con `backend-php/` durante la migración. El contrato de endpoints se migra módulo por módulo; este proyecto todavía no se debe desplegar ni conectar a datos reales.
+Backend oficial en Laravel 12, activo en integración y despliegue continuo (CI/CD) hacia Hostinger mediante `.github/workflows/deploy-backend.yml` y el gateway público `api-gateway/`. `backend-php/` se conserva únicamente como respaldo histórico de reversión.
 
 ## Requisitos
 

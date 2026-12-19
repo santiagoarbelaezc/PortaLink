@@ -1,15 +1,18 @@
 # ==============================================================================
 #  PORTALINK API GATEWAY (public_html/api-gateway/.htaccess)
-#  Envía todas las peticiones a index.php, que las reenvía a ../../backend-portalink
+#  Envía todas las peticiones a index.php -> ../../backend-laravel-portalink/public/index.php
 # ==============================================================================
 Options -Indexes -MultiViews
 
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
-    # Conservar el header Authorization (JWT) para PHP en Apache/LiteSpeed
+    # Conservar cabeceras Authorization (Bearer/Sanctum) y X-XSRF-Token para PHP en Apache/LiteSpeed
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    RewriteCond %{HTTP:x-xsrf-token} .
+    RewriteRule .* - [E=HTTP_X_XSRF_TOKEN:%{HTTP:X-XSRF-Token}]
 
     # No exponer archivos ocultos
     RewriteRule (^|/)\.(?!well-known) - [F,L]
@@ -18,4 +21,3 @@ Options -Indexes -MultiViews
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^ index.php [QSA,L]
 </IfModule>
-
