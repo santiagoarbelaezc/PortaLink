@@ -10,8 +10,8 @@ import { Subscription } from 'rxjs';
   standalone: true,
   imports: [CommonModule, RouterModule, FormsModule],
   template: `
-    <div class="h-screen overflow-hidden flex flex-col md:flex-row font-sans relative"
-         [ngClass]="isDark ? 'bg-neutral-950 text-neutral-100' : 'bg-white text-neutral-900'">
+    <div class="h-screen h-[100dvh] overflow-hidden flex flex-col md:flex-row font-sans relative"
+         [ngClass]="isDark ? 'bg-[#0a0a0a] text-neutral-100' : 'bg-white text-neutral-900'">
 
       <!-- ══════════════════════════════════════
            MOBILE BACKDROP OVERLAY
@@ -22,93 +22,112 @@ import { Subscription } from 'rxjs';
       </div>
 
       <!-- ══════════════════════════════════════
-           LEFT SIDEBAR / MOBILE DRAWER
+           LEFT SIDEBAR / MOBILE DRAWER (DASHBOARD MONOCHROME)
       ══════════════════════════════════════ -->
-      <aside class="fixed md:static inset-y-0 left-0 z-50 shrink-0 flex flex-col h-full border-r overflow-hidden transition-transform md:transition-all duration-300 w-64"
-             [ngClass]="[
-               isDark ? 'bg-[#07070a] border-neutral-800' : 'bg-neutral-50 border-neutral-200',
-               isMobileDrawerOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full md:translate-x-0'
-             ]">
+      <aside class="fixed md:static inset-y-0 left-0 z-50 shrink-0 flex flex-col h-full bg-[#0a0a0a] text-white border-r border-white/[0.07] overflow-hidden transition-transform duration-300 w-[240px]"
+             [ngClass]="isMobileDrawerOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full md:translate-x-0'">
 
-        <!-- Logo Header -->
-        <div class="py-4 md:py-5 border-b flex items-center justify-between shrink-0 px-5 gap-3"
-             [ngClass]="isDark ? 'border-neutral-800' : 'border-neutral-200'">
-          <div class="flex items-center gap-3">
-            <img [src]="isDark ? 'assets/icons/navbar-logodark.png' : 'assets/icons/navbar-logolight.png'" class="w-9 h-9 md:w-10 md:h-10 object-contain flex-shrink-0" alt="PortaLink">
+        <!-- Brand Header -->
+        <div class="h-16 px-4 border-b border-white/[0.06] flex items-center justify-between shrink-0">
+          <a routerLink="/" class="flex items-center gap-2.5 no-underline min-w-0">
+            <img src="assets/icons/navbar-logodark.png" class="w-8 h-8 object-contain shrink-0" alt="PortaLink">
             <div class="min-w-0">
-              <h1 class="text-sm font-bold tracking-widest uppercase truncate"
-                  [ngClass]="isDark ? 'text-white' : 'text-neutral-900'">PortaLink</h1>
-              <span class="text-[9px] uppercase tracking-[0.25em] font-bold"
-                    [ngClass]="isDark ? 'text-neutral-600' : 'text-neutral-400'">Ajustes</span>
+              <h1 class="text-[13px] font-headline font-bold tracking-[0.12em] uppercase text-white truncate m-0 leading-tight">PortaLink</h1>
+              <span class="block text-[9px] uppercase tracking-[0.2em] font-medium text-neutral-500">Ajustes</span>
             </div>
-          </div>
-          <button (click)="isMobileDrawerOpen = false" class="md:hidden p-2 rounded-xl text-neutral-400 hover:text-white">
-            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          </a>
+          <button type="button" (click)="isMobileDrawerOpen = false"
+                  class="md:hidden w-8 h-8 rounded-lg flex items-center justify-center text-neutral-400 hover:text-white hover:bg-white/[0.07] border-none bg-transparent cursor-pointer"
+                  aria-label="Cerrar menú">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
             </svg>
           </button>
         </div>
 
-        <!-- User Profile Info Card in Sidebar -->
-        <div class="p-5 border-b flex flex-col items-center text-center shrink-0"
-             [ngClass]="isDark ? 'border-neutral-800' : 'border-neutral-200/80'">
-          <div class="w-16 h-16 rounded-full bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center text-xl font-headline font-bold text-white shadow-md mb-3">
-            {{ getUserInitials() }}
+        <!-- Navigation Section -->
+        <nav class="flex-1 px-2.5 py-4 space-y-5 overflow-y-auto overflow-x-hidden">
+          <div class="space-y-1">
+            <p class="px-3 mb-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-neutral-600 m-0">Cuenta</p>
+
+            <!-- Mi Perfil -->
+            <button type="button" (click)="setTab('profile')"
+                    class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] font-headline transition-all duration-200 cursor-pointer border-none"
+                    [ngClass]="activeTab === 'profile'
+                      ? 'bg-white text-[#09090b] font-semibold shadow-sm'
+                      : 'bg-transparent text-neutral-400 hover:text-white hover:bg-white/[0.07] font-medium'">
+              <svg class="w-[18px] h-[18px] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"
+                   [style.color]="activeTab === 'profile' ? '#09090b' : 'currentColor'"
+                   [style.stroke]="activeTab === 'profile' ? '#09090b' : 'currentColor'">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+              </svg>
+              <span class="truncate" [style.color]="activeTab === 'profile' ? '#09090b' : 'inherit'">Mi Perfil</span>
+            </button>
+
+            <!-- Seguridad / Contraseña -->
+            <button type="button" (click)="setTab('password')"
+                    class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] font-headline transition-all duration-200 cursor-pointer border-none"
+                    [ngClass]="activeTab === 'password'
+                      ? 'bg-white text-[#09090b] font-semibold shadow-sm'
+                      : 'bg-transparent text-neutral-400 hover:text-white hover:bg-white/[0.07] font-medium'">
+              <svg class="w-[18px] h-[18px] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"
+                   [style.color]="activeTab === 'password' ? '#09090b' : 'currentColor'"
+                   [style.stroke]="activeTab === 'password' ? '#09090b' : 'currentColor'">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+              </svg>
+              <span class="truncate" [style.color]="activeTab === 'password' ? '#09090b' : 'inherit'">Seguridad</span>
+            </button>
           </div>
-          <h2 class="text-sm font-headline font-bold truncate w-full" [ngClass]="isDark ? 'text-white' : 'text-neutral-900'">{{ authService.currentUser()?.nombre }}</h2>
-          <span class="text-[9px] uppercase tracking-widest font-bold px-3 py-1 rounded-full border mt-1.5"
-                [ngClass]="isDark ? 'border-neutral-800 bg-neutral-900 text-neutral-400' : 'border-neutral-200/80 bg-neutral-100 text-neutral-700'">
-            {{ authService.currentUser()?.rol }}
-          </span>
-        </div>
 
-        <!-- Navigation Tabs -->
-        <nav class="flex-grow p-3 space-y-1 overflow-y-auto sidebar-nav overflow-x-hidden">
-          <!-- Mi Perfil tab -->
-          <button (click)="setTab('profile')"
-                  class="flex items-center rounded-2xl text-sm font-semibold tracking-wide transition-all duration-200 cursor-pointer w-full px-3.5 py-2.5 gap-3 border-none"
-                  [ngClass]="getTabClass('profile')">
-            <svg class="w-[18px] h-[18px] flex-shrink-0" [style.color]="activeTab === 'profile' ? '#ffffff' : (isDark ? '#a3a3a3' : '#374151')" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-            </svg>
-            <span class="text-left text-[13px] font-headline font-semibold"
-                  [style.color]="activeTab === 'profile' ? '#ffffff' : (isDark ? '#a3a3a3' : '#374151')">Mi Perfil</span>
-          </button>
+          <div class="space-y-1">
+            <p class="px-3 mb-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-neutral-600 m-0">Accesos</p>
 
-          <!-- Cambiar contraseña tab -->
-          <button (click)="setTab('password')"
-                  class="flex items-center rounded-2xl text-sm font-semibold tracking-wide transition-all duration-200 cursor-pointer w-full px-3.5 py-2.5 gap-3 border-none"
-                  [ngClass]="getTabClass('password')">
-            <svg class="w-[18px] h-[18px] flex-shrink-0" [style.color]="activeTab === 'password' ? '#ffffff' : (isDark ? '#a3a3a3' : '#374151')" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-            </svg>
-            <span class="text-left text-[13px] font-headline font-semibold"
-                  [style.color]="activeTab === 'password' ? '#ffffff' : (isDark ? '#a3a3a3' : '#374151')">Cambiar Contraseña</span>
-          </button>
+            <!-- Certificados -->
+            <a [routerLink]="['/certificados']"
+               (click)="goToCertificados($event)"
+               class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] font-headline font-medium text-neutral-400 hover:text-white hover:bg-white/[0.07] transition-all duration-200 no-underline cursor-pointer">
+              <svg class="w-[18px] h-[18px] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 15l-2 5l-3 -2l-3 2l2 -5"></path>
+                <circle cx="12" cy="9" r="6"></circle>
+              </svg>
+              <span class="truncate">Certificados</span>
+            </a>
 
-          <!-- Certificados Acreditados link -->
-          <a [routerLink]="['/certificados']"
-             (click)="goToCertificados($event)"
-             class="flex items-center rounded-2xl text-sm font-semibold tracking-wide transition-all duration-200 cursor-pointer w-full px-3.5 py-2.5 gap-3 border-none no-underline"
-             [ngClass]="isDark ? 'text-neutral-400 hover:text-white hover:bg-neutral-900' : 'text-neutral-700 hover:text-black hover:bg-neutral-100'">
-            <svg class="w-[18px] h-[18px] flex-shrink-0 text-emerald-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path d="M12 15l-2 5l-3 -2l-3 2l2 -5"></path>
-              <circle cx="12" cy="9" r="6"></circle>
-            </svg>
-            <span class="text-left text-[13px] font-headline font-semibold"
-                  [ngClass]="isDark ? 'text-neutral-300' : 'text-neutral-700'">Certificados</span>
-          </a>
+            <!-- Dashboard (solo Admin) -->
+            <a *ngIf="isAdmin"
+               [routerLink]="['/admin']"
+               class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] font-headline font-medium text-neutral-400 hover:text-white hover:bg-white/[0.07] transition-all duration-200 no-underline cursor-pointer">
+              <svg class="w-[18px] h-[18px] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" />
+              </svg>
+              <span class="truncate">Dashboard</span>
+            </a>
+          </div>
         </nav>
 
-        <!-- Bottom: Logout -->
-        <div class="p-3 border-t shrink-0 mb-14 md:mb-0" [ngClass]="isDark ? 'border-neutral-800' : 'border-neutral-200/80'">
-          <button (click)="logout()"
-                  class="flex items-center rounded-2xl text-[13px] font-semibold transition-all duration-200 cursor-pointer w-full px-3.5 py-2.5 gap-3 border-none"
-                  [ngClass]="isDark ? 'text-neutral-500 hover:text-red-400 hover:bg-red-500/10' : 'text-neutral-500 hover:text-red-600 hover:bg-red-50'">
-            <svg class="w-[18px] h-[18px] flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+        <!-- Minimalist User Card + Logout (mirrors dashboard sidebar) -->
+        <div class="p-2.5 border-t border-white/[0.06] space-y-2 shrink-0 mb-16 md:mb-0">
+          <div class="flex items-center gap-3 px-2.5 py-2 rounded-xl border border-white/[0.08] bg-transparent">
+            <div class="w-[34px] h-[34px] rounded-[10px] bg-white text-[#09090b] flex items-center justify-center text-xs font-headline font-bold shrink-0"
+                 style="background-color: #ffffff !important; color: #09090b !important;">
+              {{ getUserInitials() }}
+            </div>
+            <div class="min-w-0 flex-1">
+              <p class="text-[12.5px] font-headline font-semibold text-white truncate m-0 leading-tight">
+                {{ authService.currentUser()?.nombre || 'Usuario' }}
+              </p>
+              <p class="text-[11px] font-sans text-[#71717a] truncate m-0 mt-0.5 leading-tight">
+                {{ isAdmin ? 'Administrador' : 'Usuario' }}
+              </p>
+            </div>
+          </div>
+
+          <button type="button" (click)="logout()"
+                  class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] font-headline font-medium text-neutral-400 hover:text-white hover:bg-white/[0.07] transition-all duration-200 cursor-pointer border-none bg-transparent">
+            <svg class="w-[18px] h-[18px] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
               <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
             </svg>
-            <span class="font-headline font-semibold">Salir</span>
+            <span>Cerrar Sesión</span>
           </button>
         </div>
       </aside>
@@ -116,234 +135,172 @@ import { Subscription } from 'rxjs';
       <!-- ══════════════════════════════════════
            MAIN CONTENT AREA
       ══════════════════════════════════════ -->
-      <div class="flex-grow flex flex-col h-full overflow-hidden w-full">
-        
-        <!-- Top Bar (Title & Back Options) -->
-        <header class="h-16 sm:h-20 shrink-0 border-b flex items-center justify-between px-3.5 sm:px-6 md:px-8 z-20 transition-all duration-300 backdrop-blur-xl"
-                [ngClass]="isDark ? 'bg-[#07070a]/90 border-neutral-800/80' : 'bg-white/90 border-neutral-200/80'">
-          
-          <div class="flex items-center gap-2.5 sm:gap-4 min-w-0">
+      <div class="flex-1 flex flex-col h-full min-w-0 overflow-hidden w-full">
+
+        <!-- Top Bar -->
+        <header class="h-16 shrink-0 border-b flex items-center justify-between px-4 sm:px-6 md:px-8 z-20 transition-colors"
+                [ngClass]="isDark ? 'bg-[#0a0a0a] border-white/[0.07]' : 'bg-white border-neutral-200'">
+
+          <div class="flex items-center gap-3 min-w-0">
             <!-- Mobile Menu Toggle -->
-            <button (click)="isMobileDrawerOpen = !isMobileDrawerOpen"
-                    class="md:hidden p-2 rounded-xl transition-all cursor-pointer border flex items-center justify-center shrink-0 active:scale-95"
-                    [ngClass]="isDark ? 'bg-white/5 border-neutral-800 text-neutral-300 hover:text-white' : 'bg-neutral-100/80 border-neutral-200 text-neutral-700 hover:text-black'"
-                    title="Abrir menú">
-              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <button type="button" (click)="isMobileDrawerOpen = !isMobileDrawerOpen"
+                    class="md:hidden w-9 h-9 rounded-xl transition-all cursor-pointer border flex items-center justify-center shrink-0 active:scale-95"
+                    [ngClass]="isDark ? 'bg-white/[0.04] border-white/[0.08] text-neutral-300 hover:text-white' : 'bg-neutral-50 border-neutral-200 text-neutral-700 hover:text-black'"
+                    aria-label="Abrir menú">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
               </svg>
             </button>
 
-            <!-- Mobile Title -->
-            <div class="md:hidden flex items-center gap-1.5 min-w-0">
-              <h1 class="text-sm font-headline font-bold tracking-tight truncate m-0"
-                  [ngClass]="isDark ? 'text-white' : 'text-neutral-900'">
+            <!-- Breadcrumb -->
+            <div class="flex items-center gap-2 text-xs font-headline font-semibold uppercase tracking-[0.14em] truncate">
+              <span class="hidden sm:inline" [ngClass]="isDark ? 'text-neutral-500' : 'text-neutral-400'">Ajustes</span>
+              <span class="hidden sm:inline opacity-35">/</span>
+              <span class="truncate" [ngClass]="isDark ? 'text-white' : 'text-neutral-950'">
                 {{ activeTab === 'profile' ? 'Mi Perfil' : 'Seguridad' }}
-              </h1>
-            </div>
-
-            <!-- Desktop Breadcrumb -->
-            <div class="hidden md:flex items-center gap-2 text-xs sm:text-sm font-headline font-bold uppercase tracking-wider truncate">
-              <span [ngClass]="isDark ? 'text-neutral-500' : 'text-neutral-400'">Ajustes</span>
-              <span class="opacity-40">/</span>
-              <span class="font-extrabold truncate tracking-widest"
-                    [ngClass]="isDark ? 'text-white' : 'text-neutral-900'">{{ activeTab === 'profile' ? 'Mi Perfil' : 'Seguridad' }}</span>
+              </span>
             </div>
           </div>
 
-          <!-- Quick Navigation Buttons -->
-          <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-            
-            <!-- Dashboard Button -->
-            <a *ngIf="authService.currentUser()?.rol?.toLowerCase() === 'admin'"
+          <!-- Top Bar Actions -->
+          <div class="flex items-center gap-2 shrink-0">
+            <a *ngIf="isAdmin"
                [routerLink]="['/admin']"
-               class="px-2.5 sm:px-4 py-1.5 sm:py-2.5 rounded-full text-[11px] sm:text-xs font-headline font-semibold uppercase tracking-wider border transition-all duration-200 flex items-center gap-1.5 cursor-pointer shadow-2xs no-underline active:scale-95"
-               [ngClass]="isDark 
-                 ? 'border-neutral-800 bg-neutral-900/90 hover:bg-neutral-800 text-neutral-200' 
-                 : 'border-neutral-200/90 bg-neutral-100 hover:bg-neutral-200 text-neutral-800'">
+               class="px-3 sm:px-4 py-2 rounded-full text-xs font-headline font-semibold border transition-colors flex items-center gap-1.5 cursor-pointer no-underline"
+               [ngClass]="isDark
+                 ? 'border-white/[0.1] bg-white/[0.04] hover:bg-white/[0.08] text-neutral-200'
+                 : 'border-neutral-200 bg-neutral-50 hover:bg-neutral-100 text-neutral-800'">
               <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25-2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" />
               </svg>
               <span class="hidden sm:inline">Dashboard</span>
-              <span class="sm:hidden">Panel</span>
             </a>
 
-            <!-- Back to live website home (Obsidian Button) -->
             <a [routerLink]="['/']"
-               class="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2.5 rounded-full text-[11px] sm:text-xs font-headline font-semibold uppercase tracking-wider transition-all duration-200 border-none cursor-pointer shadow-sm no-underline active:scale-95 shrink-0"
-               style="background-color: #09090b !important; color: #ffffff !important;">
-              <span class="relative flex h-2 w-2">
-                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-              </span>
-              <span class="hidden sm:inline" style="color: #ffffff !important;">Ver sitio</span>
-              <span class="sm:hidden" style="color: #ffffff !important;">Sitio</span>
-              <svg class="w-3 h-3 opacity-80 text-white shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="color: #ffffff !important;">
+               class="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-full text-xs font-headline font-semibold transition-all border-none cursor-pointer no-underline active:scale-95"
+               [ngClass]="isDark ? 'btn-contrast-action-dark' : 'btn-contrast-action'">
+              <span>Ver sitio</span>
+              <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H18m0 0v4.5M18 6l-7.5 7.5M6 18h12"/>
               </svg>
             </a>
           </div>
         </header>
 
-        <!-- Scrollable content area with ample bottom clearance on mobile -->
-        <main class="flex-grow overflow-y-auto overflow-x-hidden p-3.5 sm:p-6 md:p-8 pb-36 sm:pb-32 md:pb-8 no-scrollbar"
-              [ngClass]="isDark ? 'bg-[#030305]' : 'bg-[#fbfbfd]'">
-          <div class="max-w-3xl mx-auto w-full">
+        <!-- Scrollable Content -->
+        <main class="flex-1 min-h-0 overflow-y-auto overflow-x-hidden p-4 sm:p-6 md:p-8 pb-28 md:pb-10"
+              [ngClass]="isDark ? 'bg-[#0a0a0a]' : 'bg-[#fafafa]'">
+          <div class="max-w-3xl mx-auto w-full space-y-5 sm:space-y-6">
 
-            <!-- ══════════════ TAB CONTENT: PROFILE ══════════════ -->
-            <div *ngIf="activeTab === 'profile'" class="tab-enter space-y-4 sm:space-y-6 relative z-10">
-              
+            <!-- ══════════════ TAB: MI PERFIL ══════════════ -->
+            <div *ngIf="activeTab === 'profile'" class="tab-enter space-y-5">
+
               <!-- Section Header -->
-              <div class="flex items-center justify-between">
+              <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-1">
                 <div>
-                  <p class="text-[10px] sm:text-xs font-headline font-bold uppercase tracking-[0.2em]"
+                  <p class="text-[11px] font-mono uppercase tracking-[0.16em] m-0"
                      [ngClass]="isDark ? 'text-neutral-500' : 'text-neutral-400'">Resumen de Cuenta</p>
-                  <h2 class="text-xl sm:text-3xl font-headline font-bold tracking-tight mt-0.5"
-                      [ngClass]="isDark ? 'text-white' : 'text-neutral-900'">Información Personal</h2>
+                  <h2 class="text-2xl sm:text-3xl font-headline font-bold tracking-tight m-0 mt-0.5"
+                      [ngClass]="isDark ? 'text-white' : 'text-neutral-950'">Información Personal</h2>
                 </div>
-                <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold"
-                      [ngClass]="isDark ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 'bg-emerald-50 text-emerald-700 border border-emerald-200/60'">
-                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                  Sesión Activa
+                <span class="self-start sm:self-auto text-[11px] font-mono uppercase tracking-wider px-2.5 py-1 rounded-full border"
+                      [ngClass]="isDark ? 'border-white/[0.1] text-neutral-300 bg-white/[0.03]' : 'border-neutral-200 text-neutral-600 bg-white'">
+                  Sesión activa
                 </span>
               </div>
 
-              <!-- 1. Executive Profile Identity Hero Card -->
-              <div class="rounded-3xl border p-4 sm:p-6 transition-all duration-300 relative overflow-hidden shadow-xs"
-                   [ngClass]="isDark ? 'bg-[#0d0d12] border-neutral-800/80 text-white' : 'bg-white border-neutral-200/90 text-neutral-900'">
-                
-                <!-- Ambient background glow -->
-                <div class="absolute -top-12 -right-12 w-48 h-48 rounded-full blur-3xl pointer-events-none opacity-20"
-                     [ngClass]="isDark ? 'bg-indigo-500' : 'bg-blue-400'"></div>
-
-                <div class="flex items-center gap-3.5 sm:gap-5 relative z-10">
-                  <!-- Avatar with gradient ring -->
-                  <div class="relative shrink-0">
-                    <div class="w-14 h-14 sm:w-20 sm:h-20 rounded-2xl sm:rounded-3xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-violet-600 text-white flex items-center justify-center text-lg sm:text-2xl font-headline font-extrabold shadow-md border-2"
-                         [ngClass]="isDark ? 'border-neutral-800' : 'border-white'">
-                      {{ getUserInitials() }}
-                    </div>
-                    <!-- Verified badge indicator -->
-                    <div class="absolute -bottom-1 -right-1 w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-emerald-500 border-2 text-white flex items-center justify-center shadow-xs"
-                         [ngClass]="isDark ? 'border-[#0d0d12]' : 'border-white'"
-                         title="Cuenta Verificada">
-                      <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
-                      </svg>
-                    </div>
+              <!-- 1. Identity Card (Monochrome Minimalist) -->
+              <div class="rounded-2xl border p-5 sm:p-6 transition-colors"
+                   [ngClass]="isDark ? 'bg-[#121215] border-white/[0.08]' : 'bg-white border-neutral-200'">
+                <div class="flex items-center gap-4 sm:gap-5">
+                  <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl flex items-center justify-center text-lg sm:text-xl font-headline font-bold shrink-0"
+                       [ngClass]="isDark ? 'bg-white text-[#09090b]' : 'bg-[#09090b] text-white'"
+                       [style.background-color]="isDark ? '#ffffff !important' : '#09090b !important'"
+                       [style.color]="isDark ? '#09090b !important' : '#ffffff !important'">
+                    {{ getUserInitials() }}
                   </div>
 
-                  <!-- Identity Details -->
                   <div class="min-w-0 flex-1">
-                    <div class="flex items-center gap-2 flex-wrap mb-0.5">
-                      <h3 class="text-base sm:text-xl font-headline font-bold tracking-tight truncate m-0"
-                          [ngClass]="isDark ? 'text-white' : 'text-neutral-900'">
-                        {{ authService.currentUser()?.nombre || 'Usuario PortaLink' }}
-                      </h3>
-                    </div>
-                    <p class="text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 truncate m-0 mb-2 font-medium">
+                    <h3 class="text-base sm:text-xl font-headline font-bold tracking-tight truncate m-0"
+                        [ngClass]="isDark ? 'text-white' : 'text-neutral-950'">
+                      {{ authService.currentUser()?.nombre || 'Usuario PortaLink' }}
+                    </h3>
+                    <p class="text-xs sm:text-sm truncate m-0 mt-0.5"
+                       [ngClass]="isDark ? 'text-neutral-400' : 'text-neutral-500'">
                       {{ authService.currentUser()?.email || 'Sin correo asociado' }}
                     </p>
-
-                    <!-- Chips row -->
-                    <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-                      <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-headline font-bold uppercase tracking-wider border"
-                            [ngClass]="isDark ? 'bg-white/5 border-white/10 text-neutral-300' : 'bg-neutral-100 border-neutral-200 text-neutral-700'">
-                        <svg class="w-3 h-3 text-indigo-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
-                        </svg>
-                        {{ authService.currentUser()?.rol?.toLowerCase() === 'admin' ? 'Administrador' : 'Usuario' }}
-                      </span>
-
-                      <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border border-emerald-500/20">
-                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                        Verificado
-                      </span>
-                    </div>
+                    <p class="text-[11px] font-mono uppercase tracking-wider m-0 mt-2"
+                       [ngClass]="isDark ? 'text-neutral-500' : 'text-neutral-400'">
+                      {{ isAdmin ? 'Administrador' : 'Usuario' }} · Cuenta verificada
+                    </p>
                   </div>
                 </div>
               </div>
 
-              <!-- 2. Compact & Sleek Certificaciones Banner -->
-              <div class="rounded-2xl sm:rounded-3xl border p-3.5 sm:p-5 transition-all duration-300 relative overflow-hidden group shadow-xs"
-                   [ngClass]="isDark ? 'bg-[#0d0d12] border-neutral-800/80' : 'bg-white border-neutral-200/90'">
-                
-                <div class="flex items-center justify-between gap-3 relative z-10">
-                  <div class="flex items-center gap-3 sm:gap-4 min-w-0">
-                    <!-- Icon badge -->
-                    <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl flex items-center justify-center shrink-0 transition-transform group-hover:scale-105"
-                         [ngClass]="isDark ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 'bg-emerald-50 text-emerald-600 border border-emerald-200/80'">
-                      <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path d="M12 15l-2 5l-3 -2l-3 2l2 -5"></path>
-                        <circle cx="12" cy="9" r="6"></circle>
-                      </svg>
-                    </div>
-
-                    <!-- Texts -->
-                    <div class="min-w-0">
-                      <div class="flex items-center gap-1.5">
-                        <span class="text-[9px] sm:text-[10px] font-headline font-bold uppercase tracking-wider px-2 py-0.5 rounded-md inline-block"
-                              [ngClass]="isDark ? 'bg-emerald-500/10 text-emerald-400' : 'bg-emerald-100/70 text-emerald-800'">
-                          freeCodeCamp Oficial
-                        </span>
-                      </div>
-                      <h4 class="text-xs sm:text-base font-headline font-bold tracking-tight m-0 mt-0.5 truncate"
-                          [ngClass]="isDark ? 'text-white' : 'text-neutral-900'">
-                        Certificaciones de Desarrollo
-                      </h4>
-                      <p class="text-[11px] sm:text-xs m-0 truncate hidden sm:block"
-                         [ngClass]="isDark ? 'text-neutral-400' : 'text-neutral-500'">
-                        Credenciales técnicas oficiales verificables.
-                      </p>
-                    </div>
-                  </div>
-
-                  <!-- CTA button -->
-                  <a [routerLink]="['/certificados']"
-                     (click)="goToCertificados($event)"
-                     class="px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-xl sm:rounded-full font-headline font-bold text-[11px] sm:text-xs uppercase tracking-wider transition-all shadow-xs flex items-center gap-1.5 no-underline cursor-pointer shrink-0 active:scale-95"
-                     [ngClass]="isDark ? 'btn-contrast-action-dark' : 'btn-contrast-action'"
-                     [style.background-color]="isDark ? '#ffffff !important' : '#09090b !important'"
-                     [style.color]="isDark ? '#09090b !important' : '#ffffff !important'">
-                    <span [style.color]="isDark ? '#09090b !important' : '#ffffff !important'">Ver</span>
-                    <span class="hidden sm:inline" [style.color]="isDark ? '#09090b !important' : '#ffffff !important'">Certificados</span>
-                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"
-                         [style.color]="isDark ? '#09090b !important' : '#ffffff !important'"
-                         [style.stroke]="isDark ? '#09090b !important' : '#ffffff !important'">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/>
+              <!-- 2. Certificaciones Banner (Monochrome) -->
+              <div class="rounded-2xl border p-4 sm:p-5 transition-colors flex items-center justify-between gap-4"
+                   [ngClass]="isDark ? 'bg-[#121215] border-white/[0.08]' : 'bg-white border-neutral-200'">
+                <div class="flex items-center gap-3.5 min-w-0">
+                  <div class="w-10 h-10 rounded-xl border flex items-center justify-center shrink-0"
+                       [ngClass]="isDark ? 'bg-white/[0.04] border-white/[0.08] text-white' : 'bg-neutral-50 border-neutral-200 text-neutral-900'">
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 15l-2 5l-3 -2l-3 2l2 -5"></path>
+                      <circle cx="12" cy="9" r="6"></circle>
                     </svg>
-                  </a>
+                  </div>
+                  <div class="min-w-0">
+                    <h4 class="text-sm sm:text-[15px] font-headline font-semibold truncate m-0"
+                        [ngClass]="isDark ? 'text-white' : 'text-neutral-950'">
+                      Certificaciones Acreditadas
+                    </h4>
+                    <p class="text-xs truncate m-0 mt-0.5 hidden sm:block"
+                       [ngClass]="isDark ? 'text-neutral-400' : 'text-neutral-500'">
+                      Credenciales técnicas oficiales verificables.
+                    </p>
+                  </div>
                 </div>
+
+                <a [routerLink]="['/certificados']"
+                   (click)="goToCertificados($event)"
+                   class="px-4 py-2 rounded-full font-headline font-semibold text-xs border transition-colors flex items-center gap-1.5 no-underline cursor-pointer shrink-0"
+                   [ngClass]="isDark
+                     ? 'border-white/[0.12] bg-white/[0.04] hover:bg-white/[0.1] text-white'
+                     : 'border-neutral-200 bg-neutral-50 hover:bg-neutral-100 text-neutral-900'">
+                  <span>Ver</span>
+                  <span class="hidden sm:inline">certificados</span>
+                  <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/>
+                  </svg>
+                </a>
               </div>
 
-              <!-- 3. Personal Information Form Card (Ultra-Clean Modern Style) -->
-              <div class="rounded-3xl border p-4 sm:p-7 transition-all duration-300 shadow-xs"
-                   [ngClass]="isDark ? 'bg-[#0d0d12] border-neutral-800/80 text-white' : 'bg-white border-neutral-200/90 text-neutral-900'">
-                
-                <div class="flex items-center justify-between pb-3.5 mb-4 sm:mb-6 border-b"
-                     [ngClass]="isDark ? 'border-neutral-800/80' : 'border-neutral-100'">
-                  <div class="flex items-center gap-2">
-                    <svg class="w-4 h-4 text-neutral-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
-                    </svg>
-                    <h3 class="text-sm sm:text-base font-headline font-bold tracking-tight m-0"
-                        [ngClass]="isDark ? 'text-white' : 'text-neutral-900'">
-                      Datos de Contacto
-                    </h3>
-                  </div>
-                  <span class="text-[11px] font-medium" [ngClass]="isDark ? 'text-neutral-500' : 'text-neutral-400'">Editable</span>
+              <!-- 3. Datos de Contacto Form -->
+              <div class="rounded-2xl border p-5 sm:p-7 transition-colors"
+                   [ngClass]="isDark ? 'bg-[#121215] border-white/[0.08]' : 'bg-white border-neutral-200'">
+
+                <div class="flex items-center justify-between pb-4 mb-5 border-b"
+                     [ngClass]="isDark ? 'border-white/[0.06]' : 'border-neutral-100'">
+                  <h3 class="text-sm sm:text-base font-headline font-semibold tracking-tight m-0"
+                      [ngClass]="isDark ? 'text-white' : 'text-neutral-950'">
+                    Datos de Contacto
+                  </h3>
+                  <span class="text-[11px] font-mono uppercase tracking-wider"
+                        [ngClass]="isDark ? 'text-neutral-500' : 'text-neutral-400'">Editable</span>
                 </div>
 
-                <!-- Alert Messages -->
-                <div *ngIf="profileSuccess" 
-                     class="mb-4 sm:mb-6 p-3.5 sm:p-4 rounded-2xl border text-xs font-semibold bg-emerald-500/10 border-emerald-500/20 text-emerald-700 dark:text-emerald-400 flex items-center gap-2">
-                  <svg class="w-4 h-4 text-emerald-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                <!-- Alerts -->
+                <div *ngIf="profileSuccess"
+                     class="mb-5 p-3.5 rounded-xl border text-xs font-medium flex items-center gap-2"
+                     [ngClass]="isDark ? 'bg-white/[0.05] border-white/[0.15] text-white' : 'bg-neutral-50 border-neutral-300 text-neutral-900'">
+                  <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
                   </svg>
                   <span>{{ profileSuccess }}</span>
                 </div>
-                <div *ngIf="profileError" 
-                     class="mb-4 sm:mb-6 p-3.5 sm:p-4 rounded-2xl border text-xs font-semibold bg-red-500/10 border-red-500/20 text-red-700 dark:text-red-400 flex items-center gap-2">
-                  <svg class="w-4 h-4 text-red-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                <div *ngIf="profileError"
+                     class="mb-5 p-3.5 rounded-xl border text-xs font-medium bg-red-500/10 border-red-500/25 text-red-600 flex items-center gap-2"
+                     [ngClass]="isDark ? 'text-red-400' : 'text-red-700'">
+                  <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
                   </svg>
                   <span>{{ profileError }}</span>
@@ -351,155 +308,111 @@ import { Subscription } from 'rxjs';
 
                 <form (submit)="onProfileSubmit($event)" class="space-y-4 sm:space-y-5">
                   <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
-                    
-                    <!-- Nombre Completo -->
                     <div>
-                      <label class="block text-[11px] font-headline font-bold uppercase tracking-wider mb-1.5"
-                             [ngClass]="isDark ? 'text-neutral-300' : 'text-neutral-700'">
+                      <label class="block text-[11px] font-headline font-semibold uppercase tracking-wider mb-1.5"
+                             [ngClass]="isDark ? 'text-neutral-400' : 'text-neutral-600'">
                         Nombre Completo
                       </label>
-                      <div class="relative">
-                        <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
-                          <svg class="w-4 h-4 text-neutral-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
-                          </svg>
-                        </div>
-                        <input type="text" [(ngModel)]="nombre" name="nombre" required
-                               class="w-full text-xs sm:text-sm font-semibold pl-10 pr-4 py-3 sm:py-3.5 rounded-xl border transition-all shadow-2xs focus:outline-none"
-                               [ngClass]="isDark
-                                 ? 'bg-neutral-900/80 border-neutral-800 text-white focus:border-white focus:bg-neutral-900'
-                                 : 'bg-neutral-50/90 border-neutral-200/90 text-neutral-900 focus:border-neutral-900 focus:bg-white'">
-                      </div>
+                      <input type="text" [(ngModel)]="nombre" name="nombre" required
+                             class="w-full text-sm font-medium px-4 py-3 rounded-xl border transition-colors focus:outline-none"
+                             [ngClass]="isDark
+                               ? 'bg-[#0a0a0a] border-white/[0.1] text-white focus:border-white/40'
+                               : 'bg-neutral-50 border-neutral-200 text-neutral-900 focus:border-neutral-900 focus:bg-white'">
                     </div>
 
-                    <!-- Correo Electrónico -->
                     <div>
-                      <label class="block text-[11px] font-headline font-bold uppercase tracking-wider mb-1.5"
-                             [ngClass]="isDark ? 'text-neutral-300' : 'text-neutral-700'">
+                      <label class="block text-[11px] font-headline font-semibold uppercase tracking-wider mb-1.5"
+                             [ngClass]="isDark ? 'text-neutral-400' : 'text-neutral-600'">
                         Correo Electrónico
                       </label>
-                      <div class="relative">
-                        <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
-                          <svg class="w-4 h-4 text-neutral-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
-                          </svg>
-                        </div>
-                        <input type="email" [(ngModel)]="email" name="email" required
-                               class="w-full text-xs sm:text-sm font-semibold pl-10 pr-4 py-3 sm:py-3.5 rounded-xl border transition-all shadow-2xs focus:outline-none"
-                               [ngClass]="isDark
-                                 ? 'bg-neutral-900/80 border-neutral-800 text-white focus:border-white focus:bg-neutral-900'
-                                 : 'bg-neutral-50/90 border-neutral-200/90 text-neutral-900 focus:border-neutral-900 focus:bg-white'">
-                      </div>
+                      <input type="email" [(ngModel)]="email" name="email" required
+                             class="w-full text-sm font-medium px-4 py-3 rounded-xl border transition-colors focus:outline-none"
+                             [ngClass]="isDark
+                               ? 'bg-[#0a0a0a] border-white/[0.1] text-white focus:border-white/40'
+                               : 'bg-neutral-50 border-neutral-200 text-neutral-900 focus:border-neutral-900 focus:bg-white'">
                     </div>
 
-                    <!-- Teléfono -->
                     <div>
-                      <label class="block text-[11px] font-headline font-bold uppercase tracking-wider mb-1.5"
-                             [ngClass]="isDark ? 'text-neutral-300' : 'text-neutral-700'">
-                        Número de Teléfono
+                      <label class="block text-[11px] font-headline font-semibold uppercase tracking-wider mb-1.5"
+                             [ngClass]="isDark ? 'text-neutral-400' : 'text-neutral-600'">
+                        Teléfono
                       </label>
-                      <div class="relative">
-                        <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
-                          <svg class="w-4 h-4 text-neutral-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z" />
-                          </svg>
-                        </div>
-                        <input type="text" [(ngModel)]="telefono" name="telefono" required
-                               class="w-full text-xs sm:text-sm font-semibold pl-10 pr-4 py-3 sm:py-3.5 rounded-xl border transition-all shadow-2xs focus:outline-none"
-                               [ngClass]="isDark
-                                 ? 'bg-neutral-900/80 border-neutral-800 text-white focus:border-white focus:bg-neutral-900'
-                                 : 'bg-neutral-50/90 border-neutral-200/90 text-neutral-900 focus:border-neutral-900 focus:bg-white'">
-                      </div>
+                      <input type="text" [(ngModel)]="telefono" name="telefono" required
+                             class="w-full text-sm font-medium px-4 py-3 rounded-xl border transition-colors focus:outline-none"
+                             [ngClass]="isDark
+                               ? 'bg-[#0a0a0a] border-white/[0.1] text-white focus:border-white/40'
+                               : 'bg-neutral-50 border-neutral-200 text-neutral-900 focus:border-neutral-900 focus:bg-white'">
                     </div>
 
-                    <!-- Rol de Cuenta (Read-only status card) -->
                     <div>
-                      <label class="block text-[11px] font-headline font-bold uppercase tracking-wider mb-1.5"
-                             [ngClass]="isDark ? 'text-neutral-300' : 'text-neutral-700'">
+                      <label class="block text-[11px] font-headline font-semibold uppercase tracking-wider mb-1.5"
+                             [ngClass]="isDark ? 'text-neutral-400' : 'text-neutral-600'">
                         Nivel de Acceso
                       </label>
-                      <div class="w-full text-xs sm:text-sm font-semibold px-4 py-3 sm:py-3.5 rounded-xl border flex items-center justify-between select-none"
-                           [ngClass]="isDark ? 'bg-neutral-900/50 border-neutral-800 text-neutral-300' : 'bg-neutral-100/80 border-neutral-200/80 text-neutral-700'">
-                        <div class="flex items-center gap-2">
-                          <svg class="w-4 h-4 text-emerald-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
-                          </svg>
-                          <span>{{ authService.currentUser()?.rol?.toLowerCase() === 'admin' ? 'Administrador del Sistema' : 'Usuario General' }}</span>
-                        </div>
-                        <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-500 bg-emerald-500/10 px-2 py-0.5 rounded-md">
-                          Activo
-                        </span>
+                      <div class="w-full text-sm font-medium px-4 py-3 rounded-xl border flex items-center justify-between select-none"
+                           [ngClass]="isDark ? 'bg-[#0a0a0a]/60 border-white/[0.06] text-neutral-300' : 'bg-neutral-100/70 border-neutral-200 text-neutral-700'">
+                        <span>{{ isAdmin ? 'Administrador' : 'Usuario' }}</span>
+                        <span class="text-[10px] font-mono uppercase tracking-wider"
+                              [ngClass]="isDark ? 'text-neutral-500' : 'text-neutral-400'">Activo</span>
                       </div>
                     </div>
-
                   </div>
 
-                  <!-- Submit Button -->
-                  <div class="pt-3 flex justify-end">
+                  <div class="pt-2 flex justify-end">
                     <button type="submit" [disabled]="submittingProfile"
-                            class="w-full sm:w-auto px-8 py-3.5 rounded-2xl sm:rounded-full text-xs font-headline font-bold uppercase tracking-wider shadow-md hover:scale-[1.01] active:scale-[0.98] transition-all border-none cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2"
-                            [ngClass]="isDark ? 'btn-contrast-action-dark' : 'btn-contrast-action'"
-                            [style.background-color]="isDark ? '#ffffff !important' : '#09090b !important'"
-                            [style.color]="isDark ? '#09090b !important' : '#ffffff !important'">
-                      <svg *ngIf="!submittingProfile" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"
-                           [style.color]="isDark ? '#09090b !important' : '#ffffff !important'"
-                           [style.stroke]="isDark ? '#09090b !important' : '#ffffff !important'">
+                            class="w-full sm:w-auto px-7 py-3 rounded-full text-xs font-headline font-semibold uppercase tracking-wider transition-all border-none cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2 active:scale-[0.98]"
+                            [ngClass]="isDark ? 'btn-contrast-action-dark' : 'btn-contrast-action'">
+                      <svg *ngIf="!submittingProfile" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
                       </svg>
-                      <svg *ngIf="submittingProfile" class="animate-spin w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24"
-                           [style.color]="isDark ? '#09090b !important' : '#ffffff !important'">
+                      <svg *ngIf="submittingProfile" class="animate-spin w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24">
                         <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                         <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
                       </svg>
-                      <span [style.color]="isDark ? '#09090b !important' : '#ffffff !important'">{{ submittingProfile ? 'Guardando Cambios...' : 'Guardar Cambios' }}</span>
+                      <span>{{ submittingProfile ? 'Guardando...' : 'Guardar Cambios' }}</span>
                     </button>
                   </div>
-
                 </form>
               </div>
             </div>
 
-            <!-- ══════════════ TAB CONTENT: PASSWORD ══════════════ -->
-            <div *ngIf="activeTab === 'password'" class="tab-enter space-y-4 sm:space-y-6 relative z-10">
-              
-              <!-- Section Header -->
-              <div class="flex items-center justify-between">
-                <div>
-                  <p class="text-[10px] sm:text-xs font-headline font-bold uppercase tracking-[0.2em]"
-                     [ngClass]="isDark ? 'text-neutral-500' : 'text-neutral-400'">Seguridad de la Cuenta</p>
-                  <h2 class="text-xl sm:text-3xl font-headline font-bold tracking-tight mt-0.5"
-                      [ngClass]="isDark ? 'text-white' : 'text-neutral-900'">Cambiar Contraseña</h2>
-                </div>
+            <!-- ══════════════ TAB: SEGURIDAD / CONTRASEÑA ══════════════ -->
+            <div *ngIf="activeTab === 'password'" class="tab-enter space-y-5">
+
+              <div>
+                <p class="text-[11px] font-mono uppercase tracking-[0.16em] m-0"
+                   [ngClass]="isDark ? 'text-neutral-500' : 'text-neutral-400'">Seguridad de la Cuenta</p>
+                <h2 class="text-2xl sm:text-3xl font-headline font-bold tracking-tight m-0 mt-0.5"
+                    [ngClass]="isDark ? 'text-white' : 'text-neutral-950'">Cambiar Contraseña</h2>
               </div>
 
-              <!-- Security Tips Banner -->
-              <div class="rounded-2xl border p-4 transition-all duration-300 flex items-center gap-3.5 shadow-xs"
-                   [ngClass]="isDark ? 'bg-amber-500/10 border-amber-500/20 text-amber-300' : 'bg-amber-50/80 border-amber-200/70 text-amber-900'">
-                <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 bg-amber-500/15 border border-amber-500/30 text-amber-500">
-                  <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
-                  </svg>
-                </div>
-                <p class="text-xs m-0 leading-relaxed font-medium">
-                  Usa una contraseña segura de al menos 6 caracteres para proteger tu cuenta y tus proyectos.
+              <!-- Security Note (Monochrome) -->
+              <div class="rounded-2xl border p-4 flex items-center gap-3"
+                   [ngClass]="isDark ? 'bg-[#121215] border-white/[0.08] text-neutral-300' : 'bg-white border-neutral-200 text-neutral-600'">
+                <svg class="w-4 h-4 shrink-0" [ngClass]="isDark ? 'text-neutral-400' : 'text-neutral-500'" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+                </svg>
+                <p class="text-xs sm:text-[13px] m-0 leading-relaxed">
+                  Usa al menos 8 caracteres combinando una mayúscula, un número y un carácter especial.
                 </p>
               </div>
 
               <!-- Password Form Card -->
-              <div class="rounded-3xl border p-4 sm:p-7 max-w-xl shadow-xs transition-all duration-300"
-                   [ngClass]="isDark ? 'bg-[#0d0d12] border-neutral-800/80 text-white' : 'bg-white border-neutral-200/90 text-neutral-900'">
+              <div class="rounded-2xl border p-5 sm:p-7 max-w-xl"
+                   [ngClass]="isDark ? 'bg-[#121215] border-white/[0.08]' : 'bg-white border-neutral-200'">
 
-                <!-- Alert Messages -->
-                <div *ngIf="successMessage" 
-                     class="mb-4 sm:mb-6 p-3.5 sm:p-4 rounded-2xl border text-xs font-semibold bg-emerald-500/10 border-emerald-500/20 text-emerald-700 dark:text-emerald-400 flex items-center gap-2">
-                  <svg class="w-4 h-4 text-emerald-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                <div *ngIf="successMessage"
+                     class="mb-5 p-3.5 rounded-xl border text-xs font-medium flex items-center gap-2"
+                     [ngClass]="isDark ? 'bg-white/[0.05] border-white/[0.15] text-white' : 'bg-neutral-50 border-neutral-300 text-neutral-900'">
+                  <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
                   </svg>
                   <span>{{ successMessage }}</span>
                 </div>
-                <div *ngIf="errorMessage" 
-                     class="mb-4 sm:mb-6 p-3.5 sm:p-4 rounded-2xl border text-xs font-semibold bg-red-500/10 border-red-500/20 text-red-700 dark:text-red-400 flex items-center gap-2">
-                  <svg class="w-4 h-4 text-red-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                <div *ngIf="errorMessage"
+                     class="mb-5 p-3.5 rounded-xl border text-xs font-medium bg-red-500/10 border-red-500/25 flex items-center gap-2"
+                     [ngClass]="isDark ? 'text-red-400' : 'text-red-700'">
+                  <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
                   </svg>
                   <span>{{ errorMessage }}</span>
@@ -507,79 +420,53 @@ import { Subscription } from 'rxjs';
 
                 <form (submit)="onPasswordSubmit()" class="space-y-4 sm:space-y-5">
                   <div>
-                    <label class="block text-[11px] font-headline font-bold uppercase tracking-wider mb-1.5"
-                           [ngClass]="isDark ? 'text-neutral-300' : 'text-neutral-700'">
+                    <label class="block text-[11px] font-headline font-semibold uppercase tracking-wider mb-1.5"
+                           [ngClass]="isDark ? 'text-neutral-400' : 'text-neutral-600'">
                       Contraseña Actual
                     </label>
-                    <div class="relative">
-                      <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
-                        <svg class="w-4 h-4 text-neutral-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                          <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 5.25a3 3 0 013 3m3 0a6 6 0 01-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1 .43-1.563A6 6 0 1121.75 8.25z" />
-                        </svg>
-                      </div>
-                      <input type="password" name="currentPassword" [(ngModel)]="currentPassword" required placeholder="••••••••"
-                             class="w-full text-xs sm:text-sm font-semibold pl-10 pr-4 py-3 sm:py-3.5 rounded-xl border transition-all shadow-2xs focus:outline-none"
-                             [ngClass]="isDark
-                               ? 'bg-neutral-900/80 border-neutral-800 text-white focus:border-white focus:bg-neutral-900'
-                               : 'bg-neutral-50/90 border-neutral-200/90 text-neutral-900 focus:border-neutral-900 focus:bg-white'">
-                    </div>
+                    <input type="password" name="currentPassword" [(ngModel)]="currentPassword" required placeholder="••••••••"
+                           class="w-full text-sm font-medium px-4 py-3 rounded-xl border transition-colors focus:outline-none"
+                           [ngClass]="isDark
+                             ? 'bg-[#0a0a0a] border-white/[0.1] text-white focus:border-white/40'
+                             : 'bg-neutral-50 border-neutral-200 text-neutral-900 focus:border-neutral-900 focus:bg-white'">
                   </div>
 
                   <div>
-                    <label class="block text-[11px] font-headline font-bold uppercase tracking-wider mb-1.5"
-                           [ngClass]="isDark ? 'text-neutral-300' : 'text-neutral-700'">
+                    <label class="block text-[11px] font-headline font-semibold uppercase tracking-wider mb-1.5"
+                           [ngClass]="isDark ? 'text-neutral-400' : 'text-neutral-600'">
                       Nueva Contraseña
                     </label>
-                    <div class="relative">
-                      <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
-                        <svg class="w-4 h-4 text-neutral-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                          <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
-                        </svg>
-                      </div>
-                      <input type="password" name="newPassword" [(ngModel)]="newPassword" required placeholder="Mínimo 6 caracteres"
-                             class="w-full text-xs sm:text-sm font-semibold pl-10 pr-4 py-3 sm:py-3.5 rounded-xl border transition-all shadow-2xs focus:outline-none"
-                             [ngClass]="isDark
-                               ? 'bg-neutral-900/80 border-neutral-800 text-white focus:border-white focus:bg-neutral-900'
-                               : 'bg-neutral-50/90 border-neutral-200/90 text-neutral-900 focus:border-neutral-900 focus:bg-white'">
-                    </div>
+                    <input type="password" name="newPassword" [(ngModel)]="newPassword" required placeholder="Mínimo 8 caracteres"
+                           class="w-full text-sm font-medium px-4 py-3 rounded-xl border transition-colors focus:outline-none"
+                           [ngClass]="isDark
+                             ? 'bg-[#0a0a0a] border-white/[0.1] text-white focus:border-white/40'
+                             : 'bg-neutral-50 border-neutral-200 text-neutral-900 focus:border-neutral-900 focus:bg-white'">
                   </div>
 
                   <div>
-                    <label class="block text-[11px] font-headline font-bold uppercase tracking-wider mb-1.5"
-                           [ngClass]="isDark ? 'text-neutral-300' : 'text-neutral-700'">
+                    <label class="block text-[11px] font-headline font-semibold uppercase tracking-wider mb-1.5"
+                           [ngClass]="isDark ? 'text-neutral-400' : 'text-neutral-600'">
                       Confirmar Nueva Contraseña
                     </label>
-                    <div class="relative">
-                      <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
-                        <svg class="w-4 h-4 text-neutral-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
-                        </svg>
-                      </div>
-                      <input type="password" name="confirmPassword" [(ngModel)]="confirmPassword" required placeholder="Repetir contraseña"
-                             class="w-full text-xs sm:text-sm font-semibold pl-10 pr-4 py-3 sm:py-3.5 rounded-xl border transition-all shadow-2xs focus:outline-none"
-                             [ngClass]="isDark
-                               ? 'bg-neutral-900/80 border-neutral-800 text-white focus:border-white focus:bg-neutral-900'
-                               : 'bg-neutral-50/90 border-neutral-200/90 text-neutral-900 focus:border-neutral-900 focus:bg-white'">
-                    </div>
+                    <input type="password" name="confirmPassword" [(ngModel)]="confirmPassword" required placeholder="Repetir contraseña"
+                           class="w-full text-sm font-medium px-4 py-3 rounded-xl border transition-colors focus:outline-none"
+                           [ngClass]="isDark
+                             ? 'bg-[#0a0a0a] border-white/[0.1] text-white focus:border-white/40'
+                             : 'bg-neutral-50 border-neutral-200 text-neutral-900 focus:border-neutral-900 focus:bg-white'">
                   </div>
 
                   <div class="pt-2">
                     <button type="submit" [disabled]="submittingPassword"
-                            class="w-full py-3.5 rounded-2xl sm:rounded-full text-xs font-headline font-bold uppercase tracking-wider shadow-md hover:scale-[1.01] active:scale-[0.98] transition-all border-none cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2"
-                            [ngClass]="isDark ? 'btn-contrast-action-dark' : 'btn-contrast-action'"
-                            [style.background-color]="isDark ? '#ffffff !important' : '#09090b !important'"
-                            [style.color]="isDark ? '#09090b !important' : '#ffffff !important'">
-                      <svg *ngIf="!submittingPassword" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"
-                           [style.color]="isDark ? '#09090b !important' : '#ffffff !important'"
-                           [style.stroke]="isDark ? '#09090b !important' : '#ffffff !important'">
+                            class="w-full py-3 rounded-full text-xs font-headline font-semibold uppercase tracking-wider transition-all border-none cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2 active:scale-[0.98]"
+                            [ngClass]="isDark ? 'btn-contrast-action-dark' : 'btn-contrast-action'">
+                      <svg *ngIf="!submittingPassword" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
                       </svg>
-                      <svg *ngIf="submittingPassword" class="animate-spin w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24"
-                           [style.color]="isDark ? '#09090b !important' : '#ffffff !important'">
+                      <svg *ngIf="submittingPassword" class="animate-spin w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24">
                         <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                         <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
                       </svg>
-                      <span [style.color]="isDark ? '#09090b !important' : '#ffffff !important'">{{ submittingPassword ? 'Actualizando...' : 'Actualizar Contraseña' }}</span>
+                      <span>{{ submittingPassword ? 'Actualizando...' : 'Actualizar Contraseña' }}</span>
                     </button>
                   </div>
                 </form>
@@ -591,70 +478,70 @@ import { Subscription } from 'rxjs';
       </div>
 
       <!-- ══════════════════════════════════════
-           MODERN MOBILE DOCKED BOTTOM NAV BAR
+           MOBILE BOTTOM NAVIGATION (MONOCHROME)
       ══════════════════════════════════════ -->
-      <nav class="md:hidden fixed bottom-0 left-0 right-0 z-40 border-t backdrop-blur-2xl select-none px-4 pt-2 transition-all duration-300 shadow-[0_-8px_30px_rgba(0,0,0,0.06)]"
-           [ngClass]="isDark ? 'bg-[#0a0a0f]/95 border-neutral-800/80 text-neutral-400' : 'bg-white/95 border-neutral-200/90 text-neutral-600'"
-           style="padding-bottom: calc(0.8rem + env(safe-area-inset-bottom, 0px));">
+      <nav class="md:hidden fixed bottom-0 left-0 right-0 z-40 border-t backdrop-blur-xl select-none px-4 pt-2"
+           [ngClass]="isDark ? 'bg-[#0a0a0a]/95 border-white/[0.08]' : 'bg-white/95 border-neutral-200'"
+           style="padding-bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));">
         <div class="flex items-center justify-around max-w-sm mx-auto">
-          
-          <!-- Mi Perfil -->
-          <button (click)="setTab('profile')"
-                  class="flex flex-col items-center justify-center py-1 px-3 transition-all duration-200 active:scale-90 cursor-pointer border-none bg-transparent">
-            <div class="w-12 h-8 rounded-full flex items-center justify-center transition-all duration-200"
+
+          <button type="button" (click)="setTab('profile')"
+                  class="flex flex-col items-center justify-center py-1 px-3 transition-all active:scale-90 cursor-pointer border-none bg-transparent">
+            <div class="w-11 h-7 rounded-full flex items-center justify-center transition-colors"
                  [ngClass]="activeTab === 'profile'
-                   ? (isDark ? 'bg-emerald-500/20 text-emerald-400 font-bold scale-105' : 'bg-emerald-500/15 text-emerald-600 font-bold scale-105')
-                   : (isDark ? 'text-neutral-400 hover:text-white' : 'text-neutral-500 hover:text-neutral-900')">
-              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.25">
+                   ? (isDark ? 'bg-white text-[#09090b]' : 'bg-[#09090b] text-white')
+                   : (isDark ? 'text-neutral-500' : 'text-neutral-400')">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"
+                   [style.stroke]="activeTab === 'profile' ? (isDark ? '#09090b' : '#ffffff') : 'currentColor'">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
               </svg>
             </div>
-            <span class="text-[10.5px] font-headline font-semibold transition-colors mt-1"
+            <span class="text-[10px] font-headline mt-1"
                   [ngClass]="activeTab === 'profile'
-                    ? (isDark ? 'text-emerald-400 font-bold' : 'text-emerald-600 font-bold')
+                    ? (isDark ? 'text-white font-semibold' : 'text-neutral-950 font-semibold')
                     : (isDark ? 'text-neutral-500' : 'text-neutral-500')">Perfil</span>
           </button>
 
-          <!-- Seguridad / Contraseña -->
-          <button (click)="setTab('password')"
-                  class="flex flex-col items-center justify-center py-1 px-3 transition-all duration-200 active:scale-90 cursor-pointer border-none bg-transparent">
-            <div class="w-12 h-8 rounded-full flex items-center justify-center transition-all duration-200"
+          <button type="button" (click)="setTab('password')"
+                  class="flex flex-col items-center justify-center py-1 px-3 transition-all active:scale-90 cursor-pointer border-none bg-transparent">
+            <div class="w-11 h-7 rounded-full flex items-center justify-center transition-colors"
                  [ngClass]="activeTab === 'password'
-                   ? (isDark ? 'bg-emerald-500/20 text-emerald-400 font-bold scale-105' : 'bg-emerald-500/15 text-emerald-600 font-bold scale-105')
-                   : (isDark ? 'text-neutral-400 hover:text-white' : 'text-neutral-500 hover:text-neutral-900')">
-              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.25">
+                   ? (isDark ? 'bg-white text-[#09090b]' : 'bg-[#09090b] text-white')
+                   : (isDark ? 'text-neutral-500' : 'text-neutral-400')">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"
+                   [style.stroke]="activeTab === 'password' ? (isDark ? '#09090b' : '#ffffff') : 'currentColor'">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
               </svg>
             </div>
-            <span class="text-[10.5px] font-headline font-semibold transition-colors mt-1"
+            <span class="text-[10px] font-headline mt-1"
                   [ngClass]="activeTab === 'password'
-                    ? (isDark ? 'text-emerald-400 font-bold' : 'text-emerald-600 font-bold')
+                    ? (isDark ? 'text-white font-semibold' : 'text-neutral-950 font-semibold')
                     : (isDark ? 'text-neutral-500' : 'text-neutral-500')">Seguridad</span>
           </button>
 
-          <!-- Certificados / Diplomas -->
           <a [routerLink]="['/certificados']"
              (click)="goToCertificados($event)"
-             class="flex flex-col items-center justify-center py-1 px-3 transition-all duration-200 active:scale-90 cursor-pointer border-none bg-transparent no-underline">
-            <div class="w-12 h-8 rounded-full flex items-center justify-center transition-all duration-200 text-emerald-600 dark:text-emerald-400">
-              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.25">
-                <path d="M12 15l-2 5l-3 -2l-3 2l2 -5"></path>
+             class="flex flex-col items-center justify-center py-1 px-3 transition-all active:scale-90 cursor-pointer no-underline">
+            <div class="w-11 h-7 rounded-full flex items-center justify-center"
+                 [ngClass]="isDark ? 'text-neutral-500' : 'text-neutral-400'">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 15l-2 5l-3 -2l-3 2l2 -5"></path>
                 <circle cx="12" cy="9" r="6"></circle>
               </svg>
             </div>
-            <span class="text-[10.5px] font-headline font-semibold text-neutral-500 dark:text-neutral-400 mt-1">Diplomas</span>
+            <span class="text-[10px] font-headline mt-1 text-neutral-500">Diplomas</span>
           </a>
 
-          <!-- Dashboard (Admin) -->
-          <a *ngIf="authService.currentUser()?.rol?.toLowerCase() === 'admin'"
+          <a *ngIf="isAdmin"
              [routerLink]="['/admin']"
-             class="flex flex-col items-center justify-center py-1 px-3 transition-all duration-200 active:scale-90 cursor-pointer border-none bg-transparent no-underline">
-            <div class="w-12 h-8 rounded-full flex items-center justify-center transition-all duration-200 text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white">
-              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.25">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25-2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" />
+             class="flex flex-col items-center justify-center py-1 px-3 transition-all active:scale-90 cursor-pointer no-underline">
+            <div class="w-11 h-7 rounded-full flex items-center justify-center"
+                 [ngClass]="isDark ? 'text-neutral-500' : 'text-neutral-400'">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" />
               </svg>
             </div>
-            <span class="text-[10.5px] font-headline font-semibold text-neutral-500 dark:text-neutral-400 mt-1">Admin</span>
+            <span class="text-[10px] font-headline mt-1 text-neutral-500">Admin</span>
           </a>
 
         </div>
@@ -677,7 +564,7 @@ import { Subscription } from 'rxjs';
       stroke: #ffffff !important;
     }
     .btn-contrast-action:hover {
-      background-color: #18181b !important;
+      background-color: #27272a !important;
     }
     .btn-contrast-action-dark {
       background-color: #ffffff !important;
@@ -688,7 +575,7 @@ import { Subscription } from 'rxjs';
       stroke: #09090b !important;
     }
     .btn-contrast-action-dark:hover {
-      background-color: #f4f4f5 !important;
+      background-color: #e4e4e7 !important;
     }
   `]
 })
@@ -728,16 +615,16 @@ export class PerfilComponent implements OnInit, OnDestroy {
     return false;
   }
 
+  get isAdmin(): boolean {
+    const role = String(this.authService.currentUser()?.rol || '').toLowerCase();
+    return role === 'admin' || role === 'administrador';
+  }
+
   ngOnInit() {
     this.querySub = this.route.queryParams.subscribe(params => {
-      if (params['tab'] === 'password') {
-        this.activeTab = 'password';
-      } else {
-        this.activeTab = 'profile';
-      }
+      this.activeTab = params['tab'] === 'password' ? 'password' : 'profile';
     });
 
-    // Initialize profile fields
     const user = this.authService.currentUser();
     if (user) {
       this.nombre = user.nombre || '';
@@ -747,22 +634,12 @@ export class PerfilComponent implements OnInit, OnDestroy {
   }
 
   goToCertificados(event?: Event) {
-    console.log('🟢 goToCertificados CALLED');
-    console.log('🟢 Current URL:', this.router.url);
-    console.log('🟢 Has token:', this.authService.hasToken());
-    console.log('🟢 Is authenticated:', this.authService.isAuthenticated());
     if (event) {
       event.preventDefault();
       event.stopPropagation();
-      console.log('🟢 Event prevented + stopped');
     }
     this.isMobileDrawerOpen = false;
-    console.log('🟢 About to navigateByUrl /certificados');
-    this.router.navigateByUrl('/certificados').then(
-      (success) => console.log('🟢 Navigation result:', success),
-      (err) => console.error('🔴 Navigation error:', err)
-    );
-    console.log('🟢 navigateByUrl called');
+    this.router.navigateByUrl('/certificados');
   }
 
   ngOnDestroy() {
@@ -774,7 +651,6 @@ export class PerfilComponent implements OnInit, OnDestroy {
   setTab(tab: 'profile' | 'password') {
     this.activeTab = tab;
     this.isMobileDrawerOpen = false;
-    // Clear query params silently so activeTab takes local control
     this.router.navigate([], {
       relativeTo: this.route,
       queryParams: { tab: tab === 'password' ? 'password' : null },
@@ -782,23 +658,10 @@ export class PerfilComponent implements OnInit, OnDestroy {
     });
   }
 
-  getTabClass(tabId: 'profile' | 'password'): string {
-    const isActive = this.activeTab === tabId;
-    if (this.isDark) {
-      return isActive
-        ? 'bg-white text-black font-bold shadow-sm'
-        : 'text-neutral-500 hover:text-neutral-200 hover:bg-neutral-800/60 font-semibold';
-    } else {
-      return isActive
-        ? 'bg-neutral-900 text-white font-bold shadow-sm'
-        : 'text-neutral-500 hover:text-neutral-900 hover:bg-neutral-100 font-semibold';
-    }
-  }
-
   getUserInitials(): string {
     const user = this.authService.currentUser();
     if (!user || !user.nombre) return 'U';
-    const parts = user.nombre.split(' ');
+    const parts = user.nombre.trim().split(/\s+/);
     if (parts.length >= 2) {
       return (parts[0][0] + parts[1][0]).toUpperCase();
     }
@@ -814,8 +677,8 @@ export class PerfilComponent implements OnInit, OnDestroy {
       return;
     }
 
-    if (this.newPassword.length < 6) {
-      this.errorMessage = 'La nueva contraseña debe tener al menos 6 caracteres.';
+    if (this.newPassword.length < 8) {
+      this.errorMessage = 'La nueva contraseña debe tener al menos 8 caracteres.';
       return;
     }
 
@@ -826,13 +689,13 @@ export class PerfilComponent implements OnInit, OnDestroy {
 
     this.submittingPassword = true;
     this.authService.changePassword(this.currentPassword, this.newPassword).subscribe({
-      next: (res) => {
+      next: () => {
         this.submittingPassword = false;
         this.successMessage = 'Contraseña actualizada exitosamente.';
         this.currentPassword = '';
         this.newPassword = '';
         this.confirmPassword = '';
-        
+
         setTimeout(() => {
           this.successMessage = '';
           this.setTab('profile');
@@ -855,7 +718,6 @@ export class PerfilComponent implements OnInit, OnDestroy {
       return;
     }
 
-    // 1. Validar Correo
     const emailVal = this.email.trim().toLowerCase();
     if (!emailVal.includes('@')) {
       this.profileError = 'El correo electrónico debe contener un "@".';
@@ -867,7 +729,6 @@ export class PerfilComponent implements OnInit, OnDestroy {
       return;
     }
 
-    // 2. Validar Teléfono
     const phoneVal = this.telefono.trim();
     const phoneRegex = /^[0-9+() -]{7,15}$/;
     if (!phoneRegex.test(phoneVal)) {
@@ -880,7 +741,6 @@ export class PerfilComponent implements OnInit, OnDestroy {
       next: (res) => {
         this.submittingProfile = false;
         this.profileSuccess = 'Perfil actualizado correctamente.';
-        // Update local bound states
         if (res.usuario) {
           this.nombre = res.usuario.nombre || '';
           this.email = res.usuario.email || '';
