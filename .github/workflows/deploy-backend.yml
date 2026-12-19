@@ -40,7 +40,7 @@ jobs:
         run: |
           cp .env.example .env
           php artisan key:generate --ansi
-          php artisan test --no-interaction
+          php artisan test
           rm -f .env
 
       - name: 📦 Preparar dependencias de producción (--no-dev)
