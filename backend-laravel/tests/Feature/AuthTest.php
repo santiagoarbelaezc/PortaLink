@@ -94,9 +94,10 @@ class AuthTest extends TestCase
 
     public function test_stateful_session_is_rejected_after_its_absolute_expiration(): void
     {
+        config(['sanctum.stateful' => ['localhost:4201']]);
         $user = $this->createVerifiedUser();
 
-        $this->withHeader('Origin', 'http://localhost:3000')
+        $this->withHeader('Origin', 'http://localhost:4201')
             ->actingAs($user)
             ->withSession([
                 'auth_absolute_expires_at' => now()->subSecond()->getTimestamp(),
