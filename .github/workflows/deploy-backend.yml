@@ -24,10 +24,10 @@ jobs:
       - name: 📥 Checkout del repositorio
         uses: actions/checkout@v4
 
-      - name: 🐘 Configurar PHP 8.4 y Composer
+      - name: 🐘 Configurar PHP 8.3 y Composer
         uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.4'
+          php-version: '8.3'
           extensions: pdo_sqlite, pdo_mysql, openssl, mbstring, fileinfo, curl, zip
           tools: composer:v2
 
@@ -141,7 +141,7 @@ jobs:
               exit 1
             fi
 
-            PHP_BIN=\$(command -v php84 || command -v php85 || command -v /opt/alt/php84/usr/bin/php || command -v php83 || command -v php82 || command -v php)
+            PHP_BIN=\$(command -v php83 || command -v /opt/alt/php83/usr/bin/php || command -v php84 || command -v php82 || command -v php)
             echo \"🐘 PHP remoto seleccionado: \$PHP_BIN (\$(\$PHP_BIN -r 'echo PHP_VERSION;'))\"
 
             \$PHP_BIN artisan optimize:clear --no-interaction
