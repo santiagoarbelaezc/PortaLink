@@ -6,6 +6,9 @@ import { Router } from '@angular/router';
 
 export interface LoginResponse {
   token: string;
+  token_type?: string;
+  expires_in?: number;
+  expires_at?: string;
   usuario: {
     nombre: string;
     rol: string;
@@ -30,6 +33,8 @@ export class AuthService {
   private router = inject(Router);
 
   private readonly TOKEN_KEY = 'portalink_jwt_token';
+  private readonly TOKEN_EXPIRY_KEY = 'portalink_token_expires_at';
+  private readonly TOKEN_DURATION_KEY = 'portalink_token_duration';
   private readonly USER_KEY = 'portalink_user';
   private readonly REMEMBERED_KEY = 'portalink_remembered_account';
 
@@ -90,7 +95,7 @@ export class AuthService {
   login(payload: any, remember: boolean = true): Observable<LoginResponse> {
     return this.http.post<LoginResponse>(`${environment.apiUrl}/auth/login`, payload).pipe(
       tap(res => {
-        this.setSession(res.token, res.usuario);
+        this.setSession(res.token, res.usuario, res.expires_at, res.expires_in);
         if (remember) {
           const userToSave = { ...res.usuario, email: res.usuario?.email || payload.email };
           this.saveRememberedAccount(userToSave);
@@ -105,7 +110,7 @@ export class AuthService {
     return this.http.post<any>(`${environment.apiUrl}/auth/register`, payload).pipe(
       tap(res => {
         if (res && res.token && res.usuario) {
-          this.setSession(res.token, res.usuario);
+          this.setSession(res.token, res.usuario, res.expires_at, res.expires_in);
           const userToSave = { ...res.usuario, email: res.usuario?.email || payload.email };
           this.saveRememberedAccount(userToSave);
         }
@@ -145,6 +150,8 @@ export class AuthService {
   clearSession(notify = true): void {
     if (typeof localStorage !== 'undefined') {
       localStorage.removeItem(this.TOKEN_KEY);
+      localStorage.removeItem(this.TOKEN_EXPIRY_KEY);
+      localStorage.removeItem(this.TOKEN_DURATION_KEY);
       localStorage.removeItem(this.USER_KEY);
       localStorage.removeItem('portalink_cached_finances');
       localStorage.removeItem('portalink_copilot_chat');
@@ -185,14 +192,66 @@ export class AuthService {
     return checkUrl.includes('/admin') || checkUrl.includes('/perfil');
   }
 
-  private setSession(token: string, user: any): void {
+  private setSession(token: string, user: any, expiresAt?: string, expiresIn?: number): void {
     if (typeof localStorage !== 'undefined') {
       localStorage.setItem(this.TOKEN_KEY, token);
       localStorage.setItem(this.USER_KEY, JSON.stringify(user));
+      this.storeTokenExpiry(expiresAt, expiresIn);
       window.dispatchEvent(new CustomEvent('auth-change'));
     }
     this.isAuthenticated.set(true);
     this.currentUser.set(user);
+  }
+
+  private storeTokenExpiry(expiresAt?: string, expiresIn?: number): void {
+    if (typeof localStorage === 'undefined') return;
+    let expSeconds: number | null = null;
+
+    if (typeof expiresAt === 'string' && expiresAt.trim()) {
+      const parsedMs = Date.parse(expiresAt);
+      if (!Number.isNaN(parsedMs)) {
+        expSeconds = Math.floor(parsedMs / 1000);
+      }
+    }
+
+    if (expSeconds === null && typeof expiresIn === 'number' && expiresIn > 0) {
+      expSeconds = Math.floor(Date.now() / 1000) + Math.floor(expiresIn);
+    }
+
+    if (expSeconds !== null) {
+      localStorage.setItem(this.TOKEN_EXPIRY_KEY, String(expSeconds));
+      const duration = typeof expiresIn === 'number' && expiresIn > 0
+        ? Math.floor(expiresIn)
+        : Math.max(60, expSeconds - Math.floor(Date.now() / 1000));
+      localStorage.setItem(this.TOKEN_DURATION_KEY, String(duration));
+    } else {
+      localStorage.removeItem(this.TOKEN_EXPIRY_KEY);
+      localStorage.removeItem(this.TOKEN_DURATION_KEY);
+    }
+  }
+
+  /** Syncs active token expiration from /api/auth/verify for opaque Sanctum tokens */
+  syncSessionExpiry(): Observable<{ valid: boolean; expires_at?: string; expires_in?: number }> {
+    return this.http.get<{ valid: boolean; expires_at?: string; expires_in?: number }>(`${environment.apiUrl}/auth/verify`).pipe(
+      tap(res => {
+        if (res?.valid && (res.expires_at || res.expires_in)) {
+          this.storeTokenExpiry(res.expires_at, res.expires_in);
+        }
+      })
+    );
+  }
+
+  getSessionTotalDuration(): number {
+    if (typeof localStorage !== 'undefined') {
+      const raw = localStorage.getItem(this.TOKEN_DURATION_KEY);
+      if (raw) {
+        const parsed = Number(raw);
+        if (Number.isFinite(parsed) && parsed > 0) {
+          return parsed;
+        }
+      }
+    }
+    return 12 * 3600;
   }
 
   /** Direct read from localStorage without validation */
@@ -275,6 +334,20 @@ export class AuthService {
   getTokenExpiry(rawToken?: string | null): number | null {
     const token = rawToken !== undefined ? rawToken : this.getRawToken();
     if (!token) return null;
+
+    if (this.isSanctumToken(token)) {
+      if (typeof localStorage !== 'undefined') {
+        const stored = localStorage.getItem(this.TOKEN_EXPIRY_KEY);
+        if (stored) {
+          const parsed = Number(stored);
+          if (Number.isFinite(parsed) && parsed > 0) {
+            return parsed;
+          }
+        }
+      }
+      return null;
+    }
+
     try {
       const parts = token.split('.');
       if (parts.length < 2) return null;
@@ -294,18 +367,19 @@ export class AuthService {
   }
 
   /** Checks whether token is a Laravel Sanctum opaque personal access token (e.g. "12|abc...") */
-  private isSanctumToken(token: string): boolean {
+  isSanctumToken(token: string): boolean {
     return /^\d+\|[A-Za-z0-9]+$/.test(token.trim());
   }
 
   isTokenExpired(rawToken?: string | null): boolean {
     const token = rawToken !== undefined ? rawToken : this.getRawToken();
     if (!token) return true;
-    // Laravel Sanctum tokens are opaque (no client-side JWT exp); expiration is enforced server-side (401)
-    if (this.isSanctumToken(token)) {
-      return false;
-    }
     const exp = this.getTokenExpiry(token);
+    if (this.isSanctumToken(token)) {
+      if (!exp) return false;
+      const now = Math.floor(Date.now() / 1000);
+      return exp <= (now + 5);
+    }
     if (!exp) return true;
     const now = Math.floor(Date.now() / 1000);
     // Buffer de 5 segundos para prevenir condiciones de carrera en tránsito
@@ -323,7 +397,9 @@ export class AuthService {
   updateProfile(nombre: string, email: string, telefono: string): Observable<LoginResponse> {
     return this.http.put<LoginResponse>(`${environment.apiUrl}/auth/profile`, { nombre, email, telefono }).pipe(
       tap(res => {
-        this.setSession(res.token, res.usuario);
+        if (res?.token) {
+          this.setSession(res.token, res.usuario, res.expires_at, res.expires_in);
+        }
         if (this.getRememberedAccount()) {
           this.saveRememberedAccount({ ...res.usuario, email, nombre, telefono });
         }

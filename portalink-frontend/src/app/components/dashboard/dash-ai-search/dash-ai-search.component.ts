@@ -530,21 +530,30 @@ const TAB_LABELS: Record<string, string> = {
 
         <!-- Tiempo de Sesión en Vivo -->
         <div *ngIf="!(activeTab === 'library' && isNotesView)"
-             class="hidden md:inline-flex h-9 items-center gap-2 px-3 rounded-xl border text-xs font-headline transition-colors select-none"
+             class="relative overflow-hidden hidden md:inline-flex h-9 items-center gap-2 px-3 rounded-xl border text-xs font-headline transition-colors select-none"
              [ngClass]="((sessionTimeLeft$ | async) || 0) > 0 && ((sessionTimeLeft$ | async) || 0) < 900
                ? (theme === 'dark' ? 'bg-red-950/25 border-red-500/35 text-red-300' : 'bg-red-50/80 border-red-200 text-red-700')
                : (theme === 'dark' ? 'bg-white/[0.03] border-white/[0.08] text-neutral-400' : 'bg-neutral-50/80 border-neutral-200/90 text-neutral-600')"
-             title="Tiempo restante de sesión activa">
+             [title]="getSessionTooltip((sessionExpiresAt$ | async))">
           <svg class="w-3.5 h-3.5 shrink-0 opacity-70" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l3.5 2m5.5-2a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
-          <span class="text-[10.5px] font-medium uppercase tracking-[0.08em] opacity-75">Sesión</span>
+          <span class="text-[10px] font-medium uppercase tracking-[0.12em] opacity-65">Sesión</span>
           <span class="font-mono font-semibold text-[11.5px] tabular-nums tracking-tight"
                 [ngClass]="((sessionTimeLeft$ | async) || 0) > 0 && ((sessionTimeLeft$ | async) || 0) < 900
                   ? ''
                   : (theme === 'dark' ? 'text-white' : 'text-neutral-950')">
             {{ formatSessionTime((sessionTimeLeft$ | async) || 0) }}
           </span>
+          <!-- Barra de progreso sutil integrada en el borde inferior -->
+          <div class="absolute inset-x-0 bottom-0 h-[2px]"
+               [ngClass]="theme === 'dark' ? 'bg-white/[0.06]' : 'bg-neutral-200/70'">
+            <div class="h-full transition-all duration-1000 ease-linear"
+                 [style.width.%]="(sessionProgress$ | async) || 0"
+                 [ngClass]="((sessionTimeLeft$ | async) || 0) > 0 && ((sessionTimeLeft$ | async) || 0) < 900
+                   ? 'bg-red-500'
+                   : (theme === 'dark' ? 'bg-white/60' : 'bg-neutral-900/75')"></div>
+          </div>
         </div>
 
         <!-- Separador sutil entre utilidades y cuenta -->
@@ -613,14 +622,22 @@ export class DashAiSearchComponent {
   private sessionTimer = inject(SessionTimerService);
 
   sessionTimeLeft$ = this.sessionTimer.sessionTimeLeft$;
+  sessionProgress$ = this.sessionTimer.sessionProgress$;
+  sessionExpiresAt$ = this.sessionTimer.sessionExpiresAt$;
 
   formatSessionTime(seconds: number): string {
-    if (!seconds || seconds <= 0) return '00m 00s';
+    if (!seconds || seconds <= 0) return '--:--';
     const h = Math.floor(seconds / 3600);
     const m = Math.floor((seconds % 3600) / 60);
     const s = seconds % 60;
     const pad = (n: number) => (n < 10 ? `0${n}` : `${n}`);
     return h > 0 ? `${h}h ${pad(m)}m ${pad(s)}s` : `${pad(m)}m ${pad(s)}s`;
+  }
+
+  getSessionTooltip(expiresAt: Date | null): string {
+    if (!expiresAt) return 'Tiempo restante de sesión activa';
+    const formatted = expiresAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    return `Sesión activa · Expira a las ${formatted}`;
   }
 
   get userName(): string {

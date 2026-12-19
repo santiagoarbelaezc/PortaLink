@@ -126,10 +126,26 @@ class AuthController extends Controller
 
     public function verify(Request $request): JsonResponse
     {
-        return response()->json([
+        $expiresAt = null;
+        $accessToken = $request->user()?->currentAccessToken();
+
+        if ($accessToken instanceof PersonalAccessToken && $accessToken->expires_at !== null) {
+            $expiresAt = $accessToken->expires_at;
+        } elseif ($request->hasSession() && $request->session()->has('auth_absolute_expires_at')) {
+            $expiresAt = now()->setTimestamp((int) $request->session()->get('auth_absolute_expires_at'));
+        }
+
+        $payload = [
             'valid' => true,
             'usuario' => $this->userPayload($request->user()),
-        ]);
+        ];
+
+        if ($expiresAt !== null) {
+            $payload['expires_in'] = max(0, $expiresAt->getTimestamp() - now()->getTimestamp());
+            $payload['expires_at'] = $expiresAt->toISOString();
+        }
+
+        return response()->json($payload);
     }
 
     public function logout(Request $request): JsonResponse
