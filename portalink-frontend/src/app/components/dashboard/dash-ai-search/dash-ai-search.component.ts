@@ -29,42 +29,39 @@ const TAB_LABELS: Record<string, string> = {
   standalone: true,
   imports: [CommonModule, FormsModule, RouterModule],
   template: `
-    <header class="flex-shrink-0 flex items-center justify-between px-3.5 sm:px-5 md:px-7 border-b relative z-30 transition-all duration-300 gap-2 sm:gap-3"
+    <header class="flex-shrink-0 flex items-center justify-between px-3.5 sm:px-6 border-b relative z-30 transition-all duration-300 gap-2 sm:gap-4"
             [style.padding-top]="isMobileScreen ? 'calc(env(safe-area-inset-top, 0px) + 0.45rem)' : null"
             [ngClass]="[
-              theme === 'dark' ? 'bg-[#0a0a0a]/95 backdrop-blur-xl border-[#1a1a1a]' : 'bg-white/95 backdrop-blur-xl border-neutral-200',
-              activeTab === 'library' && isNotesView ? 'py-2.5 sm:py-3 min-h-[66px] sm:min-h-[64px]' : 'py-3.5 sm:py-3.5 min-h-[62px] sm:min-h-[56px]'
+              theme === 'dark' ? 'bg-[#0a0a0a]/90 backdrop-blur-xl border-white/[0.08]' : 'bg-white/90 backdrop-blur-xl border-neutral-200/80',
+              activeTab === 'library' && isNotesView ? 'py-2.5 min-h-[62px] sm:min-h-[64px]' : 'py-2.5 sm:py-3 min-h-[60px] sm:min-h-[64px]'
             ]">
 
       <!-- ═══════════════════════ LEFT: IDENTITY / BREADCRUMB / LIBRARY TABS ═══════════════════════ -->
-      <div class="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
+      <div class="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
         
         <!-- Sidebar Toggle (Hamburguesa) -->
         <button (click)="toggleSidebar.emit()"
                 class="w-9 h-9 rounded-xl border transition-all duration-200 cursor-pointer flex items-center justify-center shrink-0 active:scale-95"
                 [ngClass]="theme === 'dark'
-                  ? 'bg-[#121215] border-[#222226] text-neutral-300 hover:text-white hover:border-neutral-700'
-                  : 'bg-neutral-50 border-neutral-200/90 text-neutral-700 hover:text-black hover:bg-neutral-100'"
+                  ? 'bg-white/[0.03] border-white/[0.08] text-neutral-300 hover:text-white hover:bg-white/[0.07] hover:border-white/[0.16]'
+                  : 'bg-neutral-50/80 border-neutral-200/90 text-neutral-700 hover:text-black hover:bg-neutral-100 hover:border-neutral-300'"
                 title="Alternar menú lateral">
-          <svg class="w-4 h-4 sm:w-[18px] sm:h-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+          <svg class="w-4 h-4 sm:w-[18px] sm:h-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
           </svg>
         </button>
 
         <!-- A. Standard Breadcrumb (Non-Rotbot Tabs & Non-Notes-View) -->
         <ng-container *ngIf="activeTab !== 'rotbot' && !(activeTab === 'library' && isNotesView)">
-          <div class="h-4 w-px hidden sm:block shrink-0" [ngClass]="theme === 'dark' ? 'bg-neutral-800' : 'bg-neutral-200'"></div>
-          <div class="flex items-center gap-2 min-w-0">
-            <span class="text-[11px] font-headline font-semibold uppercase tracking-[0.14em] hidden sm:inline-block"
+          <div class="h-4 w-px hidden sm:block shrink-0" [ngClass]="theme === 'dark' ? 'bg-white/[0.1]' : 'bg-neutral-200'"></div>
+          <nav class="flex items-center gap-2 min-w-0" aria-label="Ubicación actual">
+            <span class="text-[11px] font-headline font-medium uppercase tracking-[0.14em] hidden sm:inline-block"
                   [ngClass]="theme === 'dark' ? 'text-neutral-500' : 'text-neutral-400'">Consola</span>
-            <span class="text-xs opacity-30 hidden sm:inline-block"
+            <span class="text-xs opacity-35 hidden sm:inline-block select-none"
                   [ngClass]="theme === 'dark' ? 'text-neutral-500' : 'text-neutral-400'">/</span>
-            <div class="inline-flex items-center gap-2 min-w-0">
-              <span class="w-1.5 h-1.5 rounded-full bg-red-500 shrink-0"></span>
-              <span class="text-xs sm:text-[13px] font-headline font-extrabold uppercase tracking-wider truncate"
-                    [ngClass]="theme === 'dark' ? 'text-white' : 'text-neutral-950'">{{ currentLabel }}</span>
-            </div>
-          </div>
+            <span class="text-[13px] sm:text-sm font-headline font-bold tracking-tight truncate"
+                  [ngClass]="theme === 'dark' ? 'text-white' : 'text-neutral-950'">{{ currentLabel }}</span>
+          </nav>
         </ng-container>
 
         <!-- B. Rotbot English Coach Identity in Top Header -->
@@ -110,9 +107,8 @@ const TAB_LABELS: Record<string, string> = {
             </button>
             <span *ngIf="selectedFolder$ | async" class="opacity-30">/</span>
             <span *ngIf="(selectedNotebook$ | async) as notebook"
-                  class="font-extrabold truncate max-w-[200px] inline-flex items-center gap-2 px-2.5 py-1 rounded-full border text-[11.5px]"
-                  [ngClass]="theme === 'dark' ? 'bg-[#121215] border-[#222226] text-white' : 'bg-neutral-50 border-neutral-200/90 text-neutral-950'">
-              <span class="w-2 h-2 rounded-full shrink-0 bg-red-500"></span>
+                  class="font-semibold truncate max-w-[200px] inline-flex items-center px-2.5 py-1 rounded-lg border text-[11.5px]"
+                  [ngClass]="theme === 'dark' ? 'bg-white/[0.04] border-white/[0.08] text-white' : 'bg-neutral-50 border-neutral-200/90 text-neutral-950'">
               <span class="truncate">{{ notebook.title }}</span>
             </span>
           </div>
@@ -123,20 +119,18 @@ const TAB_LABELS: Record<string, string> = {
                     (click)="libraryService.triggerBreadcrumb('folder')"
                     title="Volver a los cuadernos"
                     class="w-7 h-7 -ml-1 rounded-xl border flex items-center justify-center transition-all cursor-pointer shrink-0 active:scale-90"
-                    [ngClass]="theme === 'dark' ? 'border-neutral-800 bg-neutral-900/80 text-neutral-300 active:bg-neutral-800' : 'border-neutral-200 bg-neutral-100 text-neutral-700 active:bg-neutral-200'">
-              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                    [ngClass]="theme === 'dark' ? 'border-white/[0.08] bg-white/[0.03] text-neutral-300 active:bg-white/[0.08]' : 'border-neutral-200 bg-neutral-100 text-neutral-700 active:bg-neutral-200'">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
               </svg>
             </button>
             <ng-container *ngIf="(selectedNotebook$ | async) as notebook; else defaultNotesMobileTitle">
-              <span class="w-2.5 h-2.5 rounded-full shrink-0 bg-red-500"></span>
-              <span class="font-headline font-bold text-xs tracking-tight truncate max-w-[120px]"
+              <span class="font-headline font-bold text-xs tracking-tight truncate max-w-[140px]"
                     [ngClass]="theme === 'dark' ? 'text-white' : 'text-neutral-900'">
                 {{ notebook.title }}
               </span>
             </ng-container>
             <ng-template #defaultNotesMobileTitle>
-              <span class="w-2 h-2 rounded-full shrink-0 bg-red-500"></span>
               <span class="font-headline font-bold text-xs tracking-tight truncate"
                     [ngClass]="theme === 'dark' ? 'text-white' : 'text-neutral-900'">
                 Apuntes
@@ -154,17 +148,15 @@ const TAB_LABELS: Record<string, string> = {
         <!-- A. Non-Rotbot & Non-Notes Action: Ver Sitio en Vivo -->
         <ng-container *ngIf="activeTab !== 'rotbot' && !(activeTab === 'library' && isNotesView)">
           <a routerLink="/"
-             class="group/site inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-headline font-bold tracking-tight border transition-all duration-200"
+             class="group/site h-9 inline-flex items-center gap-1.5 px-3 sm:px-3.5 rounded-xl text-xs font-headline font-semibold tracking-tight border transition-all duration-200 active:scale-[0.98]"
              [ngClass]="theme === 'dark'
-               ? 'bg-[#121215] border-[#222226] text-neutral-200 hover:text-white hover:border-neutral-600'
-               : 'bg-[#09090b] border-[#09090b] text-white hover:bg-neutral-800 shadow-2xs force-white'"
+               ? 'bg-white/[0.06] border-white/[0.12] text-white hover:bg-white/[0.12] hover:border-white/[0.22]'
+               : 'bg-neutral-950 border-neutral-950 text-white hover:bg-neutral-800 force-white'"
              title="Abrir sitio web público">
-            <span class="relative flex h-2 w-2 shrink-0">
-              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
-              <span class="relative inline-flex rounded-full h-2 w-2 bg-red-500"></span>
-            </span>
             <span class="hidden sm:inline">Ver sitio</span>
-            <span class="material-symbols-rounded transition-transform duration-200 group-hover/site:translate-x-0.5 group-hover/site:-translate-y-0.5" style="font-size: 14px; opacity: 0.85;">open_in_new</span>
+            <svg class="w-3.5 h-3.5 opacity-85 transition-transform duration-200 group-hover/site:translate-x-0.5 group-hover/site:-translate-y-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
+            </svg>
           </a>
         </ng-container>
 
@@ -536,50 +528,59 @@ const TAB_LABELS: Record<string, string> = {
           </div>
         </ng-container>
 
-        <!-- Tiempo de Sesión en Vivo (Reemplaza Sistema Activo) -->
+        <!-- Tiempo de Sesión en Vivo -->
         <div *ngIf="!(activeTab === 'library' && isNotesView)"
-             class="hidden md:inline-flex items-center gap-2 px-3 py-1.5 rounded-full border text-xs font-headline transition-colors select-none"
+             class="hidden md:inline-flex h-9 items-center gap-2 px-3 rounded-xl border text-xs font-headline transition-colors select-none"
              [ngClass]="((sessionTimeLeft$ | async) || 0) > 0 && ((sessionTimeLeft$ | async) || 0) < 900
-               ? (theme === 'dark' ? 'bg-red-950/30 border-red-500/30 text-red-300' : 'bg-red-50 border-red-200 text-red-700')
-               : (theme === 'dark' ? 'bg-[#121215] border-[#222226] text-neutral-300' : 'bg-neutral-50 border-neutral-200/90 text-neutral-700')"
+               ? (theme === 'dark' ? 'bg-red-950/25 border-red-500/35 text-red-300' : 'bg-red-50/80 border-red-200 text-red-700')
+               : (theme === 'dark' ? 'bg-white/[0.03] border-white/[0.08] text-neutral-400' : 'bg-neutral-50/80 border-neutral-200/90 text-neutral-600')"
              title="Tiempo restante de sesión activa">
-          <span class="w-2 h-2 rounded-full shrink-0"
-                [ngClass]="((sessionTimeLeft$ | async) || 0) > 0 && ((sessionTimeLeft$ | async) || 0) < 900 ? 'bg-red-500 animate-ping' : 'bg-emerald-500 animate-pulse'"></span>
-          <span class="text-[10.5px] font-semibold uppercase tracking-wider opacity-60">Sesión</span>
-          <span class="font-mono font-bold text-[11.5px] tabular-nums tracking-tight"
-                [ngClass]="theme === 'dark' ? 'text-white' : 'text-neutral-950'">
+          <svg class="w-3.5 h-3.5 shrink-0 opacity-70" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z" />
+          </svg>
+          <span class="text-[10.5px] font-medium uppercase tracking-[0.08em] opacity-75">Sesión</span>
+          <span class="font-mono font-semibold text-[11.5px] tabular-nums tracking-tight"
+                [ngClass]="((sessionTimeLeft$ | async) || 0) > 0 && ((sessionTimeLeft$ | async) || 0) < 900
+                  ? ''
+                  : (theme === 'dark' ? 'text-white' : 'text-neutral-950')">
             {{ formatSessionTime((sessionTimeLeft$ | async) || 0) }}
           </span>
         </div>
 
-        <!-- User Chip Minimalista -->
+        <!-- Separador sutil entre utilidades y cuenta -->
         <div *ngIf="!(activeTab === 'library' && isNotesView)"
-             (click)="tabChange.emit('config')"
-             title="Configuración de usuario"
-             class="hidden sm:inline-flex items-center gap-2.5 pl-1.5 pr-3.5 py-1 rounded-full border cursor-pointer transition-all duration-200 group/chip"
-             [ngClass]="theme === 'dark'
-               ? 'bg-[#121215] border-[#222226] hover:border-neutral-600 text-neutral-200 hover:text-white'
-               : 'bg-white border-neutral-200/90 hover:border-neutral-400 text-neutral-900 shadow-2xs'">
-          <div class="relative w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-headline font-extrabold shrink-0"
-               [ngClass]="theme === 'dark' ? 'bg-white text-black' : 'bg-[#09090b] text-white force-white'">
-            <span>{{ userInitials }}</span>
-          </div>
-          <span class="text-xs font-headline font-bold truncate max-w-[130px] tracking-tight">{{ userName }}</span>
-        </div>
+             class="hidden sm:block h-4 w-px mx-0.5 shrink-0"
+             [ngClass]="theme === 'dark' ? 'bg-white/[0.1]' : 'bg-neutral-200'"></div>
+
+        <!-- User Chip Minimalista -->
+        <button *ngIf="!(activeTab === 'library' && isNotesView)"
+                type="button"
+                (click)="tabChange.emit('config')"
+                title="Configuración de usuario"
+                class="hidden sm:inline-flex h-9 items-center gap-2.5 pl-1.5 pr-3 rounded-xl border cursor-pointer transition-all duration-200 active:scale-[0.98]"
+                [ngClass]="theme === 'dark'
+                  ? 'bg-white/[0.03] border-white/[0.08] hover:bg-white/[0.07] hover:border-white/[0.16] text-neutral-200 hover:text-white'
+                  : 'bg-white border-neutral-200/90 hover:bg-neutral-50 hover:border-neutral-300 text-neutral-900'">
+          <span class="w-6 h-6 rounded-lg flex items-center justify-center text-[10px] font-headline font-bold tracking-tight shrink-0"
+                [ngClass]="theme === 'dark' ? 'bg-white text-black' : 'bg-neutral-950 text-white force-white'">
+            {{ userInitials }}
+          </span>
+          <span class="text-[12.5px] font-headline font-semibold truncate max-w-[140px] tracking-tight">{{ userName }}</span>
+        </button>
 
         <!-- Theme Toggle Button -->
         <button (click)="themeChange.emit()"
-                class="w-9 h-9 rounded-full flex items-center justify-center border transition-all duration-200 cursor-pointer hover:scale-105 active:scale-95 shrink-0"
+                class="w-9 h-9 rounded-xl flex items-center justify-center border transition-all duration-200 cursor-pointer active:scale-95 shrink-0"
                 [ngClass]="theme === 'dark'
-                  ? 'bg-[#121215] border-[#222226] text-neutral-200 hover:text-white hover:border-neutral-600'
-                  : 'bg-white border-neutral-200/90 text-neutral-700 hover:text-black hover:border-neutral-400 shadow-2xs'"
+                  ? 'bg-white/[0.03] border-white/[0.08] text-neutral-300 hover:text-white hover:bg-white/[0.07] hover:border-white/[0.16]'
+                  : 'bg-white border-neutral-200/90 text-neutral-700 hover:text-black hover:bg-neutral-50 hover:border-neutral-300'"
                 title="Cambiar tema">
           <!-- Moon Icon (Light Mode) -->
-          <svg *ngIf="theme === 'light'" class="w-4 h-4 text-neutral-800" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <svg *ngIf="theme === 'light'" class="w-4 h-4 text-neutral-800" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
             <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
           </svg>
           <!-- Sun Icon (Dark Mode) -->
-          <svg *ngIf="theme === 'dark'" class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <svg *ngIf="theme === 'dark'" class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
             <circle cx="12" cy="12" r="5"></circle>
             <line x1="12" y1="1" x2="12" y2="3"></line>
             <line x1="12" y1="21" x2="12" y2="23"></line>
