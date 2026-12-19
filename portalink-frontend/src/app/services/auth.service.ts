@@ -293,9 +293,18 @@ export class AuthService {
     }
   }
 
+  /** Checks whether token is a Laravel Sanctum opaque personal access token (e.g. "12|abc...") */
+  private isSanctumToken(token: string): boolean {
+    return /^\d+\|[A-Za-z0-9]+$/.test(token.trim());
+  }
+
   isTokenExpired(rawToken?: string | null): boolean {
     const token = rawToken !== undefined ? rawToken : this.getRawToken();
     if (!token) return true;
+    // Laravel Sanctum tokens are opaque (no client-side JWT exp); expiration is enforced server-side (401)
+    if (this.isSanctumToken(token)) {
+      return false;
+    }
     const exp = this.getTokenExpiry(token);
     if (!exp) return true;
     const now = Math.floor(Date.now() / 1000);

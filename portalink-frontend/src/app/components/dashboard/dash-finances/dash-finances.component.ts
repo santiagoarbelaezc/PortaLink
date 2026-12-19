@@ -1687,17 +1687,78 @@ export class DashFinancesComponent implements OnInit, OnChanges, OnDestroy {
       this.safeDetectChanges();
     }
   }
-  async deleteClient(id: string) {
-    if (confirm('¿Eliminar este cliente?')) {
-      try {
+  // Modal de confirmación de eliminación (Clientes, Servicios, Cuentas de Cobro)
+  deleteConfirmModal: {
+    type: 'client' | 'service' | 'invoice';
+    id: string;
+    badge: string;
+    title: string;
+    itemName: string;
+    itemMeta: string;
+    warning: string;
+    error: string | null;
+  } | null = null;
+  isDeletingItem = false;
+
+  deleteClient(id: string) {
+    const client = this.clients.find(c => String(c.id) === String(id));
+    const metaParts = [client?.company, client?.email].filter(Boolean);
+    this.deleteConfirmModal = {
+      type: 'client',
+      id,
+      badge: 'Cliente',
+      title: 'Eliminar Cliente',
+      itemName: client?.name || 'Cliente seleccionado',
+      itemMeta: metaParts.join(' · ') || 'Directorio de clientes',
+      warning: 'Esta acción eliminará el cliente del directorio. Si tiene cuentas de cobro asociadas, no se podrá eliminar.',
+      error: null
+    };
+    this.safeDetectChanges();
+  }
+
+  closeDeleteConfirmModal() {
+    if (this.isDeletingItem) return;
+    this.deleteConfirmModal = null;
+    this.safeDetectChanges();
+  }
+
+  async confirmDeleteItem() {
+    if (!this.deleteConfirmModal || this.isDeletingItem) return;
+    const { type, id } = this.deleteConfirmModal;
+    this.isDeletingItem = true;
+    this.deleteConfirmModal.error = null;
+    this.safeDetectChanges();
+
+    try {
+      if (type === 'client') {
         await firstValueFrom(this.financeService.deleteClient(id));
+        this.deleteConfirmModal = null;
         this.refresh();
         this.showGadget('¡Cliente eliminado con éxito!', 'delete');
-      } catch (e) {
-        alert('Error al eliminar cliente. Puede tener facturas asociadas.');
-      } finally {
-        this.safeDetectChanges();
+      } else if (type === 'service') {
+        await firstValueFrom(this.financeService.deleteService(id));
+        this.deleteConfirmModal = null;
+        this.refresh();
+        this.showGadget('¡Servicio eliminado con éxito!', 'delete');
+      } else if (type === 'invoice') {
+        await firstValueFrom(this.financeService.deleteInvoice(id));
+        this.deleteConfirmModal = null;
+        this.refresh();
+        this.showGadget('¡Cuenta de cobro eliminada con éxito!', 'delete');
       }
+    } catch (e: any) {
+      console.error(e);
+      if (this.deleteConfirmModal) {
+        const fallbackMsg = type === 'client'
+          ? 'No se pudo eliminar el cliente. Puede tener cuentas de cobro asociadas.'
+          : type === 'service'
+            ? 'No se pudo eliminar el servicio. Intenta nuevamente.'
+            : 'No se pudo eliminar la cuenta de cobro. Intenta nuevamente.';
+        this.deleteConfirmModal.error = e?.error?.message || fallbackMsg;
+      }
+    } finally {
+      this.isDeletingItem = false;
+      this.safeDetectChanges();
     }
   }
   getClientInvoiceCount(id?: string) {
@@ -1746,18 +1807,20 @@ export class DashFinancesComponent implements OnInit, OnChanges, OnDestroy {
       this.safeDetectChanges();
     }
   }
-  async deleteService(id: string) {
-    if (confirm('¿Eliminar este servicio?')) {
-      try {
-        await firstValueFrom(this.financeService.deleteService(id));
-        this.refresh();
-        this.showGadget('¡Servicio eliminado con éxito!', 'delete');
-      } catch (e) {
-        alert('Error al eliminar servicio');
-      } finally {
-        this.safeDetectChanges();
-      }
-    }
+  deleteService(id: string) {
+    const service = this.allServices.find(s => String(s.id) === String(id));
+    const isProp = service ? this.isAcquisition(service) : false;
+    this.deleteConfirmModal = {
+      type: 'service',
+      id,
+      badge: isProp ? 'Propuesta Comercial' : 'Servicio',
+      title: isProp ? 'Eliminar Propuesta Comercial' : 'Eliminar Servicio',
+      itemName: service ? this.getCleanServiceName(service.name) : 'Servicio seleccionado',
+      itemMeta: service ? this.formatCOPDisplay(service.unitPrice) : 'Catálogo de servicios',
+      warning: 'Se eliminará permanentemente de tu catálogo. Las cuentas de cobro ya emitidas conservarán su registro histórico.',
+      error: null
+    };
+    this.safeDetectChanges();
   }
 
   // ─── INVOICES ──────────────────────────────
@@ -1926,19 +1989,22 @@ export class DashFinancesComponent implements OnInit, OnChanges, OnDestroy {
       this.safeDetectChanges();
     }
   }
-  async deleteInvoice(id: string) {
-    if (confirm('¿Estás seguro de que deseas eliminar esta cuenta de cobro?')) {
-      try {
-        await firstValueFrom(this.financeService.deleteInvoice(id));
-        this.refresh();
-        this.showGadget('¡Cuenta de cobro eliminada con éxito!', 'delete');
-      } catch (e) {
-        console.error(e);
-        alert('Error al eliminar la cuenta de cobro.');
-      } finally {
-        this.safeDetectChanges();
-      }
-    }
+  deleteInvoice(id: string) {
+    const inv = this.invoices.find(i => String(i.id) === String(id));
+    const clientName = inv ? (inv.clientName || this.clients.find(c => String(c.id) === String(inv.clientId))?.name || '') : '';
+    const amountText = inv ? this.formatCOPDisplay(inv.total_amount ?? inv.total ?? 0) : '';
+    const metaParts = [clientName, amountText].filter(Boolean);
+    this.deleteConfirmModal = {
+      type: 'invoice',
+      id,
+      badge: 'Cuenta de Cobro',
+      title: 'Eliminar Cuenta de Cobro',
+      itemName: inv ? (inv.invoice_number || inv.title || 'Cuenta de cobro') : 'Cuenta de cobro seleccionada',
+      itemMeta: metaParts.join(' · ') || 'Facturación',
+      warning: 'Esta acción es irreversible y eliminará la cuenta de cobro junto con sus ítems y registros de pago asociados.',
+      error: null
+    };
+    this.safeDetectChanges();
   }
   async onStatusChange(inv: Invoice) {
     if (inv.status === 'Pagada') {

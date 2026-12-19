@@ -705,14 +705,14 @@
     </div>
 
     <!-- 🎠 VISTA 1: DOS CARRUSELES MINIMALISTAS DE TARJETAS ALTAS (MÁX. 6 CARPETAS POR CARRUSEL) -->
-    <div *ngIf="folderViewLayout === 'grid' && displayedFolders.length > 0" class="space-y-6">
+    <div *ngIf="folderViewLayout === 'grid' && displayedFolders.length > 0" class="space-y-2 w-full max-w-full min-w-0">
 
       <!-- ════════════════════════════════════════
            CARRUSEL 01 (CARPETAS 01 A 06 - MÁX. 6)
       ════════════════════════════════════════ -->
-      <div class="relative">
+      <div class="relative w-full max-w-full min-w-0">
         <div #foldersCarousel1 (wheel)="onCarouselWheel($event)"
-          class="library-carousel-track flex items-stretch gap-5 overflow-x-auto overflow-y-hidden snap-x snap-mandatory pt-2 pb-4 px-0.5">
+          class="library-carousel-track w-full max-w-full flex items-stretch gap-5 overflow-x-auto overflow-y-hidden snap-x snap-mandatory pt-2 pb-2 px-2 scroll-px-2">
 
           <!-- TARJETA ALTA (CARRUSEL 1) -->
           <div *ngFor="let folder of firstCarouselFolders; let i = index" (click)="selectFolder(folder)"
@@ -906,7 +906,7 @@
       <!-- ════════════════════════════════════════
            CARRUSEL 02 (CARPETAS 07 A 12 - MÁX. 6)
       ════════════════════════════════════════ -->
-      <div class="space-y-2 pt-2">
+      <div class="space-y-1 pt-0">
         <!-- Flechas de navegación del carrusel 2 -->
         <div *ngIf="secondCarouselFolders.length > 0" class="flex items-center justify-end gap-1.5 text-xs">
           <button type="button" (click)="scrollFoldersCarousel('left', 2)" title="Desplazar a la izquierda"
@@ -931,7 +931,7 @@
 
         <!-- Track Carrusel 02 -->
         <div #foldersCarousel2 (wheel)="onCarouselWheel($event)"
-          class="library-carousel-track flex items-stretch gap-5 overflow-x-auto overflow-y-hidden snap-x snap-mandatory pt-2 pb-5 px-0.5">
+          class="library-carousel-track w-full max-w-full flex items-stretch gap-5 overflow-x-auto overflow-y-hidden snap-x snap-mandatory pt-1 pb-4 px-2 scroll-px-2">
 
           <!-- TARJETA ALTA (CARRUSEL 2) -->
           <div *ngFor="let folder of secondCarouselFolders; let i = index" (click)="selectFolder(folder)"

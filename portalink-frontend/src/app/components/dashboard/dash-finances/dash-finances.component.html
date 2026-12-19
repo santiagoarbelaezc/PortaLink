@@ -2927,6 +2927,110 @@
         </button>
       </div>
 
+      <!-- ═══════════════════════ MODAL DE CONFIRMACIÓN DE ELIMINACIÓN (CLIENTES, SERVICIOS, CUENTAS DE COBRO) ═══════════════════════ -->
+      <div *ngIf="deleteConfirmModal" appTeleportToBody
+           (click)="closeDeleteConfirmModal()"
+           class="fixed inset-0 z-[9999] bg-black/65 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fadeIn">
+        <div (click)="$event.stopPropagation()"
+             class="modal-enter relative w-full sm:max-w-md rounded-t-[28px] sm:rounded-[24px] border overflow-hidden shadow-2xl"
+             [ngClass]="isDark ? 'bg-[#111114] border-neutral-800 text-white' : 'bg-white border-neutral-200 text-neutral-900'">
+
+          <!-- Acento superior destructivo -->
+          <div class="h-[3px] w-full bg-gradient-to-r from-red-600 via-red-500 to-rose-500"></div>
+
+          <!-- Handle móvil -->
+          <div class="sm:hidden flex justify-center pt-2.5">
+            <span class="w-10 h-1 rounded-full" [ngClass]="isDark ? 'bg-neutral-700' : 'bg-neutral-300'"></span>
+          </div>
+
+          <div class="p-5 sm:p-6 space-y-5">
+            <!-- Header con ícono destructivo y cierre -->
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-3.5 min-w-0">
+                <div class="w-11 h-11 rounded-2xl border flex items-center justify-center shrink-0"
+                     [ngClass]="isDark ? 'bg-red-950/50 border-red-500/30 text-red-400' : 'bg-red-50 border-red-200 text-red-600'">
+                  <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                          d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
+                  </svg>
+                </div>
+                <div class="min-w-0">
+                  <span class="inline-block text-[10px] font-mono font-bold uppercase tracking-widest px-2 py-0.5 rounded-md mb-1"
+                        [ngClass]="isDark ? 'bg-red-950/60 text-red-400 border border-red-500/25' : 'bg-red-50 text-red-600 border border-red-200'">
+                    {{ deleteConfirmModal.badge }}
+                  </span>
+                  <h3 class="text-base sm:text-lg font-headline font-bold tracking-tight m-0 leading-snug"
+                      [ngClass]="isDark ? 'text-white' : 'text-neutral-950'">
+                    {{ deleteConfirmModal.title }}
+                  </h3>
+                </div>
+              </div>
+
+              <button type="button" (click)="closeDeleteConfirmModal()" [disabled]="isDeletingItem"
+                      class="w-8 h-8 rounded-xl border flex items-center justify-center transition-colors cursor-pointer disabled:opacity-40 shrink-0"
+                      [ngClass]="isDark ? 'border-neutral-800 bg-neutral-900 text-neutral-400 hover:text-white' : 'border-neutral-200 bg-neutral-50 text-neutral-500 hover:text-black'"
+                      title="Cerrar">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+
+            <!-- Tarjeta del elemento a eliminar -->
+            <div class="rounded-2xl border p-4 space-y-1"
+                 [ngClass]="isDark ? 'bg-[#17171c] border-neutral-800' : 'bg-neutral-50 border-neutral-200'">
+              <p class="text-[10px] font-mono uppercase tracking-widest m-0"
+                 [ngClass]="isDark ? 'text-neutral-500' : 'text-neutral-400'">
+                Registro seleccionado
+              </p>
+              <p class="text-sm sm:text-base font-headline font-bold m-0 truncate"
+                 [ngClass]="isDark ? 'text-white' : 'text-neutral-950'">
+                {{ deleteConfirmModal.itemName }}
+              </p>
+              <p *ngIf="deleteConfirmModal.itemMeta" class="text-xs font-sans m-0 truncate"
+                 [ngClass]="isDark ? 'text-neutral-400' : 'text-neutral-600'">
+                {{ deleteConfirmModal.itemMeta }}
+              </p>
+            </div>
+
+            <!-- Advertencia -->
+            <p class="text-xs sm:text-[13px] font-sans leading-relaxed m-0"
+               [ngClass]="isDark ? 'text-neutral-400' : 'text-neutral-600'">
+              {{ deleteConfirmModal.warning }}
+            </p>
+
+            <!-- Error en línea si la API rechaza la eliminación -->
+            <div *ngIf="deleteConfirmModal.error"
+                 class="rounded-xl border px-3.5 py-2.5 text-xs font-medium flex items-start gap-2"
+                 [ngClass]="isDark ? 'bg-red-950/40 border-red-500/35 text-red-300' : 'bg-red-50 border-red-200 text-red-700'">
+              <svg class="w-4 h-4 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+              </svg>
+              <span>{{ deleteConfirmModal.error }}</span>
+            </div>
+
+            <!-- Botones de acción -->
+            <div class="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2.5 pt-2 border-t"
+                 [ngClass]="isDark ? 'border-neutral-800/80' : 'border-neutral-200/80'">
+              <button type="button" (click)="closeDeleteConfirmModal()" [disabled]="isDeletingItem"
+                      class="w-full sm:w-auto px-5 py-2.5 rounded-xl text-xs font-headline font-bold uppercase tracking-wider border transition-colors cursor-pointer disabled:opacity-40"
+                      [ngClass]="isDark ? 'border-neutral-800 bg-neutral-900 text-neutral-300 hover:text-white hover:border-neutral-700' : 'border-neutral-300 bg-white text-neutral-700 hover:text-black hover:bg-neutral-50'">
+                Cancelar
+              </button>
+              <button type="button" (click)="confirmDeleteItem()" [disabled]="isDeletingItem"
+                      class="w-full sm:w-auto px-5 py-2.5 rounded-xl text-xs font-headline font-bold uppercase tracking-wider bg-red-600 hover:bg-red-700 text-white shadow-md transition-all active:scale-95 cursor-pointer disabled:opacity-60 inline-flex items-center justify-center gap-2 border-none"
+                      style="background-color: #dc2626 !important; color: #ffffff !important;">
+                <span *ngIf="isDeletingItem" class="w-3.5 h-3.5 border-2 border-white/40 border-t-white rounded-full animate-spin"></span>
+                <svg *ngIf="!isDeletingItem" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" style="color: #ffffff !important; stroke: #ffffff !important;">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                </svg>
+                <span style="color: #ffffff !important;">{{ isDeletingItem ? 'Eliminando...' : 'Sí, eliminar' }}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
     </div>
     </ng-container>
 
