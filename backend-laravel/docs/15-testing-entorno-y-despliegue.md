@@ -18,6 +18,7 @@ La suite de pruebas en `backend-laravel/tests/` ejecuta contra SQLite en memoria
 | `CommandCenterTest.php` | Consultas texto/audio, actividad reciente, radar y sugerencias |
 | `IntegrationMediaTest.php` | Subida firmada a Cloudinary, TTS ElevenLabs y STT Whisper/Gemini |
 | `SystemConfigTest.php` | Lectura/escritura de `system_settings` restringida a administradores |
+| `SecurityHardeningTest.php` | Encabezados globales de seguridad, CORS, política de contraseñas, cascada de borrado y cuotas TTS |
 
 ### Pruebas Unitarias (`tests/Unit/`)
 
@@ -59,3 +60,14 @@ php artisan test
 ### Plan de Reversión (Rollback)
 - Dado que ninguna migración de `backend-laravel/` elimina tablas ni columnas usadas por `backend-php/`, el rollback inmediato consiste únicamente en **reapuntar el gateway (`api-gateway/`) de vuelta a `backend-php/index.php`**.
 - **Nota**: si durante la ventana en Laravel se crearon registros cifrados con `FINv1:` o imágenes privadas en `storage/app/private/library/`, estos requieren `backend-laravel/` para ser descifrados.
+
+## 4. Pipeline CI/CD Activo en Producción (Hostinger + GitHub Actions)
+
+El cutover de `backend-php/` a `backend-laravel/` se encuentra activo en `.github/workflows/deploy-backend.yml`:
+
+- **Compatibilidad PHP 8.3:** `composer.json` fija `"config": { "platform": { "php": "8.3.0" } }` para mantener `composer.lock` compatible con Hostinger (`PHP 8.3.x`), bloqueando dependencias `symfony/*` en `v7.4.x`.
+- **Gate de Pruebas CI:** antes de desplegar, GitHub Actions ejecuta `composer install` y la suite completa de `php artisan test` (67 pruebas / 488+ aserciones). Si alguna falla, el despliegue se cancela.
+- **Despliegue fuera de `public_html`:** sincroniza `backend-laravel/` hacia `./backend-laravel-portalink/` mediante `rsync` sobre SSH y despliega el puente `api-gateway/` (`index.php` + `.htaccess`) dentro de `./public_html/api-gateway/`.
+- **Secretos de GitHub requeridos:** `SSH_HOST`, `SSH_PORT`, `SSH_USER`, `SSH_PASSWORD` y `LARAVEL_ENV` (archivo `.env` de producción inyectado de forma segura sin commitear credenciales).
+- **Post-despliegue y Health Check:** ejecuta `php artisan migrate --force`, reconstruye cachés (`config:cache`, `route:cache`) y verifica `https://colchonesdistricol.com/api-gateway/health`.
+- **Entorno local Windows:** `start-backend.bat` inicia `php artisan serve --port=8081` sobre `backend-laravel/` (conservando `start-backend-php.bat` como respaldo legado).
