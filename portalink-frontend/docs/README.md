@@ -1,0 +1,23 @@
+# Documentación del Frontend — PortaLink (`portalink-frontend`)
+
+Índice técnico completo de la aplicación SPA construida en **Angular 21**, **TypeScript 5.9** y **Tailwind CSS 3.4**.
+
+## Guías Disponibles
+
+| # | Documento | Contenido |
+|---|---|---|
+| 01 | [Arquitectura del Frontend](./01-arquitectura-frontend.md) | Stack tecnológico, estructura de directorios, diagrama de capas y scripts |
+| 02 | [Enrutamiento, Guards e Interceptores](./02-enrutamiento-guards-interceptores.md) | Tabla de rutas lazy-loaded, `authGuard` por rol y `authInterceptor` |
+| 03 | [Autenticación y Temporizador de Sesión](./03-autenticacion-y-temporizador-sesion.md) | Tokens opacos Laravel Sanctum, sync vía `/auth/verify` y `SessionTimerService` |
+| 04 | [Páginas Públicas y CV Digital](./04-paginas-publicas-y-cv.md) | Portafolio de proyectos, CV interactiva, `/links`, planes y footer |
+| 05 | [Sistema de Diseño y Temas](./05-sistema-diseno-y-temas.md) | Estética monocromática, modo claro/oscuro y diseño responsive |
+| 06 | [Dashboard Administrativo](./06-dashboard-administrativo.md) | Shell `/admin`, sidebar, barra superior contextual y mapa de módulos |
+| 07 | [Módulo de Finanzas UI](./07-modulo-finanzas-ui.md) | Resumen, clientes, servicios, cuentas de cobro, PDF y modales seguros |
+| 08 | [Módulo de Biblioteca UI](./08-modulo-biblioteca-ui.md) | Carpetas, cuadernos, editor de bloques cifrados y Copiloto IA |
+| 09 | [Itinerario, Rotbot y Perfil](./09-itinerario-rotbot-y-perfil.md) | Calendario, rachas, tutor de voz Rotbot y espacio `/perfil` |
+| 10 | [Capa de Servicios y Estado](./10-capa-servicios-y-estado.md) | Catálogo de los 23 servicios singleton y entornos de ejecución |
+
+## Documentación Relacionada
+
+- **Backend Laravel 12:** [`../../backend-laravel/docs/README.md`](../../backend-laravel/docs/README.md)
+- **Integración Full-Stack:** [`../../documentacion/arquitectura-fullstack-integracion.md`](../../documentacion/arquitectura-fullstack-integracion.md)
