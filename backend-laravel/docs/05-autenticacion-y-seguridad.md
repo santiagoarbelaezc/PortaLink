@@ -66,3 +66,15 @@ sequenceDiagram
 | **Verificación de correo** | Tabla `email_verifications` + `EmailVerificationLink` Notification con expiración y bandera `used` |
 | **Recuperación de contraseña** | Tabla `password_resets` + `PasswordResetLink` Notification de un solo uso |
 | **Hashing de contraseñas** | Bcrypt con `BCRYPT_ROUNDS=12` y cast `'password' => 'hashed'` en `User` |
+
+## 5. Endurecimiento de Seguridad y Sincronización de Sesión
+
+Como resultado de la auditoría de seguridad sobre `backend-laravel/` (validada por `tests/Feature/SecurityHardeningTest.php`), se incorporaron las siguientes protecciones adicionales:
+
+- **Encabezados globales de seguridad (`SecurityHeaders` middleware):** inyecta `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, `Permissions-Policy` y `Strict-Transport-Security` (en HTTPS) en todas las respuestas `/api/*`.
+- **CORS explícito con credenciales (`config/cors.php`):** lista blanca de orígenes configurables (`CORS_ALLOWED_ORIGINS` / `FRONTEND_URL`), bloqueando orígenes desconocidos y habilitando `supports_credentials = true` para Sanctum.
+- **Proxies confiables (`TRUSTED_PROXIES`):** soporte para encabezados `X-Forwarded-*` detrás de balanceadores/Hostinger para resolución precisa de IP en rate limiting.
+- **Política estricta de contraseñas:** longitud mínima de **8 caracteres**, al menos una mayúscula, un dígito y un carácter especial tanto en registro como en cambio/restablecimiento.
+- **Eliminación de usuario en cascada (`AuthController::deleteUser`):** al eliminar una cuenta desde administración se purgan en transacción todos los registros asociados (finanzas, itinerario, sitios, chat, biblioteca cifrada, sesiones y tokens).
+- **Cuotas diarias de voz (`RobotChatController`):** limitación diaria y de longitud máxima en endpoints TTS para prevenir abuso de créditos de proveedores externos.
+- **Sincronización de expiración en `GET /api/auth/verify`:** además de `valid` y `usuario`, devuelve `expires_at` (ISO 8601) y `expires_in` (segundos restantes) tanto para tokens personales Sanctum como para sesiones stateful, permitiendo al frontend (`SessionTimerService`) mostrar la cuenta regresiva real en todo momento.
