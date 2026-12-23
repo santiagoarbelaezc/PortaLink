@@ -20,4 +20,4 @@
 ## Documentación Relacionada
 
 - **Backend Laravel 12:** [`../../backend-laravel/docs/README.md`](../../backend-laravel/docs/README.md)
-- **Integración Full-Stack:** [`../../documentacion/arquitectura-fullstack-integracion.md`](../../documentacion/arquitectura-fullstack-integracion.md)
+- **Integración Full-Stack:** [`../../docs/arquitectura-fullstack-integracion.md`](../../docs/arquitectura-fullstack-integracion.md)
