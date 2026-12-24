@@ -1,7 +1,7 @@
 import { Component, OnInit, OnDestroy, AfterViewInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterModule } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
 import * as AOS from 'aos';
 import { ContactComponent } from '../../components/contact/contact.component';
 import { FooterComponent } from '../../components/footer/footer.component';
@@ -66,6 +66,7 @@ export interface TechCategory {
 export class CvWebComponent implements OnInit, AfterViewInit, OnDestroy {
   portfolioConfigService = inject(PortfolioConfigService);
   private imageOptimizer = inject(ImageOptimizerService);
+  private router = inject(Router);
 
   // Profile (misma imagen principal que el componente Links)
   fullName = 'Santiago Arbeláez Contreras';
@@ -88,12 +89,21 @@ export class CvWebComponent implements OnInit, AfterViewInit, OnDestroy {
   copiedId: string | null = null;
   copiedToast = false;
 
-  // ══════════════════ CARRUSEL DE PROYECTOS (SCROLL MOUSE & DRAG) ══════════════════
+  // ══════════════════ CARRUSEL DE PROYECTOS (SCROLL, DRAG & SWIPE) ══════════════════
   activeProjectIndex = 0;
   private isWheeling = false;
+  private wheelAccumulator = 0;
+  private wheelResetTimer: ReturnType<typeof setTimeout> | null = null;
+
   isDragging = false;
+  isActivelyDragging = false;
+  dragOffsetPx = 0;
   private dragStartX = 0;
-  private dragDeltaX = 0;
+  private dragStartY = 0;
+  private dragStartTime = 0;
+  private dragContainerWidth = 900;
+  private gestureAxis: 'none' | 'horizontal' | 'vertical' = 'none';
+  private suppressNextClick = false;
 
   projects: ProjectItem[] = [
     {
@@ -264,7 +274,12 @@ export class CvWebComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
-  ngOnDestroy(): void { }
+  ngOnDestroy(): void {
+    if (this.wheelResetTimer) {
+      clearTimeout(this.wheelResetTimer);
+      this.wheelResetTimer = null;
+    }
+  }
 
   // ══════════════════ CONTROLES DEL CARRUSEL ══════════════════
   get cardCount(): number {
@@ -277,6 +292,10 @@ export class CvWebComponent implements OnInit, AfterViewInit, OnDestroy {
 
   get formattedTotalProjects(): string {
     return String(this.projects.length).padStart(2, '0');
+  }
+
+  get trackTransform(): string {
+    return `translate3d(calc(-${this.activeProjectIndex * 100}% + ${this.dragOffsetPx}px), 0, 0)`;
   }
 
   nextProject(): void {
@@ -299,58 +318,160 @@ export class CvWebComponent implements OnInit, AfterViewInit, OnDestroy {
     this.activeProjectIndex = index;
   }
 
-  onWheel(event: WheelEvent): void {
-    if (Math.abs(event.deltaY) >= Math.abs(event.deltaX)) {
+  openProjectDetails(project: ProjectItem, event: MouseEvent): void {
+    if (this.suppressNextClick) {
+      event.preventDefault();
+      event.stopPropagation();
       return;
     }
-
-    if (Math.abs(event.deltaX) < 15 || this.isWheeling) return;
-
-    if (event.deltaX > 20 && this.activeProjectIndex < this.projects.length - 1) {
-      event.preventDefault();
-      this.isWheeling = true;
-      this.nextProject();
-      setTimeout(() => { this.isWheeling = false; }, 320);
-    } else if (event.deltaX < -20 && this.activeProjectIndex > 0) {
-      event.preventDefault();
-      this.isWheeling = true;
-      this.prevProject();
-      setTimeout(() => { this.isWheeling = false; }, 320);
+    const target = event.target as HTMLElement | null;
+    if (target?.closest('a, button')) {
+      return;
+    }
+    if (project.detailUrl) {
+      this.router.navigateByUrl(project.detailUrl);
     }
   }
 
+  onCarouselKeydown(event: KeyboardEvent): void {
+    if (event.key === 'ArrowRight') {
+      event.preventDefault();
+      this.nextProject();
+    } else if (event.key === 'ArrowLeft') {
+      event.preventDefault();
+      this.prevProject();
+    }
+  }
+
+  onWheel(event: WheelEvent): void {
+    const horizontalDelta = event.shiftKey && Math.abs(event.deltaY) > Math.abs(event.deltaX)
+      ? event.deltaY
+      : event.deltaX;
+
+    if (!event.shiftKey && Math.abs(event.deltaY) >= Math.abs(event.deltaX)) {
+      return;
+    }
+
+    if (Math.abs(horizontalDelta) < 4) return;
+    event.preventDefault();
+
+    if (this.isWheeling) return;
+
+    this.wheelAccumulator += horizontalDelta;
+    if (this.wheelResetTimer) clearTimeout(this.wheelResetTimer);
+    this.wheelResetTimer = setTimeout(() => {
+      this.wheelAccumulator = 0;
+    }, 180);
+
+    if (Math.abs(this.wheelAccumulator) >= 35) {
+      const goingNext = this.wheelAccumulator > 0;
+      this.wheelAccumulator = 0;
+      this.isWheeling = true;
+
+      if (goingNext) {
+        this.nextProject();
+      } else {
+        this.prevProject();
+      }
+
+      setTimeout(() => {
+        this.isWheeling = false;
+      }, 380);
+    }
+  }
+
+  private applyRubberBand(rawDelta: number): number {
+    const atStart = this.activeProjectIndex === 0 && rawDelta > 0;
+    const atEnd = this.activeProjectIndex === this.projects.length - 1 && rawDelta < 0;
+    return (atStart || atEnd) ? rawDelta * 0.3 : rawDelta;
+  }
+
   onMouseDown(e: MouseEvent): void {
-    if ((e.target as HTMLElement)?.closest('a, button')) return;
+    if (e.button !== 0) return;
+    if ((e.target as HTMLElement)?.closest('button, a[target="_blank"]')) return;
     this.isDragging = true;
+    this.isActivelyDragging = false;
     this.dragStartX = e.clientX;
-    this.dragDeltaX = 0;
+    this.dragStartTime = performance.now();
+    this.dragOffsetPx = 0;
+    this.dragContainerWidth = (e.currentTarget as HTMLElement)?.clientWidth || 900;
   }
 
   onMouseMove(e: MouseEvent): void {
     if (!this.isDragging) return;
-    this.dragDeltaX = e.clientX - this.dragStartX;
+    const rawDelta = e.clientX - this.dragStartX;
+    if (!this.isActivelyDragging && Math.abs(rawDelta) > 6) {
+      this.isActivelyDragging = true;
+    }
+    if (this.isActivelyDragging) {
+      this.dragOffsetPx = this.applyRubberBand(rawDelta);
+    }
   }
 
   onMouseUp(): void {
     if (!this.isDragging) return;
-    this.isDragging = false;
-    if (this.dragDeltaX < -45) {
-      this.nextProject();
-    } else if (this.dragDeltaX > 45) {
-      this.prevProject();
-    }
-    this.dragDeltaX = 0;
+    this.finishDrag(this.dragOffsetPx);
   }
 
-  private touchStartX = 0;
   onTouchStart(e: TouchEvent): void {
-    this.touchStartX = e.touches[0].clientX;
+    if (e.touches.length !== 1) return;
+    this.isDragging = true;
+    this.isActivelyDragging = false;
+    this.gestureAxis = 'none';
+    this.dragStartX = e.touches[0].clientX;
+    this.dragStartY = e.touches[0].clientY;
+    this.dragStartTime = performance.now();
+    this.dragOffsetPx = 0;
+    this.dragContainerWidth = (e.currentTarget as HTMLElement)?.clientWidth || window.innerWidth;
   }
 
-  onTouchEnd(e: TouchEvent): void {
-    const diff = e.changedTouches[0].clientX - this.touchStartX;
-    if (Math.abs(diff) > 40) {
-      if (diff < 0) {
+  onTouchMove(e: TouchEvent): void {
+    if (!this.isDragging || e.touches.length !== 1) return;
+    const dx = e.touches[0].clientX - this.dragStartX;
+    const dy = e.touches[0].clientY - this.dragStartY;
+
+    if (this.gestureAxis === 'none') {
+      if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+      this.gestureAxis = Math.abs(dx) > Math.abs(dy) ? 'horizontal' : 'vertical';
+    }
+
+    if (this.gestureAxis === 'vertical') {
+      return;
+    }
+
+    if (e.cancelable) {
+      e.preventDefault();
+    }
+    this.isActivelyDragging = true;
+    this.dragOffsetPx = this.applyRubberBand(dx);
+  }
+
+  onTouchEnd(): void {
+    if (!this.isDragging) return;
+    const offset = this.gestureAxis === 'horizontal' ? this.dragOffsetPx : 0;
+    this.gestureAxis = 'none';
+    this.finishDrag(offset);
+  }
+
+  private finishDrag(offsetPx: number): void {
+    const elapsed = Math.max(1, performance.now() - this.dragStartTime);
+    const velocity = Math.abs(offsetPx) / elapsed;
+    const distanceThreshold = Math.min(110, Math.max(45, this.dragContainerWidth * 0.14));
+    const wasMoved = this.isActivelyDragging || Math.abs(offsetPx) > 8;
+
+    this.isDragging = false;
+    this.isActivelyDragging = false;
+    this.dragOffsetPx = 0;
+
+    if (wasMoved) {
+      this.suppressNextClick = true;
+      setTimeout(() => {
+        this.suppressNextClick = false;
+      }, 150);
+    }
+
+    if (Math.abs(offsetPx) >= distanceThreshold || (velocity > 0.35 && Math.abs(offsetPx) > 24)) {
+      if (offsetPx < 0) {
         this.nextProject();
       } else {
         this.prevProject();
