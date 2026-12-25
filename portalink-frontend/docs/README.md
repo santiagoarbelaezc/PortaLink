@@ -16,6 +16,15 @@
 | 08 | [Módulo de Biblioteca UI](./08-modulo-biblioteca-ui.md) | Carpetas, cuadernos, editor de bloques cifrados y Copiloto IA |
 | 09 | [Itinerario, Rotbot y Perfil](./09-itinerario-rotbot-y-perfil.md) | Calendario, rachas, tutor de voz Rotbot y espacio `/perfil` |
 | 10 | [Capa de Servicios y Estado](./10-capa-servicios-y-estado.md) | Catálogo de los 23 servicios singleton y entornos de ejecución |
+| 11 | [Diagrama de Componentes y Clases](./11-diagrama-componentes-y-clases.md) | Árbol jerárquico standalone y diagrama de clases Mermaid (Core & Dashboard) |
+| 12 | [Modelos de Datos e Interfaces](./12-modelos-datos-e-interfaces.md) | Contratos TypeScript de Auth, Finanzas, Biblioteca, CV y catálogo |
+| 13 | [Componentes Compartidos, Pipes y Directivas](./13-componentes-compartidos-pipes-directivas.md) | Navbar, Footer, Contact, modales IA, `markdown-pipe` y animaciones de ruta |
+| 14 | [Arquitectura de IA, Voz y Chat](./14-arquitectura-ia-voz-y-chat.md) | Flujos STT → LLM → TTS, Rotbot, Centro de Comando y Copiloto IA |
+| 15 | [Carruseles, Gestos y Animaciones](./15-carruseles-gestos-y-animaciones.md) | Física de arrastre 1:1, rubber-band, bloqueo de eje móvil y AOS |
+| 16 | [Reportes PDF, Gráficos y Media](./16-reportes-pdf-graficos-y-media.md) | `PdfReportService` (jsPDF), Chart.js adaptativo y `ImageOptimizerService` |
+| 17 | [Seguridad Cliente y Almacenamiento](./17-seguridad-cliente-y-almacenamiento.md) | Inventario `localStorage`, purga en logout, anti-XSS y privacidad |
+| 18 | [Rendimiento, Lazy Loading y Móvil](./18-rendimiento-lazy-loading-y-movil.md) | Code splitting por ruta, `safe-area-inset-top`, drawers y gestos táctiles |
+| 19 | [Testing, Build y Despliegue CI/CD](./19-testing-build-y-despliegue-cicd.md) | `ngc`, pruebas unitarias, entornos y pipeline GitHub Pages (`deploy.yml`) |
 
 ## Documentación Relacionada
 
