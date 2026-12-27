@@ -80,7 +80,7 @@ export interface DesignItem {
           <!-- 3. SECTION 2: 1 LARGE CARD ON LEFT (7 COLS), 2 STACKED CARDS ON RIGHT (5 COLS) -->
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
             <!-- LEFT SIDE: 1 LARGE HERO CARD -->
-            <div class="lg:col-span-7 flex flex-col" *ngIf="getItemById('tiendaintima') as t">
+            <div class="lg:col-span-7 flex flex-col" *ngIf="getItemById('plaxtilineas') as t">
               <ng-container *ngTemplateOutlet="cardItem; context: { item: t, aspect: 'h-full min-h-[240px] aspect-[16/9]' }"></ng-container>
             </div>
             <!-- RIGHT SIDE: 2 CARDS STACKED VERTICALLY -->
@@ -88,7 +88,7 @@ export interface DesignItem {
               <div *ngIf="getItemById('espumasyplasticos') as t" class="flex-1">
                 <ng-container *ngTemplateOutlet="cardItem; context: { item: t, aspect: 'aspect-[21/9]' }"></ng-container>
               </div>
-              <div *ngIf="getItemById('plaxtilineas') as t" class="flex-1">
+              <div *ngIf="getItemById('tiendaintima') as t" class="flex-1">
                 <ng-container *ngTemplateOutlet="cardItem; context: { item: t, aspect: 'aspect-[21/9]' }"></ng-container>
               </div>
             </div>
@@ -385,7 +385,7 @@ export class DisenosComponent implements OnInit {
       styleName: 'Mobiliario Pets & Catálogo',
       description: 'E-commerce completo de muebles y accesorios para mascotas con catálogo, carrito y panel de administración.',
       iconClass: 'fa-solid fa-paw',
-      image: 'https://res.cloudinary.com/doxdjiyvi/image/upload/v1788838773/mascotas_mdnpry.png',
+      image: 'https://res.cloudinary.com/doxdjiyvi/image/upload/v1786973369/proyecto-camascotas_qcmstp.png',
       tags: ['Mascotas', 'E-Commerce', 'En Vivo'],
       liveUrl: 'https://camascotas.com/'
     },
@@ -397,7 +397,7 @@ export class DisenosComponent implements OnInit {
       styleName: 'Catálogo Digital Inteligente',
       description: 'Plataforma de catálogo digital con IA integrada, analítica en tiempo real e inventario multi-línea.',
       iconClass: 'fa-solid fa-book-open',
-      image: 'https://res.cloudinary.com/doxdjiyvi/image/upload/v1788838762/catalogodigital_pdolry.png',
+      image: 'https://res.cloudinary.com/doxdjiyvi/image/upload/v1786974186/proyecto-catalogodigital_obh8fu.png',
       tags: ['Catálogo', 'IA', 'En Vivo'],
       liveUrl: 'https://catalogoplaxtilineas.com/catalogo'
     },
@@ -409,7 +409,7 @@ export class DisenosComponent implements OnInit {
       styleName: 'Descanso Premium & WhatsApp',
       description: 'Tienda e-commerce de colchones con catálogo completo, ficha de producto y consulta directa por WhatsApp.',
       iconClass: 'fa-solid fa-store',
-      image: 'https://res.cloudinary.com/doxdjiyvi/image/upload/v1788838766/colchones_xqhgbv.png',
+      image: 'https://res.cloudinary.com/doxdjiyvi/image/upload/v1792796364/Districol_Mattress_Brand_Hero_Scene_z6577x.png',
       tags: ['Colchones', 'E-Commerce', 'En Vivo'],
       liveUrl: 'https://colchonesdistricol.com/'
     },
@@ -421,7 +421,7 @@ export class DisenosComponent implements OnInit {
       styleName: 'Gestión CAD & Arquitectura',
       description: 'Portal directivo para gestión de proyectos de arquitectura, diseños CAD y cotizaciones.',
       iconClass: 'fa-solid fa-compass-drafting',
-      image: 'https://res.cloudinary.com/doxdjiyvi/image/upload/v1788838762/arquitectura_rp3lfq.png',
+      image: 'https://res.cloudinary.com/doxdjiyvi/image/upload/v1797443889/Dise%C3%B1amos_y_Construimos_Hogares_Modernos_za7icz.png',
       tags: ['Arquitectura', 'CAD', 'En Vivo'],
       liveUrl: 'https://sysmicon.com/'
     },
@@ -433,7 +433,7 @@ export class DisenosComponent implements OnInit {
       styleName: 'Industrial & Comercial',
       description: 'Plataforma de comercio electrónico e industrial para soluciones en espumas y plásticos.',
       iconClass: 'fa-solid fa-store',
-      image: 'https://res.cloudinary.com/doxdjiyvi/image/upload/v1786974630/espumas-principal_dzeur0.jpg',
+      image: 'https://res.cloudinary.com/doxdjiyvi/image/upload/v1792796374/Espumas_y_Pl%C3%A1sticos__Confort_Moderno_pu3seo.png',
       tags: ['Industrial', 'E-Commerce', 'En Vivo'],
       liveUrl: 'https://espumasyplasticos.com/'
     },
@@ -445,7 +445,7 @@ export class DisenosComponent implements OnInit {
       styleName: 'Empaques & Soluciones Plásticas',
       description: 'Portal institucional e industrial para la exhibición de líneas de bolsas y empaques.',
       iconClass: 'fa-solid fa-building',
-      image: 'https://res.cloudinary.com/doxdjiyvi/image/upload/v1786974786/plaxtilineas_lh6eaz.png',
+      image: 'https://res.cloudinary.com/doxdjiyvi/image/upload/v1797443889/Banner_de_agricultura_y_soluciones_verdes_zcwgwo.png',
       tags: ['Corporativo', 'Plásticos', 'En Vivo'],
       liveUrl: 'https://plaxtilineas.com/'
     },
@@ -457,7 +457,7 @@ export class DisenosComponent implements OnInit {
       styleName: 'Boutique & Copiloto IA',
       description: 'Comercio electrónico para moda íntima con asistente inteligente e inventario en tiempo real.',
       iconClass: 'fa-solid fa-shirt',
-      image: 'https://res.cloudinary.com/doxdjiyvi/image/upload/v1788838772/tiendaropa_kx1e2j.png',
+      image: 'https://res.cloudinary.com/doxdjiyvi/image/upload/v1786973903/proyecto-tiendaintima_oahugr.png',
       tags: ['Moda', 'IA', 'En Vivo'],
       liveUrl: 'https://tiendaintima.com/'
     },
