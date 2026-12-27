@@ -397,4 +397,102 @@ class LibraryTest extends TestCase
             ->assertStatus(502)
             ->assertJsonPath('ok', false);
     }
+
+    public function test_architecture_whiteboard_block_is_encrypted_updated_and_searchable(): void
+    {
+        $user = User::factory()->create(['verified' => true]);
+        $token = $user->createToken('arch-whiteboard-test')->plainTextToken;
+
+        $folder = LibraryFolder::create([
+            'user_id' => $user->id,
+            'name' => 'Arquitectura de Software',
+            'order_index' => 0,
+        ]);
+        $notebook = LibraryNotebook::create([
+            'folder_id' => $folder->id,
+            'title' => 'Microservicios',
+            'order_index' => 0,
+        ]);
+
+        $initialDiagram = [
+            'v' => 1,
+            'title' => 'Arquitectura PortaLink Cloud',
+            'viewport' => ['x' => 16, 'y' => -8, 'zoom' => 1.1],
+            'nodes' => [
+                ['id' => 'n-vpc', 'kind' => 'vpc', 'x' => 16, 'y' => 16, 'w' => 368, 'h' => 240, 'label' => 'VPC Producción', 'sublabel' => 'Subred privada', 'tone' => 'blue'],
+                ['id' => 'n-gw', 'kind' => 'gateway', 'x' => 48, 'y' => 80, 'w' => 176, 'h' => 68, 'label' => 'API Gateway', 'sublabel' => 'HTTPS · Sanctum', 'tone' => 'violet'],
+                ['id' => 'n-db', 'kind' => 'database', 'x' => 288, 'y' => 80, 'w' => 144, 'h' => 80, 'label' => 'Base de Datos', 'sublabel' => 'MySQL 8', 'tone' => 'blue'],
+            ],
+            'edges' => [
+                ['id' => 'e-1', 'from' => 'n-gw', 'to' => 'n-db', 'fromPort' => 'right', 'toPort' => 'left', 'label' => 'SQL', 'style' => 'solid', 'arrow' => 'both'],
+            ],
+        ];
+
+        $initialContent = "# Diseño Principal\n\n:::architecture\n".json_encode($initialDiagram, JSON_UNESCAPED_UNICODE)."\n:::";
+
+        $page = $this->withToken($token)
+            ->postJson('/api/library/pages', [
+                'notebook_id' => $notebook->id,
+                'title' => 'Topología Cloud',
+                'content' => $initialContent,
+            ])
+            ->assertCreated()
+            ->assertJsonPath('data.content', $initialContent)
+            ->json('data');
+
+        // Confirmar cifrado ENCv1 en reposo (sin texto plano en BD)
+        $storedCiphertext = DB::table('notebook_pages')->where('id', $page['id'])->value('content');
+        $this->assertStringStartsWith('ENCv1:', $storedCiphertext);
+        $this->assertStringNotContainsString('Arquitectura PortaLink Cloud', $storedCiphertext);
+        $this->assertStringNotContainsString(':::architecture', $storedCiphertext);
+
+        // Actualizar pizarra agregando nodo IA + relación asíncrona
+        $updatedDiagram = $initialDiagram;
+        $updatedDiagram['nodes'][] = [
+            'id' => 'n-ai',
+            'kind' => 'ai',
+            'x' => 512,
+            'y' => 80,
+            'w' => 176,
+            'h' => 72,
+            'label' => 'Motor LLM Failover',
+            'sublabel' => 'Groq → Gemini',
+            'tone' => 'violet',
+        ];
+        $updatedDiagram['edges'][] = [
+            'id' => 'e-2',
+            'from' => 'n-gw',
+            'to' => 'n-ai',
+            'fromPort' => 'right',
+            'toPort' => 'left',
+            'label' => 'Async',
+            'style' => 'dashed',
+            'arrow' => 'arrow',
+        ];
+        $updatedContent = "# Diseño Principal\n\n:::architecture\n".json_encode($updatedDiagram, JSON_UNESCAPED_UNICODE)."\n:::";
+
+        $this->withToken($token)
+            ->putJson('/api/library/pages/'.$page['id'], [
+                'content' => $updatedContent,
+            ])
+            ->assertOk()
+            ->assertJsonPath('data.content', $updatedContent);
+
+        // Releer desde el backend y verificar integridad exacta del JSON del diagrama
+        $fetchedContent = $this->withToken($token)
+            ->getJson('/api/library/pages?notebook_id='.$notebook->id)
+            ->assertOk()
+            ->json('data.0.content');
+
+        $this->assertSame($updatedContent, $fetchedContent);
+        $this->assertStringContainsString('Motor LLM Failover', $fetchedContent);
+
+        // Confirmar búsqueda cifrada por etiquetas dentro de la pizarra
+        $this->withToken($token)
+            ->getJson('/api/library/search?q=Motor+LLM+Failover')
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.page_title', 'Topología Cloud')
+            ->assertJsonPath('data.0.page_content', $updatedContent);
+    }
 }

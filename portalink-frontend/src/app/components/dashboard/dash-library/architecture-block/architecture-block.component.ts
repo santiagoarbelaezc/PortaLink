@@ -32,6 +32,7 @@ import {
   computeEdgeGeometry,
   createDefaultArchitectureDiagram,
   getPortPoint,
+  isContainerKind,
   snapToGrid
 } from '../architecture.utils';
 
@@ -40,6 +41,11 @@ interface PaletteItem {
   label: string;
   hint: string;
   title: string;
+}
+
+interface PaletteSection {
+  title: string;
+  items: PaletteItem[];
 }
 
 interface TonePalette {
@@ -123,20 +129,26 @@ const TONE_MAP: Record<ArchTone, TonePalette> = {
   template: `
     <div
       #shellEl
-      class="arch-shell border transition-all duration-200 select-none overflow-hidden flex flex-col"
-      [ngClass]="[
-        isFullscreen ? 'fixed inset-0 w-screen h-screen z-[99999] rounded-none border-0' : 'relative w-full rounded-2xl',
-        theme === 'dark'
-          ? 'bg-[#0c0c0e] border-white/[0.1] text-neutral-100'
-          : 'bg-white border-neutral-200/90 text-neutral-900 shadow-xs'
-      ]"
+      [ngClass]="isFullscreen ? 'fixed inset-0 z-[99999] p-3 sm:p-5 bg-black/55 backdrop-blur-xs flex' : 'relative w-full'"
       (pointerdown)="isCanvasActive = true"
       (click)="$event.stopPropagation()">
 
+      <div
+        class="arch-shell border transition-all duration-200 select-none overflow-hidden flex flex-col w-full"
+        [ngClass]="[
+          isFullscreen ? 'h-full rounded-2xl shadow-[0_24px_70px_rgba(0,0,0,0.35)]' : 'rounded-2xl',
+          theme === 'dark'
+            ? 'bg-[#0c0c0e] border-white/[0.12] text-neutral-100'
+            : 'bg-white border-neutral-200/90 text-neutral-900 shadow-xs'
+        ]">
+
       <!-- ═══════════════ BARRA SUPERIOR: TÍTULO + PALETA + CONTROLES ═══════════════ -->
       <div
-        class="px-3 py-2 border-b flex flex-wrap items-center justify-between gap-2 shrink-0"
-        [ngClass]="theme === 'dark' ? 'bg-[#111114] border-white/[0.08]' : 'bg-neutral-50/90 border-neutral-200/80'">
+        class="border-b flex flex-wrap items-center justify-between gap-2 shrink-0"
+        [ngClass]="[
+          isFullscreen ? 'px-4 sm:px-5 py-2.5' : 'px-3 py-2',
+          theme === 'dark' ? 'bg-[#111114] border-white/[0.08]' : 'bg-neutral-50/90 border-neutral-200/80'
+        ]">
 
         <!-- Título editable + contador -->
         <div class="flex items-center gap-2 min-w-0">
@@ -236,34 +248,63 @@ const TONE_MAP: Record<ArchTone, TonePalette> = {
       <!-- ═══════════════ CUERPO PRINCIPAL (LATERALES EN PANTALLA COMPLETA + LIENZO) ═══════════════ -->
       <div class="flex flex-1 min-h-0 overflow-hidden">
 
-        <!-- PANEL LATERAL IZQUIERDO: FORMAS Y CONTENEDORES (SOLO PANTALLA COMPLETA) -->
+        <!-- PANEL LATERAL IZQUIERDO: SECCIONES DESPLEGABLES EN FONDO NEGRO (SOLO PANTALLA COMPLETA) -->
         <aside
           *ngIf="isFullscreen"
-          class="w-48 sm:w-56 border-r p-3 flex flex-col gap-1.5 overflow-y-auto shrink-0"
-          [ngClass]="theme === 'dark' ? 'bg-[#101014] border-white/[0.08]' : 'bg-neutral-50/90 border-neutral-200/80'">
-          <p class="text-[10px] font-mono uppercase tracking-[0.14em] opacity-55 px-1.5 pb-1.5 border-b m-0"
-             [ngClass]="theme === 'dark' ? 'border-white/[0.08]' : 'border-neutral-200/80'">
-            Contenedores y Formas
-          </p>
-          <button
-            *ngFor="let item of palette"
-            type="button"
-            (click)="addNode(item.kind)"
-            [title]="item.title"
-            class="w-full px-2.5 py-2 rounded-xl border text-left flex items-center justify-between gap-2 cursor-pointer transition-all active:scale-[0.98]"
-            [ngClass]="theme === 'dark'
-              ? 'border-white/[0.07] bg-white/[0.03] hover:bg-white/[0.08] hover:border-white/[0.16] text-neutral-100'
-              : 'border-neutral-200/90 bg-white hover:bg-neutral-100 hover:border-neutral-300 text-neutral-900'">
-            <div class="min-w-0">
-              <div class="text-xs font-headline font-semibold truncate">{{ item.label }}</div>
-              <div class="text-[10px] font-mono opacity-55 truncate">{{ item.hint }}</div>
+          class="w-56 sm:w-64 border-r border-white/[0.1] p-4 flex flex-col gap-3 overflow-y-auto shrink-0 force-white"
+          style="background-color: #0a0a0a; color: #ffffff !important;">
+          <div class="space-y-2 pb-2.5 border-b border-white/[0.1]">
+            <p class="text-[10px] font-mono uppercase tracking-[0.16em] m-0" style="color: #a1a1aa !important;">
+              Contenedores y Formas
+            </p>
+            <input
+              type="text"
+              [(ngModel)]="paletteQuery"
+              placeholder="Filtrar forma..."
+              class="w-full h-8 px-2.5 rounded-lg border border-white/[0.12] bg-[#141418] placeholder:text-neutral-500 text-xs outline-none focus:border-white/30"
+              style="color: #ffffff !important; background-color: #141418 !important;" />
+          </div>
+
+          <div *ngFor="let section of filteredPaletteSections" class="space-y-1.5">
+            <button
+              type="button"
+              (click)="toggleSection(section.title)"
+              class="w-full px-2 py-1.5 rounded-lg flex items-center justify-between gap-2 text-left cursor-pointer transition-colors hover:bg-white/[0.06] border-0 bg-transparent">
+              <span class="text-[10px] font-mono font-semibold uppercase tracking-[0.12em] truncate" style="color: #d4d4d8 !important;">
+                {{ section.title }}
+              </span>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="text-[9.5px] font-mono px-1.5 py-0.5 rounded bg-white/[0.08]" style="color: #a1a1aa !important;">
+                  {{ section.items.length }}
+                </span>
+                <svg class="w-3.5 h-3.5 transition-transform duration-200"
+                     [class.rotate-180]="isSectionOpen(section.title)"
+                     style="color: #a1a1aa !important;"
+                     fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+                </svg>
+              </div>
+            </button>
+
+            <div *ngIf="isSectionOpen(section.title)" class="space-y-1.5 pl-0.5">
+              <button
+                *ngFor="let item of section.items"
+                type="button"
+                (click)="addNode(item.kind)"
+                [title]="item.title"
+                class="w-full px-2.5 py-2 rounded-xl border border-white/[0.1] bg-[#141418] hover:bg-[#1e1e24] hover:border-white/[0.24] text-left flex items-center justify-between gap-2 cursor-pointer transition-all active:scale-[0.98]"
+                style="background-color: #141418; color: #ffffff !important;">
+                <div class="min-w-0">
+                  <div class="text-xs font-headline font-semibold truncate" style="color: #ffffff !important;">{{ item.label }}</div>
+                  <div class="text-[10px] font-mono truncate" style="color: #a1a1aa !important;">{{ item.hint }}</div>
+                </div>
+                <span class="w-5 h-5 rounded-md border border-white/[0.16] bg-white/[0.05] flex items-center justify-center text-xs font-bold shrink-0" style="color: #f4f4f5 !important;">+</span>
+              </button>
             </div>
-            <span class="w-5 h-5 rounded-md border flex items-center justify-center text-xs font-bold shrink-0 opacity-70"
-                  [ngClass]="theme === 'dark' ? 'border-white/[0.12]' : 'border-neutral-200'">+</span>
-          </button>
+          </div>
         </aside>
 
-        <!-- LIENZO SVG INTERACTIVO -->
+        <!-- LIENZO SVG INTERACTIVO (SIEMPRE BLANCO EN PANTALLA COMPLETA) -->
         <div
           #canvasWrap
           class="relative flex-1 min-w-0 overflow-hidden touch-none"
@@ -271,7 +312,7 @@ const TONE_MAP: Record<ArchTone, TonePalette> = {
             isFullscreen ? 'h-full' : 'h-[400px] sm:h-[460px]',
             isPanning ? 'cursor-grabbing' : (connectingFrom ? 'cursor-crosshair' : 'cursor-default')
           ]"
-          [style.backgroundColor]="theme === 'dark' ? '#09090b' : '#fafafa'"
+          [style.backgroundColor]="canvasTheme === 'dark' ? '#09090b' : '#ffffff'"
           (pointerdown)="onCanvasPointerDown($event)"
           (dblclick)="onCanvasDoubleClick($event)"
           (wheel)="onCanvasWheel($event)">
@@ -293,15 +334,15 @@ const TONE_MAP: Record<ArchTone, TonePalette> = {
                 cx="1.5"
                 cy="1.5"
                 r="1"
-                [attr.fill]="theme === 'dark' ? 'rgba(255,255,255,0.12)' : 'rgba(24,24,27,0.14)'" />
+                [attr.fill]="canvasTheme === 'dark' ? 'rgba(255,255,255,0.12)' : 'rgba(24,24,27,0.14)'" />
             </pattern>
 
             <!-- Flechas SVG -->
             <marker [id]="arrowEndId" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-              <path d="M 0 1.2 L 9 5 L 0 8.8 z" [attr.fill]="theme === 'dark' ? '#a1a1aa' : '#52525b'" />
+              <path d="M 0 1.2 L 9 5 L 0 8.8 z" [attr.fill]="canvasTheme === 'dark' ? '#a1a1aa' : '#52525b'" />
             </marker>
             <marker [id]="arrowEndSelectedId" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-              <path d="M 0 1.2 L 9 5 L 0 8.8 z" [attr.fill]="theme === 'dark' ? '#ffffff' : '#09090b'" />
+              <path d="M 0 1.2 L 9 5 L 0 8.8 z" [attr.fill]="canvasTheme === 'dark' ? '#ffffff' : '#09090b'" />
             </marker>
           </defs>
 
@@ -326,7 +367,7 @@ const TONE_MAP: Record<ArchTone, TonePalette> = {
                 [attr.fill]="getGroupFill(node)"
                 [attr.stroke]="selectedNodeId === node.id ? (theme === 'dark' ? '#ffffff' : '#09090b') : getNodeStroke(node)"
                 [attr.stroke-width]="selectedNodeId === node.id ? 2 : 1.5"
-                stroke-dasharray="6 4" />
+                [attr.stroke-dasharray]="node.kind === 'cluster' ? null : (node.kind === 'vpc' ? '10 4 3 4' : '6 4')" />
               <!-- Encabezado de contenedor -->
               <rect
                 [attr.x]="node.x + 10"
@@ -334,7 +375,7 @@ const TONE_MAP: Record<ArchTone, TonePalette> = {
                 [attr.width]="Math.min(node.w - 20, Math.max(96, node.label.length * 7.6 + 24))"
                 height="24"
                 rx="8"
-                [attr.fill]="theme === 'dark' ? '#16161b' : '#ffffff'"
+                [attr.fill]="canvasTheme === 'dark' ? '#16161b' : '#ffffff'"
                 [attr.stroke]="getNodeStroke(node)"
                 stroke-width="1" />
               <text
@@ -367,7 +408,7 @@ const TONE_MAP: Record<ArchTone, TonePalette> = {
                   width="12"
                   height="12"
                   rx="3"
-                  [attr.fill]="theme === 'dark' ? '#ffffff' : '#09090b'" />
+                  [attr.fill]="canvasTheme === 'dark' ? '#ffffff' : '#09090b'" />
               </g>
             </g>
 
@@ -387,7 +428,7 @@ const TONE_MAP: Record<ArchTone, TonePalette> = {
                 <path
                   [attr.d]="geom.path"
                   fill="none"
-                  [attr.stroke]="selectedEdgeId === edge.id ? (theme === 'dark' ? '#ffffff' : '#09090b') : (theme === 'dark' ? '#a1a1aa' : '#52525b')"
+                  [attr.stroke]="selectedEdgeId === edge.id ? (canvasTheme === 'dark' ? '#ffffff' : '#09090b') : (canvasTheme === 'dark' ? '#a1a1aa' : '#52525b')"
                   [attr.stroke-width]="selectedEdgeId === edge.id ? 2.4 : 1.7"
                   [attr.stroke-dasharray]="edge.style === 'dashed' ? '7 5' : (edge.style === 'dotted' ? '2.5 4' : null)"
                   [attr.marker-end]="edge.arrow !== 'none' ? 'url(#' + (selectedEdgeId === edge.id ? arrowEndSelectedId : arrowEndId) + ')' : null"
@@ -483,6 +524,60 @@ const TONE_MAP: Record<ArchTone, TonePalette> = {
                     [attr.stroke-width]="selectedNodeId === node.id ? 2.2 : 1.5" />
                 </g>
 
+                <!-- LOAD BALANCER (Hexágono horizontal) -->
+                <g *ngSwitchCase="'loadbalancer'">
+                  <polygon
+                    [attr.points]="getHexagonPoints(node)"
+                    [attr.fill]="getNodeFill(node)"
+                    [attr.stroke]="selectedNodeId === node.id ? (theme === 'dark' ? '#ffffff' : '#09090b') : getNodeStroke(node)"
+                    [attr.stroke-width]="selectedNodeId === node.id ? 2.2 : 1.5" />
+                </g>
+
+                <!-- LAMBDA (Paralelogramo serverless) -->
+                <g *ngSwitchCase="'lambda'">
+                  <polygon
+                    [attr.points]="getParallelogramPoints(node)"
+                    [attr.fill]="getNodeFill(node)"
+                    [attr.stroke]="selectedNodeId === node.id ? (theme === 'dark' ? '#ffffff' : '#09090b') : getNodeStroke(node)"
+                    [attr.stroke-width]="selectedNodeId === node.id ? 2.2 : 1.5" />
+                </g>
+
+                <!-- USER (Pill de actor) -->
+                <g *ngSwitchCase="'user'">
+                  <rect
+                    [attr.x]="node.x"
+                    [attr.y]="node.y"
+                    [attr.width]="node.w"
+                    [attr.height]="node.h"
+                    rx="32"
+                    [attr.fill]="getNodeFill(node)"
+                    [attr.stroke]="selectedNodeId === node.id ? (theme === 'dark' ? '#ffffff' : '#09090b') : getNodeStroke(node)"
+                    [attr.stroke-width]="selectedNodeId === node.id ? 2.2 : 1.5" />
+                </g>
+
+                <!-- STORAGE (Carpeta / Bucket) -->
+                <g *ngSwitchCase="'storage'">
+                  <path
+                    [attr.d]="getStoragePath(node)"
+                    [attr.fill]="getNodeFill(node)"
+                    [attr.stroke]="selectedNodeId === node.id ? (theme === 'dark' ? '#ffffff' : '#09090b') : getNodeStroke(node)"
+                    [attr.stroke-width]="selectedNodeId === node.id ? 2.2 : 1.5" />
+                </g>
+
+                <!-- MOBILE (Marco vertical tipo dispositivo) -->
+                <g *ngSwitchCase="'mobile'">
+                  <rect
+                    [attr.x]="node.x"
+                    [attr.y]="node.y"
+                    [attr.width]="node.w"
+                    [attr.height]="node.h"
+                    rx="18"
+                    [attr.fill]="getNodeFill(node)"
+                    [attr.stroke]="selectedNodeId === node.id ? (theme === 'dark' ? '#ffffff' : '#09090b') : getNodeStroke(node)"
+                    [attr.stroke-width]="selectedNodeId === node.id ? 2.2 : 1.5" />
+                  <rect [attr.x]="node.x + node.w / 2 - 14" [attr.y]="node.y + 6" width="28" height="3" rx="1.5" [attr.fill]="getNodeStroke(node)" />
+                </g>
+
                 <!-- GATEWAY (Doble marco técnico) -->
                 <g *ngSwitchCase="'gateway'">
                   <rect
@@ -520,7 +615,7 @@ const TONE_MAP: Record<ArchTone, TonePalette> = {
                     stroke-width="1.2" />
                 </g>
 
-                <!-- CLIENT / SERVICE / CLOUD (Tarjeta limpia con barra de acento) -->
+                <!-- AUTH / AI / WORKER / CLIENT / SERVICE / CLOUD -->
                 <g *ngSwitchDefault>
                   <rect
                     [attr.x]="node.x"
@@ -533,12 +628,20 @@ const TONE_MAP: Record<ArchTone, TonePalette> = {
                     [attr.stroke-width]="selectedNodeId === node.id ? 2.2 : 1.5"
                     [attr.stroke-dasharray]="node.kind === 'cloud' ? '5 3' : null" />
                   <rect
-                    *ngIf="node.kind === 'service'"
+                    *ngIf="node.kind === 'service' || node.kind === 'ai'"
                     [attr.x]="node.x + 12"
                     [attr.y]="node.y"
                     width="34"
                     height="3"
                     rx="1.5"
+                    [attr.fill]="getNodeAccent(node)" />
+                  <rect
+                    *ngIf="node.kind === 'worker' || node.kind === 'auth'"
+                    [attr.x]="node.x"
+                    [attr.y]="node.y + 12"
+                    width="3.5"
+                    [attr.height]="node.h - 24"
+                    rx="1.75"
                     [attr.fill]="getNodeAccent(node)" />
                   <g *ngIf="node.kind === 'client'">
                     <circle [attr.cx]="node.x + 14" [attr.cy]="node.y + 11" r="2.2" [attr.fill]="getNodeStroke(node)" />
@@ -556,7 +659,7 @@ const TONE_MAP: Record<ArchTone, TonePalette> = {
                 font-size="12.5"
                 font-weight="700"
                 font-family="ui-sans-serif, system-ui, sans-serif"
-                [attr.fill]="theme === 'dark' ? '#fafafa' : '#09090b'"
+                [attr.fill]="canvasTheme === 'dark' ? '#fafafa' : '#09090b'"
                 class="pointer-events-none">
                 {{ truncate(node.label, 22) }}
               </text>
@@ -567,7 +670,7 @@ const TONE_MAP: Record<ArchTone, TonePalette> = {
                 text-anchor="middle"
                 font-size="10.5"
                 font-family="ui-monospace, monospace"
-                [attr.fill]="theme === 'dark' ? '#a1a1aa' : '#52525b'"
+                [attr.fill]="canvasTheme === 'dark' ? '#a1a1aa' : '#52525b'"
                 class="pointer-events-none">
                 {{ truncate(node.sublabel, 24) }}
               </text>
@@ -579,8 +682,8 @@ const TONE_MAP: Record<ArchTone, TonePalette> = {
                   [attr.cx]="getNodePortPoint(node, p).x"
                   [attr.cy]="getNodePortPoint(node, p).y"
                   r="5.5"
-                  [attr.fill]="theme === 'dark' ? '#09090b' : '#ffffff'"
-                  [attr.stroke]="theme === 'dark' ? '#ffffff' : '#09090b'"
+                  [attr.fill]="canvasTheme === 'dark' ? '#09090b' : '#ffffff'"
+                  [attr.stroke]="canvasTheme === 'dark' ? '#ffffff' : '#09090b'"
                   stroke-width="1.8"
                   class="cursor-crosshair"
                   (pointerdown)="onPortPointerDown(node, p, $event)"
@@ -592,85 +695,84 @@ const TONE_MAP: Record<ArchTone, TonePalette> = {
         </svg>
         </div>
 
-        <!-- PANEL LATERAL DERECHO: PROPIEDADES Y ACCIONES (SOLO PANTALLA COMPLETA) -->
+        <!-- PANEL LATERAL DERECHO: PROPIEDADES Y ACCIONES EN FONDO NEGRO (SOLO PANTALLA COMPLETA) -->
         <aside
           *ngIf="isFullscreen"
-          class="w-56 sm:w-64 border-l p-3.5 flex flex-col justify-between gap-4 overflow-y-auto shrink-0"
-          [ngClass]="theme === 'dark' ? 'bg-[#101014] border-white/[0.08]' : 'bg-neutral-50/90 border-neutral-200/80'">
+          class="w-60 sm:w-[272px] border-l border-white/[0.1] p-4 flex flex-col justify-between gap-4 overflow-y-auto shrink-0 force-white"
+          style="background-color: #0a0a0a; color: #ffffff !important;">
 
           <div class="space-y-3">
-            <p class="text-[10px] font-mono uppercase tracking-[0.14em] opacity-55 pb-1.5 border-b m-0"
-               [ngClass]="theme === 'dark' ? 'border-white/[0.08]' : 'border-neutral-200/80'">
+            <p class="text-[10px] font-mono uppercase tracking-[0.16em] pb-2 border-b border-white/[0.1] m-0" style="color: #a1a1aa !important;">
               {{ selectedNode ? 'Propiedades del Nodo' : (selectedEdge ? 'Propiedades de Relación' : 'Acciones Rápidas') }}
             </p>
 
             <!-- Inspector Lateral: Nodo -->
             <ng-container *ngIf="selectedNode as node">
-              <div class="space-y-2.5">
+              <div class="space-y-3">
                 <div>
-                  <label class="block text-[10px] font-mono uppercase opacity-60 mb-1">Nombre</label>
+                  <label class="block text-[10px] font-mono uppercase mb-1" style="color: #a1a1aa !important;">Nombre</label>
                   <input type="text" [ngModel]="node.label" (ngModelChange)="updateSelectedNode({ label: $event })"
-                    class="w-full h-8 px-2.5 rounded-lg border text-xs font-semibold outline-none"
-                    [ngClass]="theme === 'dark' ? 'bg-[#18181c] border-white/[0.12] text-white' : 'bg-white border-neutral-200 text-neutral-900'" />
+                    class="w-full h-8 px-2.5 rounded-lg border border-white/[0.14] bg-[#141418] text-xs font-semibold outline-none focus:border-white/35"
+                    style="color: #ffffff !important; background-color: #141418 !important;" />
                 </div>
                 <div>
-                  <label class="block text-[10px] font-mono uppercase opacity-60 mb-1">Tecnología / Subtítulo</label>
+                  <label class="block text-[10px] font-mono uppercase mb-1" style="color: #a1a1aa !important;">Tecnología / Subtítulo</label>
                   <input type="text" [ngModel]="node.sublabel || ''" (ngModelChange)="updateSelectedNode({ sublabel: $event })"
-                    class="w-full h-8 px-2.5 rounded-lg border text-xs font-mono outline-none"
-                    [ngClass]="theme === 'dark' ? 'bg-[#18181c] border-white/[0.12] text-neutral-200' : 'bg-white border-neutral-200 text-neutral-700'" />
+                    class="w-full h-8 px-2.5 rounded-lg border border-white/[0.14] bg-[#141418] text-xs font-mono outline-none focus:border-white/35"
+                    style="color: #e4e4e7 !important; background-color: #141418 !important;" />
                 </div>
                 <div>
-                  <label class="block text-[10px] font-mono uppercase opacity-60 mb-1.5">Tono</label>
+                  <label class="block text-[10px] font-mono uppercase mb-1.5" style="color: #a1a1aa !important;">Tono</label>
                   <div class="flex items-center gap-2">
                     <button *ngFor="let t of tones" type="button" (click)="updateSelectedNode({ tone: t })"
                       class="w-5 h-5 rounded-full cursor-pointer transition-transform"
                       [class.scale-125]="(node.tone || 'neutral') === t"
                       [style.backgroundColor]="getToneSwatch(t)"
-                      [style.outline]="(node.tone || 'neutral') === t ? (theme === 'dark' ? '2px solid #fff' : '2px solid #09090b') : 'none'"
+                      [style.outline]="(node.tone || 'neutral') === t ? '2px solid #ffffff' : 'none'"
                       style="outline-offset: 2px;"></button>
                   </div>
                 </div>
                 <div class="pt-2 grid grid-cols-2 gap-1.5">
                   <button type="button" (click)="copySelectedNode()"
-                    class="h-8 px-2 rounded-lg border text-[11px] font-semibold cursor-pointer"
-                    [ngClass]="theme === 'dark' ? 'border-white/[0.1] bg-white/[0.04] hover:bg-white/[0.1] text-neutral-200' : 'border-neutral-200 bg-white hover:bg-neutral-100 text-neutral-700'">Copiar</button>
+                    class="h-8 px-2 rounded-lg border border-white/[0.12] bg-[#141418] hover:bg-[#1e1e24] text-[11px] font-semibold cursor-pointer"
+                    style="color: #ffffff !important;">Copiar</button>
                   <button type="button" (click)="duplicateSelectedNode()"
-                    class="h-8 px-2 rounded-lg border text-[11px] font-semibold cursor-pointer"
-                    [ngClass]="theme === 'dark' ? 'border-white/[0.1] bg-white/[0.04] hover:bg-white/[0.1] text-neutral-200' : 'border-neutral-200 bg-white hover:bg-neutral-100 text-neutral-700'">Duplicar</button>
+                    class="h-8 px-2 rounded-lg border border-white/[0.12] bg-[#141418] hover:bg-[#1e1e24] text-[11px] font-semibold cursor-pointer"
+                    style="color: #ffffff !important;">Duplicar</button>
                   <button type="button" (click)="deleteSelection()"
-                    class="col-span-2 h-8 px-2 rounded-lg border text-[11px] font-semibold cursor-pointer"
-                    [ngClass]="theme === 'dark' ? 'border-red-500/30 bg-red-500/10 hover:bg-red-500/20 text-red-300' : 'border-red-200 bg-red-50 hover:bg-red-100 text-red-700'">Eliminar nodo</button>
+                    class="col-span-2 h-8 px-2 rounded-lg border border-red-500/35 bg-red-500/15 hover:bg-red-500/25 text-[11px] font-semibold cursor-pointer"
+                    style="color: #fca5a5 !important;">Eliminar nodo</button>
                 </div>
               </div>
             </ng-container>
 
             <!-- Inspector Lateral: Relación -->
             <ng-container *ngIf="!selectedNode && selectedEdge as edge">
-              <div class="space-y-2.5">
+              <div class="space-y-3">
                 <div>
-                  <label class="block text-[10px] font-mono uppercase opacity-60 mb-1">Etiqueta</label>
+                  <label class="block text-[10px] font-mono uppercase mb-1" style="color: #a1a1aa !important;">Etiqueta</label>
                   <input type="text" [ngModel]="edge.label || ''" (ngModelChange)="updateSelectedEdge({ label: $event })"
                     placeholder="REST, SQL, Async..."
-                    class="w-full h-8 px-2.5 rounded-lg border text-xs font-mono outline-none"
-                    [ngClass]="theme === 'dark' ? 'bg-[#18181c] border-white/[0.12] text-white' : 'bg-white border-neutral-200 text-neutral-900'" />
+                    class="w-full h-8 px-2.5 rounded-lg border border-white/[0.14] bg-[#141418] placeholder:text-neutral-500 text-xs font-mono outline-none focus:border-white/35"
+                    style="color: #ffffff !important; background-color: #141418 !important;" />
                 </div>
                 <div class="grid grid-cols-2 gap-1.5">
                   <button type="button" (click)="cycleEdgeStyle()"
-                    class="h-8 px-2 rounded-lg border text-[11px] font-semibold cursor-pointer"
-                    [ngClass]="theme === 'dark' ? 'border-white/[0.1] bg-white/[0.04] text-neutral-200' : 'border-neutral-200 bg-white text-neutral-700'">
+                    class="h-8 px-2 rounded-lg border border-white/[0.12] bg-[#141418] hover:bg-[#1e1e24] text-[11px] font-semibold cursor-pointer"
+                    style="color: #ffffff !important;">
                     {{ edge.style === 'dashed' ? 'Guiones' : (edge.style === 'dotted' ? 'Puntos' : 'Sólida') }}
                   </button>
                   <button type="button" (click)="cycleEdgeArrow()"
-                    class="h-8 px-2 rounded-lg border text-[11px] font-mono font-bold cursor-pointer"
-                    [ngClass]="theme === 'dark' ? 'border-white/[0.1] bg-white/[0.04] text-neutral-200' : 'border-neutral-200 bg-white text-neutral-700'">
+                    class="h-8 px-2 rounded-lg border border-white/[0.12] bg-[#141418] hover:bg-[#1e1e24] text-[11px] font-mono font-bold cursor-pointer"
+                    style="color: #ffffff !important;">
                     {{ edge.arrow === 'both' ? '↔ Doble' : (edge.arrow === 'none' ? '— Línea' : '→ Flecha') }}
                   </button>
                   <button type="button" (click)="reverseSelectedEdge()"
-                    class="col-span-2 h-8 px-2 rounded-lg border text-[11px] font-semibold cursor-pointer"
-                    [ngClass]="theme === 'dark' ? 'border-white/[0.1] bg-white/[0.04] text-neutral-200' : 'border-neutral-200 bg-white text-neutral-700'">Invertir sentido</button>
+                    class="col-span-2 h-8 px-2 rounded-lg border border-white/[0.12] bg-[#141418] hover:bg-[#1e1e24] text-[11px] font-semibold cursor-pointer"
+                    style="color: #ffffff !important;">Invertir sentido</button>
                   <button type="button" (click)="deleteSelection()"
-                    class="col-span-2 h-8 px-2 rounded-lg border text-[11px] font-semibold cursor-pointer"
-                    [ngClass]="theme === 'dark' ? 'border-red-500/30 bg-red-500/10 hover:bg-red-500/20 text-red-300' : 'border-red-200 bg-red-50 hover:bg-red-100 text-red-700'">Eliminar relación</button>
+                    class="col-span-2 h-8 px-2 rounded-lg border border-red-500/35 bg-red-500/15 hover:bg-red-500/25 text-[11px] font-semibold cursor-pointer"
+                    style="color: #fca5a5 !important;">Eliminar relación</button>
                 </div>
               </div>
             </ng-container>
@@ -679,31 +781,30 @@ const TONE_MAP: Record<ArchTone, TonePalette> = {
             <ng-container *ngIf="!selectedNode && !selectedEdge">
               <div class="space-y-1.5">
                 <button type="button" (click)="pasteCopiedNode()" [disabled]="!hasClipboard"
-                  class="w-full h-8 px-2.5 rounded-lg border text-xs font-semibold text-left flex items-center justify-between cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
-                  [ngClass]="theme === 'dark' ? 'border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.08] text-neutral-200' : 'border-neutral-200 bg-white hover:bg-neutral-100 text-neutral-800'">
-                  <span>Pegar nodo</span><kbd class="text-[9.5px] font-mono opacity-60">Ctrl+V</kbd>
+                  class="w-full h-8 px-2.5 rounded-lg border border-white/[0.1] bg-[#141418] hover:bg-[#1e1e24] text-xs font-semibold text-left flex items-center justify-between cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed"
+                  style="color: #ffffff !important;">
+                  <span style="color: #ffffff !important;">Pegar nodo</span><kbd class="text-[9.5px] font-mono" style="color: #a1a1aa !important;">Ctrl+V</kbd>
                 </button>
                 <button type="button" (click)="fitToView()"
-                  class="w-full h-8 px-2.5 rounded-lg border text-xs font-semibold text-left flex items-center justify-between cursor-pointer"
-                  [ngClass]="theme === 'dark' ? 'border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.08] text-neutral-200' : 'border-neutral-200 bg-white hover:bg-neutral-100 text-neutral-800'">
-                  <span>Centrar diagrama</span><span class="text-[10px] font-mono opacity-60">Fit</span>
+                  class="w-full h-8 px-2.5 rounded-lg border border-white/[0.1] bg-[#141418] hover:bg-[#1e1e24] text-xs font-semibold text-left flex items-center justify-between cursor-pointer"
+                  style="color: #ffffff !important;">
+                  <span style="color: #ffffff !important;">Centrar diagrama</span><span class="text-[10px] font-mono" style="color: #a1a1aa !important;">Fit</span>
                 </button>
                 <button type="button" (click)="exportSvg()"
-                  class="w-full h-8 px-2.5 rounded-lg border text-xs font-semibold text-left flex items-center justify-between cursor-pointer"
-                  [ngClass]="theme === 'dark' ? 'border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.08] text-neutral-200' : 'border-neutral-200 bg-white hover:bg-neutral-100 text-neutral-800'">
-                  <span>Exportar vector</span><span class="text-[10px] font-mono opacity-60">.SVG</span>
+                  class="w-full h-8 px-2.5 rounded-lg border border-white/[0.1] bg-[#141418] hover:bg-[#1e1e24] text-xs font-semibold text-left flex items-center justify-between cursor-pointer"
+                  style="color: #ffffff !important;">
+                  <span style="color: #ffffff !important;">Exportar vector</span><span class="text-[10px] font-mono" style="color: #a1a1aa !important;">.SVG</span>
                 </button>
               </div>
             </ng-container>
           </div>
 
           <!-- Leyenda compacta de atajos -->
-          <div class="pt-3 border-t space-y-1 text-[10.5px] opacity-65 font-mono"
-               [ngClass]="theme === 'dark' ? 'border-white/[0.08]' : 'border-neutral-200/80'">
-            <div class="flex justify-between"><span>Copiar / Pegar</span><span>Ctrl+C / V</span></div>
-            <div class="flex justify-between"><span>Deshacer / Rehacer</span><span>Ctrl+Z / Y</span></div>
-            <div class="flex justify-between"><span>Eliminar</span><span>Supr</span></div>
-            <div class="flex justify-between"><span>Salir pantalla comp.</span><span>Esc</span></div>
+          <div class="pt-3 border-t border-white/[0.1] space-y-1 text-[10.5px] font-mono" style="color: #a1a1aa !important;">
+            <div class="flex justify-between"><span>Copiar / Pegar</span><span style="color: #f4f4f5 !important;">Ctrl+C / V</span></div>
+            <div class="flex justify-between"><span>Deshacer / Rehacer</span><span style="color: #f4f4f5 !important;">Ctrl+Z / Y</span></div>
+            <div class="flex justify-between"><span>Eliminar</span><span style="color: #f4f4f5 !important;">Supr</span></div>
+            <div class="flex justify-between"><span>Salir pantalla comp.</span><span style="color: #f4f4f5 !important;">Esc</span></div>
           </div>
         </aside>
       </div>
@@ -803,6 +904,7 @@ const TONE_MAP: Record<ArchTone, TonePalette> = {
           </ng-template>
         </ng-template>
       </div>
+      </div>
     </div>
   `
 })
@@ -823,17 +925,87 @@ export class ArchitectureBlockComponent implements OnChanges, OnDestroy {
   readonly ports: Exclude<ArchPort, 'auto'>[] = ['top', 'right', 'bottom', 'left'];
   readonly tones: ArchTone[] = ['neutral', 'blue', 'emerald', 'amber', 'violet', 'rose'];
 
-  readonly palette: PaletteItem[] = [
-    { kind: 'group', label: 'Contenedor', hint: 'VPC / Módulo', title: 'Agregar contenedor / zona / VPC' },
-    { kind: 'service', label: 'Servicio', hint: 'API / Micro', title: 'Agregar servicio o microservicio' },
-    { kind: 'database', label: 'BD', hint: 'SQL / NoSQL', title: 'Agregar base de datos' },
-    { kind: 'client', label: 'Cliente', hint: 'Web / Móvil', title: 'Agregar cliente web o móvil' },
-    { kind: 'gateway', label: 'Gateway', hint: 'Proxy / Auth', title: 'Agregar API Gateway o proxy' },
-    { kind: 'queue', label: 'Cola', hint: 'Eventos Async', title: 'Agregar cola de mensajes o broker' },
-    { kind: 'cache', label: 'Caché', hint: 'Redis / CDN', title: 'Agregar caché o CDN' },
-    { kind: 'cloud', label: 'Cloud', hint: 'Servicio Ext.', title: 'Agregar servicio externo / cloud' },
-    { kind: 'note', label: 'Nota', hint: 'Anotación', title: 'Agregar nota técnica' }
+  readonly paletteSections: PaletteSection[] = [
+    {
+      title: 'Contenedores y Zonas',
+      items: [
+        { kind: 'group', label: 'Contenedor', hint: 'Capa / Módulo', title: 'Agregar contenedor lógico redimensionable' },
+        { kind: 'vpc', label: 'VPC / Red', hint: 'Subred privada', title: 'Agregar zona de red VPC' },
+        { kind: 'cluster', label: 'Cluster / K8s', hint: 'Nodos & Pods', title: 'Agregar contenedor de cluster' }
+      ]
+    },
+    {
+      title: 'Clientes y Entrada',
+      items: [
+        { kind: 'user', label: 'Usuario / Actor', hint: 'Persona / Rol', title: 'Agregar actor o usuario' },
+        { kind: 'client', label: 'Cliente Web', hint: 'Angular / SPA', title: 'Agregar aplicación web' },
+        { kind: 'mobile', label: 'App Móvil', hint: 'iOS / Android', title: 'Agregar aplicación móvil' },
+        { kind: 'gateway', label: 'API Gateway', hint: 'Routing · Auth', title: 'Agregar API Gateway' },
+        { kind: 'loadbalancer', label: 'Load Balancer', hint: 'Nginx / ALB', title: 'Agregar balanceador de carga' }
+      ]
+    },
+    {
+      title: 'Cómputo y Lógica',
+      items: [
+        { kind: 'service', label: 'Servicio / API', hint: 'REST / Micro', title: 'Agregar servicio o microservicio' },
+        { kind: 'worker', label: 'Worker / Cron', hint: 'Jobs Async', title: 'Agregar worker en segundo plano' },
+        { kind: 'lambda', label: 'Serverless Fn', hint: 'Lambda / Edge', title: 'Agregar función serverless' },
+        { kind: 'auth', label: 'Auth / IAM', hint: 'Sanctum / OAuth', title: 'Agregar servicio de identidad y auth' }
+      ]
+    },
+    {
+      title: 'Datos y Mensajería',
+      items: [
+        { kind: 'database', label: 'Base de Datos', hint: 'SQL / NoSQL', title: 'Agregar base de datos' },
+        { kind: 'cache', label: 'Caché', hint: 'Redis / CDN', title: 'Agregar caché en memoria o CDN' },
+        { kind: 'storage', label: 'Storage / Bucket', hint: 'S3 / Archivos', title: 'Agregar almacenamiento de objetos' },
+        { kind: 'queue', label: 'Cola / Broker', hint: 'Kafka / Queue', title: 'Agregar cola o bus de eventos' }
+      ]
+    },
+    {
+      title: 'Cloud, IA y Notas',
+      items: [
+        { kind: 'cloud', label: 'Servicio Cloud', hint: 'API Externa', title: 'Agregar servicio cloud de terceros' },
+        { kind: 'ai', label: 'Modelo IA / LLM', hint: 'Groq / Gemini', title: 'Agregar motor de IA o LLM' },
+        { kind: 'note', label: 'Nota Técnica', hint: 'Anotación', title: 'Agregar nota o decisión técnica' }
+      ]
+    }
   ];
+
+  readonly palette: PaletteItem[] = this.paletteSections.flatMap(s => s.items);
+  paletteQuery = '';
+  openSections: Record<string, boolean> = {
+    'Contenedores y Zonas': true,
+    'Clientes y Entrada': true,
+    'Cómputo y Lógica': true,
+    'Datos y Mensajería': false,
+    'Cloud, IA y Notas': false
+  };
+
+  get canvasTheme(): 'light' | 'dark' {
+    return this.isFullscreen ? 'light' : this.theme;
+  }
+
+  toggleSection(title: string): void {
+    this.openSections[title] = !this.openSections[title];
+    this.cdr.markForCheck();
+  }
+
+  isSectionOpen(title: string): boolean {
+    if (this.paletteQuery.trim()) return true;
+    return !!this.openSections[title];
+  }
+
+  get filteredPaletteSections(): PaletteSection[] {
+    const q = this.paletteQuery.trim().toLowerCase();
+    if (!q) return this.paletteSections;
+    return this.paletteSections
+      .map(s => ({
+        title: s.title,
+        items: s.items.filter(i => i.label.toLowerCase().includes(q) || i.hint.toLowerCase().includes(q) || s.title.toLowerCase().includes(q))
+      }))
+      .filter(s => s.items.length > 0);
+  }
 
   readonly uid = Math.random().toString(36).slice(2, 9);
   readonly gridPatternId = `arch-grid-${this.uid}`;
@@ -886,11 +1058,11 @@ export class ArchitectureBlockComponent implements OnChanges, OnDestroy {
   }
 
   get groupNodes(): ArchNode[] {
-    return this.model.nodes.filter(n => n.kind === 'group');
+    return this.model.nodes.filter(n => isContainerKind(n.kind));
   }
 
   get shapeNodes(): ArchNode[] {
-    return this.model.nodes.filter(n => n.kind !== 'group');
+    return this.model.nodes.filter(n => !isContainerKind(n.kind));
   }
 
   get selectedNode(): ArchNode | null {
@@ -1419,7 +1591,7 @@ export class ArchitectureBlockComponent implements OnChanges, OnDestroy {
     const svgEl = this.svgCanvas?.nativeElement;
     if (!svgEl) return;
     const clone = svgEl.cloneNode(true) as SVGSVGElement;
-    clone.setAttribute('style', `background:${this.theme === 'dark' ? '#09090b' : '#ffffff'}`);
+    clone.setAttribute('style', `background:${this.canvasTheme === 'dark' ? '#09090b' : '#ffffff'}`);
     const serializer = new XMLSerializer();
     const source = serializer.serializeToString(clone);
     const blob = new Blob([source], { type: 'image/svg+xml;charset=utf-8' });
@@ -1475,6 +1647,35 @@ export class ArchitectureBlockComponent implements OnChanges, OnDestroy {
     ].join(' ');
   }
 
+  getHexagonPoints(n: ArchNode): string {
+    const c = 18;
+    const midY = n.y + n.h / 2;
+    return [
+      `${n.x + c},${n.y}`,
+      `${n.x + n.w - c},${n.y}`,
+      `${n.x + n.w},${midY}`,
+      `${n.x + n.w - c},${n.y + n.h}`,
+      `${n.x + c},${n.y + n.h}`,
+      `${n.x},${midY}`
+    ].join(' ');
+  }
+
+  getParallelogramPoints(n: ArchNode): string {
+    const skew = 14;
+    return [
+      `${n.x + skew},${n.y}`,
+      `${n.x + n.w},${n.y}`,
+      `${n.x + n.w - skew},${n.y + n.h}`,
+      `${n.x},${n.y + n.h}`
+    ].join(' ');
+  }
+
+  getStoragePath(n: ArchNode): string {
+    const tabW = Math.min(64, n.w * 0.42);
+    const tabH = 12;
+    return `M ${n.x} ${n.y + 8} Q ${n.x} ${n.y} ${n.x + 8} ${n.y} L ${n.x + tabW} ${n.y} L ${n.x + tabW + 10} ${n.y + tabH} L ${n.x + n.w - 8} ${n.y + tabH} Q ${n.x + n.w} ${n.y + tabH} ${n.x + n.w} ${n.y + tabH + 8} L ${n.x + n.w} ${n.y + n.h - 8} Q ${n.x + n.w} ${n.y + n.h} ${n.x + n.w - 8} ${n.y + n.h} L ${n.x + 8} ${n.y + n.h} Q ${n.x} ${n.y + n.h} ${n.x} ${n.y + n.h - 8} Z`;
+  }
+
   getNotePath(n: ArchNode): string {
     const fold = 14;
     return `M ${n.x} ${n.y} L ${n.x + n.w - fold} ${n.y} L ${n.x + n.w} ${n.y + fold} L ${n.x + n.w} ${n.y + n.h} L ${n.x} ${n.y + n.h} Z`;
@@ -1482,21 +1683,21 @@ export class ArchitectureBlockComponent implements OnChanges, OnDestroy {
 
   getNodeFill(node: ArchNode): string {
     const pal = TONE_MAP[node.tone || 'neutral'];
-    return this.theme === 'dark' ? pal.fillDark : pal.fillLight;
+    return this.canvasTheme === 'dark' ? pal.fillDark : pal.fillLight;
   }
 
   getGroupFill(node: ArchNode): string {
-    return this.theme === 'dark' ? 'rgba(255,255,255,0.025)' : 'rgba(24,24,27,0.025)';
+    return this.canvasTheme === 'dark' ? 'rgba(255,255,255,0.025)' : 'rgba(24,24,27,0.025)';
   }
 
   getNodeStroke(node: ArchNode): string {
     const pal = TONE_MAP[node.tone || 'neutral'];
-    return this.theme === 'dark' ? pal.strokeDark : pal.strokeLight;
+    return this.canvasTheme === 'dark' ? pal.strokeDark : pal.strokeLight;
   }
 
   getNodeAccent(node: ArchNode): string {
     const pal = TONE_MAP[node.tone || 'neutral'];
-    return this.theme === 'dark' ? pal.accentDark : pal.accentLight;
+    return this.canvasTheme === 'dark' ? pal.accentDark : pal.accentLight;
   }
 
   getToneSwatch(tone: ArchTone): string {

@@ -11,13 +11,23 @@
 
 export type ArchNodeKind =
   | 'group'
-  | 'service'
-  | 'database'
+  | 'vpc'
+  | 'cluster'
+  | 'user'
   | 'client'
-  | 'queue'
-  | 'cache'
+  | 'mobile'
   | 'gateway'
+  | 'loadbalancer'
+  | 'service'
+  | 'worker'
+  | 'lambda'
+  | 'auth'
+  | 'database'
+  | 'cache'
+  | 'storage'
+  | 'queue'
   | 'cloud'
+  | 'ai'
   | 'note';
 
 export type ArchPort = 'auto' | 'top' | 'right' | 'bottom' | 'left';
@@ -82,15 +92,31 @@ const ARCH_FENCE_END = ':::';
 
 const VALID_KINDS: ReadonlySet<ArchNodeKind> = new Set([
   'group',
-  'service',
-  'database',
+  'vpc',
+  'cluster',
+  'user',
   'client',
-  'queue',
-  'cache',
+  'mobile',
   'gateway',
+  'loadbalancer',
+  'service',
+  'worker',
+  'lambda',
+  'auth',
+  'database',
+  'cache',
+  'storage',
+  'queue',
   'cloud',
+  'ai',
   'note'
 ]);
+
+const CONTAINER_KINDS: ReadonlySet<ArchNodeKind> = new Set(['group', 'vpc', 'cluster']);
+
+export function isContainerKind(kind: ArchNodeKind): boolean {
+  return CONTAINER_KINDS.has(kind);
+}
 
 const VALID_PORTS: ReadonlySet<ArchPort> = new Set(['auto', 'top', 'right', 'bottom', 'left']);
 const VALID_STYLES: ReadonlySet<ArchEdgeStyle> = new Set(['solid', 'dashed', 'dotted']);
@@ -100,14 +126,24 @@ const VALID_TONES: ReadonlySet<ArchTone> = new Set(['neutral', 'blue', 'emerald'
 export const ARCH_GRID_SIZE = 16;
 
 export const ARCH_NODE_DEFAULTS: Record<ArchNodeKind, { w: number; h: number; label: string; sublabel: string; tone: ArchTone }> = {
-  group: { w: 320, h: 208, label: 'Contenedor / VPC', sublabel: 'Capa lógica', tone: 'neutral' },
+  group: { w: 320, h: 208, label: 'Contenedor / Módulo', sublabel: 'Capa lógica', tone: 'neutral' },
+  vpc: { w: 368, h: 240, label: 'VPC / Red Privada', sublabel: 'Subred segura', tone: 'blue' },
+  cluster: { w: 336, h: 224, label: 'Cluster / K8s', sublabel: 'Nodos & Pods', tone: 'violet' },
+  user: { w: 144, h: 64, label: 'Usuario / Actor', sublabel: 'Persona / Rol', tone: 'neutral' },
+  client: { w: 160, h: 72, label: 'Cliente Web', sublabel: 'Angular / SPA', tone: 'neutral' },
+  mobile: { w: 128, h: 80, label: 'App Móvil', sublabel: 'iOS / Android', tone: 'neutral' },
+  gateway: { w: 176, h: 68, label: 'API Gateway', sublabel: 'Routing · Auth', tone: 'violet' },
+  loadbalancer: { w: 176, h: 68, label: 'Load Balancer', sublabel: 'Nginx / ALB', tone: 'blue' },
   service: { w: 176, h: 72, label: 'Servicio API', sublabel: 'Laravel / Node', tone: 'neutral' },
+  worker: { w: 168, h: 68, label: 'Worker / Cron', sublabel: 'Jobs Async', tone: 'amber' },
+  lambda: { w: 168, h: 68, label: 'Serverless Fn', sublabel: 'Lambda / Edge', tone: 'amber' },
+  auth: { w: 160, h: 72, label: 'Auth / IAM', sublabel: 'Sanctum / OAuth', tone: 'rose' },
   database: { w: 144, h: 80, label: 'Base de Datos', sublabel: 'MySQL / Postgres', tone: 'blue' },
-  client: { w: 160, h: 72, label: 'Cliente SPA', sublabel: 'Angular / Web', tone: 'neutral' },
-  queue: { w: 168, h: 64, label: 'Cola / Broker', sublabel: 'Eventos Async', tone: 'amber' },
   cache: { w: 144, h: 68, label: 'Caché', sublabel: 'Redis / CDN', tone: 'rose' },
-  gateway: { w: 176, h: 68, label: 'API Gateway', sublabel: 'Auth · Rate Limit', tone: 'violet' },
-  cloud: { w: 168, h: 72, label: 'Servicio Externo', sublabel: 'Cloud / LLM', tone: 'emerald' },
+  storage: { w: 160, h: 72, label: 'Storage / Bucket', sublabel: 'S3 / Archivos', tone: 'emerald' },
+  queue: { w: 168, h: 64, label: 'Cola / Broker', sublabel: 'Kafka / Queue', tone: 'amber' },
+  cloud: { w: 168, h: 72, label: 'Servicio Cloud', sublabel: 'API Externa', tone: 'emerald' },
+  ai: { w: 176, h: 72, label: 'Modelo IA / LLM', sublabel: 'Groq / Gemini', tone: 'violet' },
   note: { w: 176, h: 64, label: 'Nota técnica', sublabel: 'Detalle clave', tone: 'amber' }
 };
 
@@ -164,8 +200,8 @@ export function normalizeArchitectureData(raw: any): ArchitectureDiagram | null 
     if (nodeIds.has(id)) continue;
     nodeIds.add(id);
 
-    const minW = kind === 'group' ? 160 : 104;
-    const minH = kind === 'group' ? 112 : 48;
+    const minW = isContainerKind(kind) ? 160 : 104;
+    const minH = isContainerKind(kind) ? 112 : 48;
     const w = clamp(Math.round(finiteNumber(item.w, defaults.w)), minW, 1400);
     const h = clamp(Math.round(finiteNumber(item.h, defaults.h)), minH, 1000);
     const x = clamp(Math.round(finiteNumber(item.x, 48 + idx * 32)), -4000, 4000);
