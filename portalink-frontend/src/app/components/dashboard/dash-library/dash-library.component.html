@@ -1803,6 +1803,15 @@
             </app-quiz-block>
           </div>
 
+          <!-- ⬡ PIZARRA DE ARQUITECTURA DE SOFTWARE (MÓVIL) -->
+          <div *ngIf="block.type === 'arquitectura' && block.architecture" [id]="'mb-block-' + block.id" class="my-2" (click)="setActiveBlock(block.id)">
+            <app-architecture-block
+              [diagram]="block.architecture"
+              [theme]="isDark ? 'dark' : 'light'"
+              (diagramChange)="onArchitectureChange(block, $event)">
+            </app-architecture-block>
+          </div>
+
           <!-- ⚠️ ALERTA -->
           <div *ngIf="block.type === 'alerta'"
             class="rounded-xl px-3 py-2.5 border-l-2 border-amber-400 my-0.5"
@@ -2899,6 +2908,15 @@
                 (changed)="syncBlocksToContent()"
                 (regenerate)="regenerateQuizFromBlock(i)">
               </app-quiz-block>
+            </div>
+
+            <!-- ⬡ PIZARRA DE ARQUITECTURA DE SOFTWARE -->
+            <div *ngIf="block.type === 'arquitectura' && block.architecture" [id]="'block-' + block.id" class="my-2.5" (click)="setActiveBlock(block.id)">
+              <app-architecture-block
+                [diagram]="block.architecture"
+                [theme]="isDark ? 'dark' : 'light'"
+                (diagramChange)="onArchitectureChange(block, $event)">
+              </app-architecture-block>
             </div>
 
             <!-- 🖼️ BLOQUE DE IMAGEN CLOUDINARY MONOCROMÁTICO Y ELEGANTE -->

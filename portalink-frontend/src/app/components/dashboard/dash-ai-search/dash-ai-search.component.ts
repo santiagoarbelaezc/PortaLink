@@ -234,6 +234,12 @@ const TAB_LABELS: Record<string, string> = {
                   <svg *ngIf="currentBlock.type === 'cuestionario'" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
+                  <!-- Arquitectura -->
+                  <svg *ngIf="currentBlock.type === 'arquitectura'" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="4" width="7" height="6" rx="1.5" />
+                    <rect x="14" y="14" width="7" height="6" rx="1.5" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10 7h4a2 2 0 012 2v5" />
+                  </svg>
                 </div>
 
                 <span class="font-sans font-bold tracking-tight text-xs truncate max-w-[95px] sm:max-w-none">
@@ -247,130 +253,163 @@ const TAB_LABELS: Record<string, string> = {
                 </svg>
               </button>
 
-              <!-- Backdrop invisible para cerrar al hacer clic afuera -->
+              <!-- Backdrop gris en la barra superior para cerrar al hacer clic afuera -->
               <div *ngIf="isTypeDropdownOpen" (click)="closeTypeDropdown()" class="fixed inset-0 z-[9998] bg-black/20"></div>
 
-              <!-- Menú Flotante Cambiar Tipo (Elegante & Glassmorphic) -->
+              <!-- Menú Flotante Cambiar Tipo (Fondo 100% sólido y minimalista) -->
               <div *ngIf="isTypeDropdownOpen"
                    (click)="$event.stopPropagation()"
                    [style.top.px]="dropdownTop"
                    [style.left.px]="dropdownLeft"
-                   class="fixed w-48 z-[9999] rounded-2xl border shadow-2xl p-1.5 backdrop-blur-2xl animate-fade-in font-sans font-medium select-none"
-                   [ngClass]="theme === 'dark' 
-                     ? 'bg-[#121216]/95 border-neutral-700/80 text-white shadow-2xl shadow-black ring-1 ring-white/10' 
-                     : 'bg-white/98 border-neutral-200 text-neutral-900 shadow-2xl ring-1 ring-black/10'">
-                
-                <div class="px-2.5 py-1 text-[9.5px] font-headline font-bold uppercase tracking-wider opacity-50 border-b mb-1 flex items-center justify-between"
-                     [ngClass]="theme === 'dark' ? 'border-white/10 text-neutral-400' : 'border-neutral-100 text-neutral-500'">
+                   [style.backgroundColor]="theme === 'dark' ? '#121216' : '#ffffff'"
+                   class="fixed w-56 z-[9999] rounded-2xl border p-2 animate-fade-in font-sans select-none"
+                   [ngClass]="theme === 'dark'
+                     ? 'bg-[#121216] border-white/[0.12] text-white shadow-[0_20px_50px_rgba(0,0,0,0.7)]'
+                     : 'bg-white border-neutral-200 text-neutral-900 shadow-[0_18px_48px_rgba(0,0,0,0.16)]'">
+
+                <div class="px-2.5 pt-1 pb-2 text-[10px] font-headline font-semibold uppercase tracking-[0.14em] border-b mb-1.5 flex items-center justify-between"
+                     [ngClass]="theme === 'dark' ? 'border-white/[0.08] text-neutral-400' : 'border-neutral-100 text-neutral-400'">
                   <span>Formato del Bloque</span>
-                  <span class="text-[9px] font-mono opacity-60">Atajo</span>
+                  <span class="text-[9.5px] font-mono">Atajo</span>
                 </div>
 
-                <div class="space-y-0.5 text-[11.5px]">
+                <div class="space-y-0.5 text-[12px]">
                   <!-- H1 -->
                   <button type="button" (click)="changeType('titulo', $event)"
-                          class="w-full px-2.5 py-1.5 rounded-xl text-left font-bold flex items-center justify-between cursor-pointer transition-all"
-                          [ngClass]="currentBlock.type === 'titulo' 
-                            ? (theme === 'dark' ? 'bg-blue-500/25 text-blue-200 ring-1 ring-blue-400/30' : 'bg-blue-50 text-blue-800') 
-                            : (theme === 'dark' ? 'hover:bg-white/10 text-neutral-300 hover:text-white' : 'hover:bg-neutral-100 text-neutral-700 hover:text-black')">
+                          class="w-full h-9 px-2.5 rounded-xl text-left font-semibold flex items-center justify-between cursor-pointer transition-colors"
+                          [ngClass]="currentBlock.type === 'titulo'
+                            ? (theme === 'dark' ? 'bg-white/[0.1] text-white' : 'bg-neutral-100 text-neutral-950')
+                            : (theme === 'dark' ? 'hover:bg-white/[0.06] text-neutral-300 hover:text-white' : 'hover:bg-neutral-50 text-neutral-700 hover:text-neutral-950')">
                     <div class="flex items-center gap-2.5 min-w-0">
-                      <span class="w-5 h-5 rounded-lg flex items-center justify-center shrink-0 bg-blue-500/20 text-blue-400 font-headline text-[9.5px] font-black">H1</span>
+                      <span class="w-6 h-6 rounded-lg flex items-center justify-center shrink-0 border font-headline text-[10px] font-extrabold"
+                            [ngClass]="theme === 'dark' ? 'bg-white/[0.04] border-white/[0.1] text-neutral-200' : 'bg-neutral-50 border-neutral-200/90 text-neutral-800'">H1</span>
                       <span class="truncate">Título H1</span>
                     </div>
-                    <span *ngIf="currentBlock.type === 'titulo'" class="text-blue-400 text-xs font-black shrink-0">✓</span>
-                    <span *ngIf="currentBlock.type !== 'titulo'" class="text-[9.5px] font-mono opacity-40 shrink-0">T</span>
+                    <svg *ngIf="currentBlock.type === 'titulo'" class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
+                    <kbd *ngIf="currentBlock.type !== 'titulo'" class="px-1.5 py-0.5 rounded-md text-[9.5px] font-mono border shrink-0"
+                         [ngClass]="theme === 'dark' ? 'border-white/[0.08] bg-white/[0.03] text-neutral-400' : 'border-neutral-200 bg-neutral-50 text-neutral-400'">T</kbd>
                   </button>
 
                   <!-- H2 -->
                   <button type="button" (click)="changeType('subtitulo', $event)"
-                          class="w-full px-2.5 py-1.5 rounded-xl text-left font-bold flex items-center justify-between cursor-pointer transition-all"
-                          [ngClass]="currentBlock.type === 'subtitulo' 
-                            ? (theme === 'dark' ? 'bg-sky-500/25 text-sky-200 ring-1 ring-sky-400/30' : 'bg-sky-50 text-sky-800') 
-                            : (theme === 'dark' ? 'hover:bg-white/10 text-neutral-300 hover:text-white' : 'hover:bg-neutral-100 text-neutral-700 hover:text-black')">
+                          class="w-full h-9 px-2.5 rounded-xl text-left font-semibold flex items-center justify-between cursor-pointer transition-colors"
+                          [ngClass]="currentBlock.type === 'subtitulo'
+                            ? (theme === 'dark' ? 'bg-white/[0.1] text-white' : 'bg-neutral-100 text-neutral-950')
+                            : (theme === 'dark' ? 'hover:bg-white/[0.06] text-neutral-300 hover:text-white' : 'hover:bg-neutral-50 text-neutral-700 hover:text-neutral-950')">
                     <div class="flex items-center gap-2.5 min-w-0">
-                      <span class="w-5 h-5 rounded-lg flex items-center justify-center shrink-0 bg-sky-500/20 text-sky-400 font-headline text-[9.5px] font-black">H2</span>
+                      <span class="w-6 h-6 rounded-lg flex items-center justify-center shrink-0 border font-headline text-[10px] font-extrabold"
+                            [ngClass]="theme === 'dark' ? 'bg-white/[0.04] border-white/[0.1] text-neutral-200' : 'bg-neutral-50 border-neutral-200/90 text-neutral-800'">H2</span>
                       <span class="truncate">Subtítulo H2</span>
                     </div>
-                    <span *ngIf="currentBlock.type === 'subtitulo'" class="text-sky-400 text-xs font-black shrink-0">✓</span>
-                    <span *ngIf="currentBlock.type !== 'subtitulo'" class="text-[9.5px] font-mono opacity-40 shrink-0">S</span>
+                    <svg *ngIf="currentBlock.type === 'subtitulo'" class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
+                    <kbd *ngIf="currentBlock.type !== 'subtitulo'" class="px-1.5 py-0.5 rounded-md text-[9.5px] font-mono border shrink-0"
+                         [ngClass]="theme === 'dark' ? 'border-white/[0.08] bg-white/[0.03] text-neutral-400' : 'border-neutral-200 bg-neutral-50 text-neutral-400'">S</kbd>
                   </button>
 
                   <!-- Texto Normal -->
                   <button type="button" (click)="changeType('texto', $event)"
-                          class="w-full px-2.5 py-1.5 rounded-xl text-left font-bold flex items-center justify-between cursor-pointer transition-all"
-                          [ngClass]="currentBlock.type === 'texto' 
-                            ? (theme === 'dark' ? 'bg-white/15 text-white ring-1 ring-white/20' : 'bg-neutral-200 text-black') 
-                            : (theme === 'dark' ? 'hover:bg-white/10 text-neutral-300 hover:text-white' : 'hover:bg-neutral-100 text-neutral-700 hover:text-black')">
+                          class="w-full h-9 px-2.5 rounded-xl text-left font-semibold flex items-center justify-between cursor-pointer transition-colors"
+                          [ngClass]="currentBlock.type === 'texto'
+                            ? (theme === 'dark' ? 'bg-white/[0.1] text-white' : 'bg-neutral-100 text-neutral-950')
+                            : (theme === 'dark' ? 'hover:bg-white/[0.06] text-neutral-300 hover:text-white' : 'hover:bg-neutral-50 text-neutral-700 hover:text-neutral-950')">
                     <div class="flex items-center gap-2.5 min-w-0">
-                      <span class="w-5 h-5 rounded-lg flex items-center justify-center shrink-0 bg-neutral-500/15 text-neutral-400">
-                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.3"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h11" /></svg>
+                      <span class="w-6 h-6 rounded-lg flex items-center justify-center shrink-0 border"
+                            [ngClass]="theme === 'dark' ? 'bg-white/[0.04] border-white/[0.1] text-neutral-200' : 'bg-neutral-50 border-neutral-200/90 text-neutral-800'">
+                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h11" /></svg>
                       </span>
                       <span class="truncate">Texto Párrafo</span>
                     </div>
-                    <span *ngIf="currentBlock.type === 'texto'" class="text-emerald-400 text-xs font-black shrink-0">✓</span>
-                    <span *ngIf="currentBlock.type !== 'texto'" class="text-[9.5px] font-mono opacity-40 shrink-0">N</span>
+                    <svg *ngIf="currentBlock.type === 'texto'" class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
+                    <kbd *ngIf="currentBlock.type !== 'texto'" class="px-1.5 py-0.5 rounded-md text-[9.5px] font-mono border shrink-0"
+                         [ngClass]="theme === 'dark' ? 'border-white/[0.08] bg-white/[0.03] text-neutral-400' : 'border-neutral-200 bg-neutral-50 text-neutral-400'">N</kbd>
                   </button>
 
                   <!-- Código -->
                   <button type="button" (click)="changeType('codigo', $event)"
-                          class="w-full px-2.5 py-1.5 rounded-xl text-left font-bold flex items-center justify-between cursor-pointer transition-all"
-                          [ngClass]="currentBlock.type === 'codigo' 
-                            ? (theme === 'dark' ? 'bg-indigo-500/25 text-indigo-200 ring-1 ring-indigo-400/30' : 'bg-indigo-50 text-indigo-800') 
-                            : (theme === 'dark' ? 'hover:bg-white/10 text-neutral-300 hover:text-white' : 'hover:bg-neutral-100 text-neutral-700 hover:text-black')">
+                          class="w-full h-9 px-2.5 rounded-xl text-left font-semibold flex items-center justify-between cursor-pointer transition-colors"
+                          [ngClass]="currentBlock.type === 'codigo'
+                            ? (theme === 'dark' ? 'bg-white/[0.1] text-white' : 'bg-neutral-100 text-neutral-950')
+                            : (theme === 'dark' ? 'hover:bg-white/[0.06] text-neutral-300 hover:text-white' : 'hover:bg-neutral-50 text-neutral-700 hover:text-neutral-950')">
                     <div class="flex items-center gap-2.5 min-w-0">
-                      <span class="w-5 h-5 rounded-lg flex items-center justify-center shrink-0 bg-indigo-500/20 text-indigo-400 font-mono text-[9px] font-bold">&lt;/&gt;</span>
+                      <span class="w-6 h-6 rounded-lg flex items-center justify-center shrink-0 border font-mono text-[9.5px] font-bold"
+                            [ngClass]="theme === 'dark' ? 'bg-white/[0.04] border-white/[0.1] text-neutral-200' : 'bg-neutral-50 border-neutral-200/90 text-neutral-800'">&lt;/&gt;</span>
                       <span class="truncate">Código Terminal</span>
                     </div>
-                    <span *ngIf="currentBlock.type === 'codigo'" class="text-indigo-400 text-xs font-black shrink-0">✓</span>
-                    <span *ngIf="currentBlock.type !== 'codigo'" class="text-[9.5px] font-mono opacity-40 shrink-0">C</span>
+                    <svg *ngIf="currentBlock.type === 'codigo'" class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
+                    <kbd *ngIf="currentBlock.type !== 'codigo'" class="px-1.5 py-0.5 rounded-md text-[9.5px] font-mono border shrink-0"
+                         [ngClass]="theme === 'dark' ? 'border-white/[0.08] bg-white/[0.03] text-neutral-400' : 'border-neutral-200 bg-neutral-50 text-neutral-400'">C</kbd>
                   </button>
 
                   <!-- Alerta -->
                   <button type="button" (click)="changeType('alerta', $event)"
-                          class="w-full px-2.5 py-1.5 rounded-xl text-left font-bold flex items-center justify-between cursor-pointer transition-all"
-                          [ngClass]="currentBlock.type === 'alerta' 
-                            ? (theme === 'dark' ? 'bg-amber-500/25 text-amber-200 ring-1 ring-amber-400/30' : 'bg-amber-50 text-amber-800') 
-                            : (theme === 'dark' ? 'hover:bg-white/10 text-neutral-300 hover:text-white' : 'hover:bg-neutral-100 text-neutral-700 hover:text-black')">
+                          class="w-full h-9 px-2.5 rounded-xl text-left font-semibold flex items-center justify-between cursor-pointer transition-colors"
+                          [ngClass]="currentBlock.type === 'alerta'
+                            ? (theme === 'dark' ? 'bg-white/[0.1] text-white' : 'bg-neutral-100 text-neutral-950')
+                            : (theme === 'dark' ? 'hover:bg-white/[0.06] text-neutral-300 hover:text-white' : 'hover:bg-neutral-50 text-neutral-700 hover:text-neutral-950')">
                     <div class="flex items-center gap-2.5 min-w-0">
-                      <span class="w-5 h-5 rounded-lg flex items-center justify-center shrink-0 bg-amber-500/20 text-amber-400">
-                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.3"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m0 3.75h.007M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" /></svg>
+                      <span class="w-6 h-6 rounded-lg flex items-center justify-center shrink-0 border"
+                            [ngClass]="theme === 'dark' ? 'bg-white/[0.04] border-white/[0.1] text-neutral-200' : 'bg-neutral-50 border-neutral-200/90 text-neutral-800'">
+                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m0 3.75h.007M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" /></svg>
                       </span>
                       <span class="truncate">Alerta Destacada</span>
                     </div>
-                    <span *ngIf="currentBlock.type === 'alerta'" class="text-amber-400 text-xs font-black shrink-0">✓</span>
-                    <span *ngIf="currentBlock.type !== 'alerta'" class="text-[9.5px] font-mono opacity-40 shrink-0">A</span>
+                    <svg *ngIf="currentBlock.type === 'alerta'" class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
+                    <kbd *ngIf="currentBlock.type !== 'alerta'" class="px-1.5 py-0.5 rounded-md text-[9.5px] font-mono border shrink-0"
+                         [ngClass]="theme === 'dark' ? 'border-white/[0.08] bg-white/[0.03] text-neutral-400' : 'border-neutral-200 bg-neutral-50 text-neutral-400'">A</kbd>
                   </button>
 
                   <!-- 2 Columnas -->
                   <button type="button" (click)="changeType('columnas', $event)"
-                          class="w-full px-2.5 py-1.5 rounded-xl text-left font-bold flex items-center justify-between cursor-pointer transition-all"
-                          [ngClass]="currentBlock.type === 'columnas' 
-                            ? (theme === 'dark' ? 'bg-purple-500/25 text-purple-200 ring-1 ring-purple-400/30' : 'bg-purple-50 text-purple-800') 
-                            : (theme === 'dark' ? 'hover:bg-white/10 text-neutral-300 hover:text-white' : 'hover:bg-neutral-100 text-neutral-700 hover:text-black')">
+                          class="w-full h-9 px-2.5 rounded-xl text-left font-semibold flex items-center justify-between cursor-pointer transition-colors"
+                          [ngClass]="currentBlock.type === 'columnas'
+                            ? (theme === 'dark' ? 'bg-white/[0.1] text-white' : 'bg-neutral-100 text-neutral-950')
+                            : (theme === 'dark' ? 'hover:bg-white/[0.06] text-neutral-300 hover:text-white' : 'hover:bg-neutral-50 text-neutral-700 hover:text-neutral-950')">
                     <div class="flex items-center gap-2.5 min-w-0">
-                      <span class="w-5 h-5 rounded-lg flex items-center justify-center shrink-0 bg-purple-500/20 text-purple-400">
+                      <span class="w-6 h-6 rounded-lg flex items-center justify-center shrink-0 border"
+                            [ngClass]="theme === 'dark' ? 'bg-white/[0.04] border-white/[0.1] text-neutral-200' : 'bg-neutral-50 border-neutral-200/90 text-neutral-800'">
                         <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="3.5" y="5" width="7" height="14" rx="1.5" /><rect x="13.5" y="5" width="7" height="14" rx="1.5" /></svg>
                       </span>
                       <span class="truncate">2 Columnas</span>
                     </div>
-                    <span *ngIf="currentBlock.type === 'columnas'" class="text-purple-400 text-xs font-black shrink-0">✓</span>
-                    <span *ngIf="currentBlock.type !== 'columnas'" class="text-[9.5px] font-mono opacity-40 shrink-0">2</span>
+                    <svg *ngIf="currentBlock.type === 'columnas'" class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
+                    <kbd *ngIf="currentBlock.type !== 'columnas'" class="px-1.5 py-0.5 rounded-md text-[9.5px] font-mono border shrink-0"
+                         [ngClass]="theme === 'dark' ? 'border-white/[0.08] bg-white/[0.03] text-neutral-400' : 'border-neutral-200 bg-neutral-50 text-neutral-400'">2</kbd>
                   </button>
 
                   <!-- Imagen -->
                   <button type="button" (click)="changeType('imagen', $event)"
-                          class="w-full px-2.5 py-1.5 rounded-xl text-left font-bold flex items-center justify-between cursor-pointer transition-all"
-                          [ngClass]="currentBlock.type === 'imagen' 
-                            ? (theme === 'dark' ? 'bg-emerald-500/25 text-emerald-200 ring-1 ring-emerald-400/30' : 'bg-emerald-50 text-emerald-800') 
-                            : (theme === 'dark' ? 'hover:bg-white/10 text-neutral-300 hover:text-white' : 'hover:bg-neutral-100 text-neutral-700 hover:text-black')">
+                          class="w-full h-9 px-2.5 rounded-xl text-left font-semibold flex items-center justify-between cursor-pointer transition-colors"
+                          [ngClass]="currentBlock.type === 'imagen'
+                            ? (theme === 'dark' ? 'bg-white/[0.1] text-white' : 'bg-neutral-100 text-neutral-950')
+                            : (theme === 'dark' ? 'hover:bg-white/[0.06] text-neutral-300 hover:text-white' : 'hover:bg-neutral-50 text-neutral-700 hover:text-neutral-950')">
                     <div class="flex items-center gap-2.5 min-w-0">
-                      <span class="w-5 h-5 rounded-lg flex items-center justify-center shrink-0 bg-emerald-500/20 text-emerald-400">
+                      <span class="w-6 h-6 rounded-lg flex items-center justify-center shrink-0 border"
+                            [ngClass]="theme === 'dark' ? 'bg-white/[0.04] border-white/[0.1] text-neutral-200' : 'bg-neutral-50 border-neutral-200/90 text-neutral-800'">
                         <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="3" y="4.5" width="18" height="15" rx="2.5" /><circle cx="8.5" cy="9" r="1.5" /><path stroke-linecap="round" stroke-linejoin="round" d="M21 15.5l-5-5L5 20.5" /></svg>
                       </span>
                       <span class="truncate">Imagen</span>
                     </div>
-                    <span *ngIf="currentBlock.type === 'imagen'" class="text-emerald-400 text-xs font-black shrink-0">✓</span>
-                    <span *ngIf="currentBlock.type !== 'imagen'" class="text-[9.5px] font-mono opacity-40 shrink-0">I</span>
+                    <svg *ngIf="currentBlock.type === 'imagen'" class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
+                    <kbd *ngIf="currentBlock.type !== 'imagen'" class="px-1.5 py-0.5 rounded-md text-[9.5px] font-mono border shrink-0"
+                         [ngClass]="theme === 'dark' ? 'border-white/[0.08] bg-white/[0.03] text-neutral-400' : 'border-neutral-200 bg-neutral-50 text-neutral-400'">I</kbd>
+                  </button>
+
+                  <!-- Arquitectura -->
+                  <button type="button" (click)="changeType('arquitectura', $event)"
+                          class="w-full h-9 px-2.5 rounded-xl text-left font-semibold flex items-center justify-between cursor-pointer transition-colors"
+                          [ngClass]="currentBlock.type === 'arquitectura'
+                            ? (theme === 'dark' ? 'bg-white/[0.1] text-white' : 'bg-neutral-100 text-neutral-950')
+                            : (theme === 'dark' ? 'hover:bg-white/[0.06] text-neutral-300 hover:text-white' : 'hover:bg-neutral-50 text-neutral-700 hover:text-neutral-950')">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      <span class="w-6 h-6 rounded-lg flex items-center justify-center shrink-0 border"
+                            [ngClass]="theme === 'dark' ? 'bg-white/[0.04] border-white/[0.1] text-neutral-200' : 'bg-neutral-50 border-neutral-200/90 text-neutral-800'">
+                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="7" height="6" rx="1.5" /><rect x="14" y="14" width="7" height="6" rx="1.5" /><path stroke-linecap="round" stroke-linejoin="round" d="M10 7h4a2 2 0 012 2v5" /></svg>
+                      </span>
+                      <span class="truncate">Arquitectura</span>
+                    </div>
+                    <svg *ngIf="currentBlock.type === 'arquitectura'" class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
+                    <kbd *ngIf="currentBlock.type !== 'arquitectura'" class="px-1.5 py-0.5 rounded-md text-[9.5px] font-mono border shrink-0"
+                         [ngClass]="theme === 'dark' ? 'border-white/[0.08] bg-white/[0.03] text-neutral-400' : 'border-neutral-200 bg-neutral-50 text-neutral-400'">P</kbd>
                   </button>
                 </div>
               </div>
@@ -763,6 +802,7 @@ export class DashAiSearchComponent {
       case 'columnas': return '2 COLUMNAS';
       case 'imagen': return 'IMAGEN';
       case 'cuestionario': return 'CUESTIONARIO';
+      case 'arquitectura': return 'ARQUITECTURA';
       default: return 'BLOQUE';
     }
   }
@@ -777,6 +817,7 @@ export class DashAiSearchComponent {
       case 'columnas': return '2 Columnas';
       case 'imagen': return 'Imagen';
       case 'cuestionario': return 'Cuestionario';
+      case 'arquitectura': return 'Arquitectura';
       default: return 'Bloque';
     }
   }
@@ -791,6 +832,7 @@ export class DashAiSearchComponent {
       case 'columnas': return 'text-purple-500 dark:text-purple-400';
       case 'imagen': return 'text-emerald-500 dark:text-emerald-400';
       case 'cuestionario': return 'text-red-500 dark:text-red-400';
+      case 'arquitectura': return 'text-neutral-800 dark:text-white';
       default: return 'text-neutral-500';
     }
   }

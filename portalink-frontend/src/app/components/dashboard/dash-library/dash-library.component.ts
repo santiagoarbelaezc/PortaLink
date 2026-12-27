@@ -10,6 +10,7 @@ import { SpanishTtsService } from '../../../services/spanish-tts.service';
 import { CopilotMarkdownService } from '../../../services/copilot-markdown.service';
 import { CopilotChatComponent } from './copilot-chat/copilot-chat.component';
 import { QuizBlockComponent } from './quiz-block/quiz-block.component';
+import { ArchitectureBlockComponent } from './architecture-block/architecture-block.component';
 import {
   QuizData,
   isQuizFenceStart,
@@ -17,6 +18,14 @@ import {
   quizToContextText,
   serializeQuizBlock
 } from './quiz.utils';
+import {
+  ArchitectureDiagram,
+  cloneArchitectureDiagram,
+  createDefaultArchitectureDiagram,
+  isArchitectureFenceStart,
+  parseArchitectureFence,
+  serializeArchitectureBlock
+} from './architecture.utils';
 
 export interface SlashCommandItem {
   key: string;
@@ -68,7 +77,7 @@ export interface NoteBlockColumn {
 
 export interface NoteBlock {
   id: string;
-  type: 'titulo' | 'subtitulo' | 'codigo' | 'alerta' | 'texto' | 'columnas' | 'imagen' | 'cuestionario';
+  type: 'titulo' | 'subtitulo' | 'codigo' | 'alerta' | 'texto' | 'columnas' | 'imagen' | 'cuestionario' | 'arquitectura';
   content: string;
   language?: string;
   columns?: NoteBlockColumn[];
@@ -80,6 +89,7 @@ export interface NoteBlock {
   isValidatingCode?: boolean;
   codeValidation?: CodeValidationResult | null;
   quiz?: QuizData;
+  architecture?: ArchitectureDiagram;
 }
 
 @Directive({
@@ -133,7 +143,7 @@ export class ContentEditableDirective implements OnChanges {
 @Component({
   selector: 'app-dash-library',
   standalone: true,
-  imports: [CommonModule, FormsModule, ContentEditableDirective, TeleportToBodyDirective, CopilotChatComponent, QuizBlockComponent],
+  imports: [CommonModule, FormsModule, ContentEditableDirective, TeleportToBodyDirective, CopilotChatComponent, QuizBlockComponent, ArchitectureBlockComponent],
   templateUrl: './dash-library.component.html',
   host: { class: 'block w-full' },
   styles: [`
@@ -1116,6 +1126,7 @@ export class DashLibraryComponent implements OnInit, AfterViewInit, OnDestroy {
       case 'columnas': return '2 Columnas';
       case 'imagen': return 'Imagen';
       case 'cuestionario': return 'Cuestionario';
+      case 'arquitectura': return 'Arquitectura';
       default: return 'Texto';
     }
   }
@@ -1131,7 +1142,8 @@ export class DashLibraryComponent implements OnInit, AfterViewInit, OnDestroy {
     { key: 'alerta', title: 'Alerta / Nota', desc: 'Caja destacada con consejo o idea', icon: '!' },
     { key: 'texto', title: 'Texto normal', desc: 'Párrafo de texto libre', icon: 'T' },
     { key: 'columnas', title: '2 Columnas Paralelas', desc: 'Colocar dos tablas o bloques lado a lado', icon: '◫' },
-    { key: 'imagen', title: 'Imagen', desc: 'Subir foto o captura con Cloudinary', icon: '🖼️' }
+    { key: 'imagen', title: 'Imagen', desc: 'Subir foto o captura con Cloudinary', icon: '🖼️' },
+    { key: 'arquitectura', title: 'Pizarra de Arquitectura', desc: 'Diagrama interactivo de contenedores, nodos y relaciones', icon: '⬡' }
   ];
 
   // Color Swatches Palette
@@ -2161,6 +2173,27 @@ export class DashLibraryComponent implements OnInit, AfterViewInit, OnDestroy {
     while (i < lines.length) {
       const line = lines[i];
 
+      // Bloque de Arquitectura de Software: :::architecture ... :::
+      if (isArchitectureFenceStart(line)) {
+        const parsedArch = parseArchitectureFence(lines, i);
+        i = parsedArch.nextIndex;
+        if (parsedArch.diagram) {
+          blocks.push({
+            id: this.generateBlockId(),
+            type: 'arquitectura',
+            content: parsedArch.diagram.title,
+            architecture: parsedArch.diagram
+          });
+        } else if (parsedArch.raw) {
+          blocks.push({
+            id: this.generateBlockId(),
+            type: 'texto',
+            content: parsedArch.raw
+          });
+        }
+        continue;
+      }
+
       // Bloque de Cuestionario Interactivo: :::quiz ... :::
       if (isQuizFenceStart(line)) {
         const parsedQuiz = parseQuizFence(lines, i);
@@ -2355,6 +2388,7 @@ export class DashLibraryComponent implements OnInit, AfterViewInit, OnDestroy {
       const textLines: string[] = [];
       while (
         i < lines.length &&
+        !isArchitectureFenceStart(lines[i]) &&
         !isQuizFenceStart(lines[i]) &&
         !lines[i].trim().startsWith(':::columns') &&
         !lines[i].trim().startsWith('```') &&
@@ -2406,6 +2440,8 @@ export class DashLibraryComponent implements OnInit, AfterViewInit, OnDestroy {
         return `![${rawContent}${sizeAttr}](${b.imageUrl || ''})`;
       } else if (b.type === 'cuestionario' && b.quiz) {
         return serializeQuizBlock(b.quiz);
+      } else if (b.type === 'arquitectura' && b.architecture) {
+        return serializeArchitectureBlock(b.architecture);
       } else if (b.type === 'columnas') {
         const ratio = b.columnRatio || '50-50';
         const cols = (b.columns || []).slice(0, 2);
@@ -2609,8 +2645,8 @@ export class DashLibraryComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   addBlock(type: string, index?: number) {
-    const validTypes: ('titulo' | 'subtitulo' | 'codigo' | 'alerta' | 'texto' | 'columnas' | 'imagen')[] = [
-      'titulo', 'subtitulo', 'codigo', 'alerta', 'texto', 'columnas', 'imagen'
+    const validTypes: ('titulo' | 'subtitulo' | 'codigo' | 'alerta' | 'texto' | 'columnas' | 'imagen' | 'arquitectura')[] = [
+      'titulo', 'subtitulo', 'codigo', 'alerta', 'texto', 'columnas', 'imagen', 'arquitectura'
     ];
     const blockType = validTypes.includes(type as any) ? (type as any) : 'texto';
 
@@ -2643,6 +2679,14 @@ export class DashLibraryComponent implements OnInit, AfterViewInit, OnDestroy {
         content: '',
         imageUrl: '',
         imageSize: 'lg'
+      };
+    } else if (blockType === 'arquitectura') {
+      const diagram = createDefaultArchitectureDiagram();
+      newBlock = {
+        id: this.generateBlockId(),
+        type: 'arquitectura',
+        content: diagram.title,
+        architecture: diagram
       };
     } else {
       newBlock = {
@@ -2709,9 +2753,17 @@ export class DashLibraryComponent implements OnInit, AfterViewInit, OnDestroy {
             ...target.quiz,
             questions: target.quiz.questions.map(q => ({ ...q, options: [...q.options], selectedIndex: null }))
           }
-        : undefined
+        : undefined,
+      architecture: target.architecture ? cloneArchitectureDiagram(target.architecture) : undefined
     };
     this.blocks.splice(index + 1, 0, clone);
+    this.syncBlocksToContent();
+  }
+
+  onArchitectureChange(block: NoteBlock, diagram: ArchitectureDiagram) {
+    if (!block) return;
+    block.architecture = diagram;
+    block.content = diagram.title || 'Arquitectura de Software';
     this.syncBlocksToContent();
   }
 
@@ -2725,8 +2777,8 @@ export class DashLibraryComponent implements OnInit, AfterViewInit, OnDestroy {
       this.showToast('Convertido a 2 columnas');
       return;
     }
-    const validTypes: ('titulo' | 'subtitulo' | 'codigo' | 'alerta' | 'texto' | 'imagen')[] = [
-      'titulo', 'subtitulo', 'codigo', 'alerta', 'texto', 'imagen'
+    const validTypes: ('titulo' | 'subtitulo' | 'codigo' | 'alerta' | 'texto' | 'imagen' | 'arquitectura')[] = [
+      'titulo', 'subtitulo', 'codigo', 'alerta', 'texto', 'imagen', 'arquitectura'
     ];
     block.type = validTypes.includes(newType as any) ? (newType as any) : 'texto';
     if (block.type === 'codigo' && !block.language) {
@@ -2734,6 +2786,10 @@ export class DashLibraryComponent implements OnInit, AfterViewInit, OnDestroy {
     }
     if (block.type === 'imagen' && !block.imageSize) {
       block.imageSize = 'lg';
+    }
+    if (block.type === 'arquitectura' && !block.architecture) {
+      block.architecture = createDefaultArchitectureDiagram(block.content?.trim() || 'Arquitectura de Software');
+      block.content = block.architecture.title;
     }
     // Si viene de columnas, limpiar estructura de columnas
     if (block.columns) {
@@ -2755,7 +2811,7 @@ export class DashLibraryComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   convertToColumns(block: NoteBlock) {
-    if (block.type === 'columnas' || block.type === 'cuestionario') return;
+    if (block.type === 'columnas' || block.type === 'cuestionario' || block.type === 'arquitectura') return;
     const currentContent = block.content || '';
     const currentType = block.type;
     const currentLang = block.language;
@@ -3171,10 +3227,10 @@ export class DashLibraryComponent implements OnInit, AfterViewInit, OnDestroy {
       return;
     }
 
-    const validTypes: ('titulo' | 'subtitulo' | 'codigo' | 'alerta' | 'texto' | 'imagen')[] = [
-      'titulo', 'subtitulo', 'codigo', 'alerta', 'texto', 'imagen'
+    const validTypes: ('titulo' | 'subtitulo' | 'codigo' | 'alerta' | 'texto' | 'imagen' | 'arquitectura')[] = [
+      'titulo', 'subtitulo', 'codigo', 'alerta', 'texto', 'imagen', 'arquitectura'
     ];
-    const targetType = validTypes.includes(cmdKey as any) ? (cmdKey as 'titulo' | 'subtitulo' | 'codigo' | 'alerta' | 'texto' | 'imagen') : 'texto';
+    const targetType = validTypes.includes(cmdKey as any) ? (cmdKey as 'titulo' | 'subtitulo' | 'codigo' | 'alerta' | 'texto' | 'imagen' | 'arquitectura') : 'texto';
 
     if (this.activeBlockId) {
       const targetBlock = this.blocks.find(b => b.id === this.activeBlockId);
@@ -3184,6 +3240,9 @@ export class DashLibraryComponent implements OnInit, AfterViewInit, OnDestroy {
         if (targetType === 'imagen') {
           targetBlock.imageUrl = targetBlock.imageUrl || '';
           targetBlock.imageSize = targetBlock.imageSize || 'lg';
+        } else if (targetType === 'arquitectura') {
+          targetBlock.architecture = targetBlock.architecture || createDefaultArchitectureDiagram(targetBlock.content || 'Arquitectura de Software');
+          targetBlock.content = targetBlock.architecture.title;
         }
       } else {
         this.addBlock(targetType);
