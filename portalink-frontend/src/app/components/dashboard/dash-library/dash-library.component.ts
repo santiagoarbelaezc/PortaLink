@@ -1109,6 +1109,10 @@ export class DashLibraryComponent implements OnInit, AfterViewInit, OnDestroy {
       event.preventDefault();
       event.stopPropagation();
       this.selectBlockType(block, 'columnas');
+    } else if (key === 'p') {
+      event.preventDefault();
+      event.stopPropagation();
+      this.selectBlockType(block, 'arquitectura');
     } else if (key === 'escape') {
       event.preventDefault();
       event.stopPropagation();
