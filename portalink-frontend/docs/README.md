@@ -25,6 +25,7 @@
 | 17 | [Seguridad Cliente y Almacenamiento](./17-seguridad-cliente-y-almacenamiento.md) | Inventario `localStorage`, purga en logout, anti-XSS y privacidad |
 | 18 | [Rendimiento, Lazy Loading y Móvil](./18-rendimiento-lazy-loading-y-movil.md) | Code splitting por ruta, `safe-area-inset-top`, drawers y gestos táctiles |
 | 19 | [Testing, Build y Despliegue CI/CD](./19-testing-build-y-despliegue-cicd.md) | `ngc`, pruebas unitarias, entornos y pipeline GitHub Pages (`deploy.yml`) |
+| 20 | [Pizarra de Arquitectura de Software](./20-pizarra-arquitectura-software.md) | Motor SVG propio, 19 formas en 5 secciones, pantalla completa, `Ctrl+C/V` y cifrado |
 
 ## Documentación Relacionada
 
