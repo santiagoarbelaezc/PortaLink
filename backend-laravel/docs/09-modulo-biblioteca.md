@@ -45,3 +45,11 @@ flowchart LR
 | `POST` | `/api/library/upload-image` | `throttle:10,1` | Subir imagen privada cifrada |
 | `GET` | `/api/library/images/{image}` | `whereUuid` | Servir imagen privada autenticada |
 | `POST` | `/api/library/validate-code` | `throttle:10,1` | Inspección de código con IA |
+
+## 4. Persistencia Cifrada de Bloques de Arquitectura (`:::architecture`)
+
+Los diagramas de la pizarra interactiva del frontend se persisten sin tablas adicionales dentro del campo `content` de `notebook_pages` (validado hasta `2,000,000` caracteres):
+
+- **Cifrado transparente:** el bloque cercado `:::architecture ... :::` (JSON compacto de 1 línea) se cifra automáticamente con `VaultCipher` (`ENCv1:`) en `POST /api/library/pages` y `PUT /api/library/pages/{id}`, sin exponer nombres de nodos ni topologías en base de datos.
+- **Búsqueda indexada en memoria:** `GET /api/library/search` descifra las páginas del propietario y permite localizar apuntes por etiquetas de nodos o tecnologías definidas dentro del diagrama.
+- **Cobertura automatizada:** verificado en `tests/Feature/LibraryTest.php` (`test_architecture_whiteboard_block_is_encrypted_updated_and_searchable`, suite `LibraryTest` con 11 pruebas / 89 aserciones).
