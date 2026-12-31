@@ -25,5 +25,5 @@
 ## Hub de Enlaces (`/links`), Planes y Footer
 
 - **`LinkComponent` (`/links`):** página de acceso rápido estilo *link-in-bio* con accesos a portafolio, CV digital, redes y contacto directo.
-- **`PlanesComponent` y `DisenosComponent`:** catálogo de paquetes de desarrollo web y prototipos interactivos.
+- **`PlanesComponent` y `DisenosComponent` (`/prototipos`):** catálogo de paquetes de desarrollo web y galería de prototipos interactivos. Las 7 imágenes principales de proyectos reales en `/prototipos` están sincronizadas con el home (`/`) y el carrusel de CV Web, con **Plaxtilíneas** destacada en tarjeta principal de 7 columnas (intercambiada con **Tienda Íntima**).
 - **`FooterComponent`:** pie de página global con tipografía ampliada de alta legibilidad, acceso directo a `/links`, rutas legales (`/terminos`, `/privacidad`, `/tratamiento-datos`, `/deslinde-ia`) e identidad visual monocromática.
