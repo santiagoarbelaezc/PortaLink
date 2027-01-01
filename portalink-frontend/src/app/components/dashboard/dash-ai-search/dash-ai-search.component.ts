@@ -240,6 +240,13 @@ const TAB_LABELS: Record<string, string> = {
                     <rect x="14" y="14" width="7" height="6" rx="1.5" />
                     <path stroke-linecap="round" stroke-linejoin="round" d="M10 7h4a2 2 0 012 2v5" />
                   </svg>
+                  <!-- Modelo BD (ER) -->
+                  <svg *ngIf="currentBlock.type === 'erd'" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <ellipse cx="12" cy="6" rx="7" ry="3" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 6v6c0 1.66 3.13 3 7 3s7-1.34 7-3V6M5 12v6c0 1.66 3.13 3 7 3s7-1.34 7-3v-6" />
+                  </svg>
+                  <!-- Entrenador SQL -->
+                  <span *ngIf="currentBlock.type === 'sql-lab'" class="font-mono text-[9px] font-black leading-none">SQL</span>
                 </div>
 
                 <span class="font-sans font-bold tracking-tight text-xs truncate max-w-[95px] sm:max-w-none">
@@ -410,6 +417,40 @@ const TAB_LABELS: Record<string, string> = {
                     <svg *ngIf="currentBlock.type === 'arquitectura'" class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
                     <kbd *ngIf="currentBlock.type !== 'arquitectura'" class="px-1.5 py-0.5 rounded-md text-[9.5px] font-mono border shrink-0"
                          [ngClass]="theme === 'dark' ? 'border-white/[0.08] bg-white/[0.03] text-neutral-400' : 'border-neutral-200 bg-neutral-50 text-neutral-400'">P</kbd>
+                  </button>
+
+                  <!-- Modelo BD (ER) -->
+                  <button type="button" (click)="changeType('erd', $event)"
+                          class="w-full h-9 px-2.5 rounded-xl text-left font-semibold flex items-center justify-between cursor-pointer transition-colors"
+                          [ngClass]="currentBlock.type === 'erd'
+                            ? (theme === 'dark' ? 'bg-white/[0.1] text-white' : 'bg-neutral-100 text-neutral-950')
+                            : (theme === 'dark' ? 'hover:bg-white/[0.06] text-neutral-300 hover:text-white' : 'hover:bg-neutral-50 text-neutral-700 hover:text-neutral-950')">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      <span class="w-6 h-6 rounded-lg flex items-center justify-center shrink-0 border"
+                            [ngClass]="theme === 'dark' ? 'bg-white/[0.04] border-white/[0.1] text-neutral-200' : 'bg-neutral-50 border-neutral-200/90 text-neutral-800'">
+                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="6" rx="7" ry="3" /><path stroke-linecap="round" stroke-linejoin="round" d="M5 6v6c0 1.66 3.13 3 7 3s7-1.34 7-3V6M5 12v6c0 1.66 3.13 3 7 3s7-1.34 7-3v-6" /></svg>
+                      </span>
+                      <span class="truncate">Modelo BD (ER)</span>
+                    </div>
+                    <svg *ngIf="currentBlock.type === 'erd'" class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
+                    <kbd *ngIf="currentBlock.type !== 'erd'" class="px-1.5 py-0.5 rounded-md text-[9.5px] font-mono border shrink-0"
+                         [ngClass]="theme === 'dark' ? 'border-white/[0.08] bg-white/[0.03] text-neutral-400' : 'border-neutral-200 bg-neutral-50 text-neutral-400'">D</kbd>
+                  </button>
+
+                  <!-- Entrenador SQL -->
+                  <button type="button" (click)="changeType('sql-lab', $event)"
+                          class="w-full h-9 px-2.5 rounded-xl text-left font-semibold flex items-center justify-between cursor-pointer transition-colors"
+                          [ngClass]="currentBlock.type === 'sql-lab'
+                            ? (theme === 'dark' ? 'bg-white/[0.1] text-white' : 'bg-neutral-100 text-neutral-950')
+                            : (theme === 'dark' ? 'hover:bg-white/[0.06] text-neutral-300 hover:text-white' : 'hover:bg-neutral-50 text-neutral-700 hover:text-neutral-950')">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      <span class="w-6 h-6 rounded-lg flex items-center justify-center shrink-0 border font-mono text-[8.5px] font-extrabold"
+                            [ngClass]="theme === 'dark' ? 'bg-white/[0.04] border-white/[0.1] text-neutral-200' : 'bg-neutral-50 border-neutral-200/90 text-neutral-800'">SQL</span>
+                      <span class="truncate">Entrenador SQL</span>
+                    </div>
+                    <svg *ngIf="currentBlock.type === 'sql-lab'" class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
+                    <kbd *ngIf="currentBlock.type !== 'sql-lab'" class="px-1.5 py-0.5 rounded-md text-[9.5px] font-mono border shrink-0"
+                         [ngClass]="theme === 'dark' ? 'border-white/[0.08] bg-white/[0.03] text-neutral-400' : 'border-neutral-200 bg-neutral-50 text-neutral-400'">Q</kbd>
                   </button>
                 </div>
               </div>
@@ -803,6 +844,8 @@ export class DashAiSearchComponent {
       case 'imagen': return 'IMAGEN';
       case 'cuestionario': return 'CUESTIONARIO';
       case 'arquitectura': return 'ARQUITECTURA';
+      case 'erd': return 'MODELO BD';
+      case 'sql-lab': return 'SQL LAB';
       default: return 'BLOQUE';
     }
   }
@@ -818,6 +861,8 @@ export class DashAiSearchComponent {
       case 'imagen': return 'Imagen';
       case 'cuestionario': return 'Cuestionario';
       case 'arquitectura': return 'Arquitectura';
+      case 'erd': return 'Modelo BD (ER)';
+      case 'sql-lab': return 'Entrenador SQL';
       default: return 'Bloque';
     }
   }
@@ -833,6 +878,8 @@ export class DashAiSearchComponent {
       case 'imagen': return 'text-emerald-500 dark:text-emerald-400';
       case 'cuestionario': return 'text-red-500 dark:text-red-400';
       case 'arquitectura': return 'text-neutral-800 dark:text-white';
+      case 'erd': return 'text-neutral-800 dark:text-white';
+      case 'sql-lab': return 'text-neutral-800 dark:text-white';
       default: return 'text-neutral-500';
     }
   }

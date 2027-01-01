@@ -495,4 +495,136 @@ class LibraryTest extends TestCase
             ->assertJsonPath('data.0.page_title', 'Topología Cloud')
             ->assertJsonPath('data.0.page_content', $updatedContent);
     }
+
+    public function test_erd_database_diagram_block_is_encrypted_and_persisted_losslessly(): void
+    {
+        $user = User::factory()->create(['verified' => true]);
+        $token = $user->createToken('erd-test')->plainTextToken;
+
+        $folder = LibraryFolder::create([
+            'user_id' => $user->id,
+            'name' => 'Bases de Datos',
+            'order_index' => 0,
+        ]);
+        $notebook = LibraryNotebook::create([
+            'folder_id' => $folder->id,
+            'title' => 'Modelo Relacional',
+            'order_index' => 0,
+        ]);
+
+        $erd = [
+            'v' => 1,
+            'title' => 'Esquema Facturación',
+            'viewport' => ['x' => 0, 'y' => 0, 'zoom' => 1],
+            'tables' => [
+                [
+                    'id' => 't-clientes',
+                    'x' => 64,
+                    'y' => 64,
+                    'w' => 256,
+                    'name' => 'clientes',
+                    'tone' => 'blue',
+                    'columns' => [
+                        ['id' => 'c1', 'name' => 'id', 'type' => 'BIGINT', 'pk' => true],
+                        ['id' => 'c2', 'name' => 'email', 'type' => 'VARCHAR(180)', 'unique' => true],
+                    ],
+                ],
+                [
+                    'id' => 't-facturas',
+                    'x' => 400,
+                    'y' => 64,
+                    'w' => 256,
+                    'name' => 'facturas',
+                    'tone' => 'emerald',
+                    'columns' => [
+                        ['id' => 'c3', 'name' => 'id', 'type' => 'BIGINT', 'pk' => true],
+                        ['id' => 'c4', 'name' => 'cliente_id', 'type' => 'BIGINT', 'fk' => true],
+                        ['id' => 'c5', 'name' => 'total', 'type' => 'DECIMAL(12,2)'],
+                    ],
+                ],
+            ],
+            'relations' => [
+                [
+                    'id' => 'r1',
+                    'fromTable' => 't-clientes',
+                    'fromColumn' => 'id',
+                    'toTable' => 't-facturas',
+                    'toColumn' => 'cliente_id',
+                    'cardinality' => '1:N',
+                    'label' => 'emite',
+                    'identifying' => true,
+                ],
+            ],
+        ];
+
+        $content = "# Modelo ER\n\n:::erd\n".json_encode($erd, JSON_UNESCAPED_UNICODE)."\n:::";
+
+        $page = $this->withToken($token)
+            ->postJson('/api/library/pages', [
+                'notebook_id' => $notebook->id,
+                'title' => 'ER Facturación',
+                'content' => $content,
+            ])
+            ->assertCreated()
+            ->assertJsonPath('data.content', $content)
+            ->json('data');
+
+        $stored = DB::table('notebook_pages')->where('id', $page['id'])->value('content');
+        $this->assertStringStartsWith('ENCv1:', $stored);
+        $this->assertStringNotContainsString(':::erd', $stored);
+
+        $this->withToken($token)
+            ->getJson('/api/library/search?q=Esquema+Facturaci%C3%B3n')
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.page_title', 'ER Facturación')
+            ->assertJsonPath('data.0.page_content', $content);
+    }
+
+    public function test_sql_lab_block_is_encrypted_and_persisted_losslessly(): void
+    {
+        $user = User::factory()->create(['verified' => true]);
+        $token = $user->createToken('sql-lab-test')->plainTextToken;
+
+        $folder = LibraryFolder::create([
+            'user_id' => $user->id,
+            'name' => 'Práctica SQL',
+            'order_index' => 0,
+        ]);
+        $notebook = LibraryNotebook::create([
+            'folder_id' => $folder->id,
+            'title' => 'Consultas JOIN',
+            'order_index' => 0,
+        ]);
+
+        $sqlLab = [
+            'v' => 1,
+            'title' => 'Laboratorio INNER y LEFT JOIN',
+            'schemaSql' => "CREATE TABLE usuarios (id INT PRIMARY KEY, nombre VARCHAR(80));\nINSERT INTO usuarios VALUES (1, 'Ana');",
+            'querySql' => 'SELECT * FROM usuarios;',
+        ];
+
+        $content = "# Práctica SQL\n\n:::sql-lab\n".json_encode($sqlLab, JSON_UNESCAPED_UNICODE)."\n:::";
+
+        $page = $this->withToken($token)
+            ->postJson('/api/library/pages', [
+                'notebook_id' => $notebook->id,
+                'title' => 'Entrenamiento SQL',
+                'content' => $content,
+            ])
+            ->assertCreated()
+            ->assertJsonPath('data.content', $content)
+            ->json('data');
+
+        $stored = DB::table('notebook_pages')->where('id', $page['id'])->value('content');
+        $this->assertStringStartsWith('ENCv1:', $stored);
+        $this->assertStringNotContainsString(':::sql-lab', $stored);
+
+        $this->withToken($token)
+            ->getJson('/api/library/search?q=Laboratorio+INNER')
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.page_title', 'Entrenamiento SQL')
+            ->assertJsonPath('data.0.page_content', $content);
+    }
 }

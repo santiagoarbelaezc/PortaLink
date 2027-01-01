@@ -11,6 +11,8 @@ import { CopilotMarkdownService } from '../../../services/copilot-markdown.servi
 import { CopilotChatComponent } from './copilot-chat/copilot-chat.component';
 import { QuizBlockComponent } from './quiz-block/quiz-block.component';
 import { ArchitectureBlockComponent } from './architecture-block/architecture-block.component';
+import { ErdBlockComponent } from './erd-block/erd-block.component';
+import { SqlLabBlockComponent } from './sql-lab-block/sql-lab-block.component';
 import {
   QuizData,
   isQuizFenceStart,
@@ -26,6 +28,22 @@ import {
   parseArchitectureFence,
   serializeArchitectureBlock
 } from './architecture.utils';
+import {
+  ErdDiagram,
+  cloneErdDiagram,
+  createDefaultErdDiagram,
+  isErdFenceStart,
+  parseErdFence,
+  serializeErdBlock
+} from './erd.utils';
+import {
+  SqlLabData,
+  cloneSqlLabData,
+  createDefaultSqlLabData,
+  isSqlLabFenceStart,
+  parseSqlLabFence,
+  serializeSqlLabBlock
+} from './sql-lab.utils';
 
 export interface SlashCommandItem {
   key: string;
@@ -77,7 +95,7 @@ export interface NoteBlockColumn {
 
 export interface NoteBlock {
   id: string;
-  type: 'titulo' | 'subtitulo' | 'codigo' | 'alerta' | 'texto' | 'columnas' | 'imagen' | 'cuestionario' | 'arquitectura';
+  type: 'titulo' | 'subtitulo' | 'codigo' | 'alerta' | 'texto' | 'columnas' | 'imagen' | 'cuestionario' | 'arquitectura' | 'erd' | 'sql-lab';
   content: string;
   language?: string;
   columns?: NoteBlockColumn[];
@@ -90,6 +108,8 @@ export interface NoteBlock {
   codeValidation?: CodeValidationResult | null;
   quiz?: QuizData;
   architecture?: ArchitectureDiagram;
+  erd?: ErdDiagram;
+  sqlLab?: SqlLabData;
 }
 
 @Directive({
@@ -143,7 +163,7 @@ export class ContentEditableDirective implements OnChanges {
 @Component({
   selector: 'app-dash-library',
   standalone: true,
-  imports: [CommonModule, FormsModule, ContentEditableDirective, TeleportToBodyDirective, CopilotChatComponent, QuizBlockComponent, ArchitectureBlockComponent],
+  imports: [CommonModule, FormsModule, ContentEditableDirective, TeleportToBodyDirective, CopilotChatComponent, QuizBlockComponent, ArchitectureBlockComponent, ErdBlockComponent, SqlLabBlockComponent],
   templateUrl: './dash-library.component.html',
   host: { class: 'block w-full' },
   styles: [`
@@ -1113,6 +1133,14 @@ export class DashLibraryComponent implements OnInit, AfterViewInit, OnDestroy {
       event.preventDefault();
       event.stopPropagation();
       this.selectBlockType(block, 'arquitectura');
+    } else if (key === 'd') {
+      event.preventDefault();
+      event.stopPropagation();
+      this.selectBlockType(block, 'erd');
+    } else if (key === 'q') {
+      event.preventDefault();
+      event.stopPropagation();
+      this.selectBlockType(block, 'sql-lab');
     } else if (key === 'escape') {
       event.preventDefault();
       event.stopPropagation();
@@ -1131,6 +1159,8 @@ export class DashLibraryComponent implements OnInit, AfterViewInit, OnDestroy {
       case 'imagen': return 'Imagen';
       case 'cuestionario': return 'Cuestionario';
       case 'arquitectura': return 'Arquitectura';
+      case 'erd': return 'Modelo BD (ER)';
+      case 'sql-lab': return 'Entrenador SQL';
       default: return 'Texto';
     }
   }
@@ -1147,7 +1177,9 @@ export class DashLibraryComponent implements OnInit, AfterViewInit, OnDestroy {
     { key: 'texto', title: 'Texto normal', desc: 'Párrafo de texto libre', icon: 'T' },
     { key: 'columnas', title: '2 Columnas Paralelas', desc: 'Colocar dos tablas o bloques lado a lado', icon: '◫' },
     { key: 'imagen', title: 'Imagen', desc: 'Subir foto o captura con Cloudinary', icon: '🖼️' },
-    { key: 'arquitectura', title: 'Pizarra de Arquitectura', desc: 'Diagrama interactivo de contenedores, nodos y relaciones', icon: '⬡' }
+    { key: 'arquitectura', title: 'Pizarra de Arquitectura', desc: 'Diagrama interactivo de contenedores, nodos y relaciones', icon: '⬡' },
+    { key: 'erd', title: 'Modelo BD (ER)', desc: 'Diagrama relacional con tablas PK/FK, cardinalidad y SQL DDL', icon: '🗄️' },
+    { key: 'sql-lab', title: 'Entrenador SQL', desc: 'Crea tablas con CREATE/INSERT y visualiza SELECT y JOINs en vivo', icon: 'SQL' }
   ];
 
   // Color Swatches Palette
@@ -2177,6 +2209,48 @@ export class DashLibraryComponent implements OnInit, AfterViewInit, OnDestroy {
     while (i < lines.length) {
       const line = lines[i];
 
+      // Bloque de Entrenador Visual SQL: :::sql-lab ... :::
+      if (isSqlLabFenceStart(line)) {
+        const parsedLab = parseSqlLabFence(lines, i);
+        i = parsedLab.nextIndex;
+        if (parsedLab.lab) {
+          blocks.push({
+            id: this.generateBlockId(),
+            type: 'sql-lab',
+            content: parsedLab.lab.title,
+            sqlLab: parsedLab.lab
+          });
+        } else if (parsedLab.raw) {
+          blocks.push({
+            id: this.generateBlockId(),
+            type: 'texto',
+            content: parsedLab.raw
+          });
+        }
+        continue;
+      }
+
+      // Bloque de Modelo Relacional / Diagrama ER: :::erd ... :::
+      if (isErdFenceStart(line)) {
+        const parsedErd = parseErdFence(lines, i);
+        i = parsedErd.nextIndex;
+        if (parsedErd.diagram) {
+          blocks.push({
+            id: this.generateBlockId(),
+            type: 'erd',
+            content: parsedErd.diagram.title,
+            erd: parsedErd.diagram
+          });
+        } else if (parsedErd.raw) {
+          blocks.push({
+            id: this.generateBlockId(),
+            type: 'texto',
+            content: parsedErd.raw
+          });
+        }
+        continue;
+      }
+
       // Bloque de Arquitectura de Software: :::architecture ... :::
       if (isArchitectureFenceStart(line)) {
         const parsedArch = parseArchitectureFence(lines, i);
@@ -2392,6 +2466,8 @@ export class DashLibraryComponent implements OnInit, AfterViewInit, OnDestroy {
       const textLines: string[] = [];
       while (
         i < lines.length &&
+        !isSqlLabFenceStart(lines[i]) &&
+        !isErdFenceStart(lines[i]) &&
         !isArchitectureFenceStart(lines[i]) &&
         !isQuizFenceStart(lines[i]) &&
         !lines[i].trim().startsWith(':::columns') &&
@@ -2446,6 +2522,10 @@ export class DashLibraryComponent implements OnInit, AfterViewInit, OnDestroy {
         return serializeQuizBlock(b.quiz);
       } else if (b.type === 'arquitectura' && b.architecture) {
         return serializeArchitectureBlock(b.architecture);
+      } else if (b.type === 'erd' && b.erd) {
+        return serializeErdBlock(b.erd);
+      } else if (b.type === 'sql-lab' && b.sqlLab) {
+        return serializeSqlLabBlock(b.sqlLab);
       } else if (b.type === 'columnas') {
         const ratio = b.columnRatio || '50-50';
         const cols = (b.columns || []).slice(0, 2);
@@ -2649,8 +2729,8 @@ export class DashLibraryComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   addBlock(type: string, index?: number) {
-    const validTypes: ('titulo' | 'subtitulo' | 'codigo' | 'alerta' | 'texto' | 'columnas' | 'imagen' | 'arquitectura')[] = [
-      'titulo', 'subtitulo', 'codigo', 'alerta', 'texto', 'columnas', 'imagen', 'arquitectura'
+    const validTypes: ('titulo' | 'subtitulo' | 'codigo' | 'alerta' | 'texto' | 'columnas' | 'imagen' | 'arquitectura' | 'erd' | 'sql-lab')[] = [
+      'titulo', 'subtitulo', 'codigo', 'alerta', 'texto', 'columnas', 'imagen', 'arquitectura', 'erd', 'sql-lab'
     ];
     const blockType = validTypes.includes(type as any) ? (type as any) : 'texto';
 
@@ -2691,6 +2771,22 @@ export class DashLibraryComponent implements OnInit, AfterViewInit, OnDestroy {
         type: 'arquitectura',
         content: diagram.title,
         architecture: diagram
+      };
+    } else if (blockType === 'erd') {
+      const diagram = createDefaultErdDiagram();
+      newBlock = {
+        id: this.generateBlockId(),
+        type: 'erd',
+        content: diagram.title,
+        erd: diagram
+      };
+    } else if (blockType === 'sql-lab') {
+      const lab = createDefaultSqlLabData();
+      newBlock = {
+        id: this.generateBlockId(),
+        type: 'sql-lab',
+        content: lab.title,
+        sqlLab: lab
       };
     } else {
       newBlock = {
@@ -2758,7 +2854,9 @@ export class DashLibraryComponent implements OnInit, AfterViewInit, OnDestroy {
             questions: target.quiz.questions.map(q => ({ ...q, options: [...q.options], selectedIndex: null }))
           }
         : undefined,
-      architecture: target.architecture ? cloneArchitectureDiagram(target.architecture) : undefined
+      architecture: target.architecture ? cloneArchitectureDiagram(target.architecture) : undefined,
+      erd: target.erd ? cloneErdDiagram(target.erd) : undefined,
+      sqlLab: target.sqlLab ? cloneSqlLabData(target.sqlLab) : undefined
     };
     this.blocks.splice(index + 1, 0, clone);
     this.syncBlocksToContent();
@@ -2768,6 +2866,20 @@ export class DashLibraryComponent implements OnInit, AfterViewInit, OnDestroy {
     if (!block) return;
     block.architecture = diagram;
     block.content = diagram.title || 'Arquitectura de Software';
+    this.syncBlocksToContent();
+  }
+
+  onErdChange(block: NoteBlock, diagram: ErdDiagram) {
+    if (!block) return;
+    block.erd = diagram;
+    block.content = diagram.title || 'Modelo Relacional';
+    this.syncBlocksToContent();
+  }
+
+  onSqlLabChange(block: NoteBlock, lab: SqlLabData) {
+    if (!block) return;
+    block.sqlLab = lab;
+    block.content = lab.title || 'Entrenador SQL';
     this.syncBlocksToContent();
   }
 
@@ -2781,8 +2893,8 @@ export class DashLibraryComponent implements OnInit, AfterViewInit, OnDestroy {
       this.showToast('Convertido a 2 columnas');
       return;
     }
-    const validTypes: ('titulo' | 'subtitulo' | 'codigo' | 'alerta' | 'texto' | 'imagen' | 'arquitectura')[] = [
-      'titulo', 'subtitulo', 'codigo', 'alerta', 'texto', 'imagen', 'arquitectura'
+    const validTypes: ('titulo' | 'subtitulo' | 'codigo' | 'alerta' | 'texto' | 'imagen' | 'arquitectura' | 'erd' | 'sql-lab')[] = [
+      'titulo', 'subtitulo', 'codigo', 'alerta', 'texto', 'imagen', 'arquitectura', 'erd', 'sql-lab'
     ];
     block.type = validTypes.includes(newType as any) ? (newType as any) : 'texto';
     if (block.type === 'codigo' && !block.language) {
@@ -2794,6 +2906,14 @@ export class DashLibraryComponent implements OnInit, AfterViewInit, OnDestroy {
     if (block.type === 'arquitectura' && !block.architecture) {
       block.architecture = createDefaultArchitectureDiagram(block.content?.trim() || 'Arquitectura de Software');
       block.content = block.architecture.title;
+    }
+    if (block.type === 'erd' && !block.erd) {
+      block.erd = createDefaultErdDiagram(block.content?.trim() || 'Modelo Relacional');
+      block.content = block.erd.title;
+    }
+    if (block.type === 'sql-lab' && !block.sqlLab) {
+      block.sqlLab = createDefaultSqlLabData(block.content?.trim() || undefined);
+      block.content = block.sqlLab.title;
     }
     // Si viene de columnas, limpiar estructura de columnas
     if (block.columns) {
@@ -2815,7 +2935,7 @@ export class DashLibraryComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   convertToColumns(block: NoteBlock) {
-    if (block.type === 'columnas' || block.type === 'cuestionario' || block.type === 'arquitectura') return;
+    if (block.type === 'columnas' || block.type === 'cuestionario' || block.type === 'arquitectura' || block.type === 'erd' || block.type === 'sql-lab') return;
     const currentContent = block.content || '';
     const currentType = block.type;
     const currentLang = block.language;
@@ -3231,10 +3351,10 @@ export class DashLibraryComponent implements OnInit, AfterViewInit, OnDestroy {
       return;
     }
 
-    const validTypes: ('titulo' | 'subtitulo' | 'codigo' | 'alerta' | 'texto' | 'imagen' | 'arquitectura')[] = [
-      'titulo', 'subtitulo', 'codigo', 'alerta', 'texto', 'imagen', 'arquitectura'
+    const validTypes: ('titulo' | 'subtitulo' | 'codigo' | 'alerta' | 'texto' | 'imagen' | 'arquitectura' | 'erd' | 'sql-lab')[] = [
+      'titulo', 'subtitulo', 'codigo', 'alerta', 'texto', 'imagen', 'arquitectura', 'erd', 'sql-lab'
     ];
-    const targetType = validTypes.includes(cmdKey as any) ? (cmdKey as 'titulo' | 'subtitulo' | 'codigo' | 'alerta' | 'texto' | 'imagen' | 'arquitectura') : 'texto';
+    const targetType = validTypes.includes(cmdKey as any) ? (cmdKey as 'titulo' | 'subtitulo' | 'codigo' | 'alerta' | 'texto' | 'imagen' | 'arquitectura' | 'erd' | 'sql-lab') : 'texto';
 
     if (this.activeBlockId) {
       const targetBlock = this.blocks.find(b => b.id === this.activeBlockId);
@@ -3247,6 +3367,12 @@ export class DashLibraryComponent implements OnInit, AfterViewInit, OnDestroy {
         } else if (targetType === 'arquitectura') {
           targetBlock.architecture = targetBlock.architecture || createDefaultArchitectureDiagram(targetBlock.content || 'Arquitectura de Software');
           targetBlock.content = targetBlock.architecture.title;
+        } else if (targetType === 'erd') {
+          targetBlock.erd = targetBlock.erd || createDefaultErdDiagram(targetBlock.content || 'Modelo Relacional');
+          targetBlock.content = targetBlock.erd.title;
+        } else if (targetType === 'sql-lab') {
+          targetBlock.sqlLab = targetBlock.sqlLab || createDefaultSqlLabData(targetBlock.content || undefined);
+          targetBlock.content = targetBlock.sqlLab.title;
         }
       } else {
         this.addBlock(targetType);
